@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scenariomark"
+version = "0.1.0"
+description = "Audit three-scenario probability forecasts and replay outcomes offline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "ScenarioMark contributors"}]
+keywords = ["forecasting", "evaluation", "calibration", "brier", "rps"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.scripts]
+scenariomark = "scenariomark.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+scenariomark = ["report.html", "report.css", "report.js", "py.typed"]
+
+[tool.ruff]
+line-length = 99
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+
+[project.urls]
+Homepage = "https://github.com/eric2003yuan-sys/scenariomark"
+Demo = "https://eric2003yuan-sys.github.io/scenariomark/"
+Issues = "https://github.com/eric2003yuan-sys/scenariomark/issues"
+Documentation = "https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/method.md"

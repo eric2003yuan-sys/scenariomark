@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ScenarioMark</title>
+    <style>
+      <!--STYLE-->
+    </style>
+  </head>
+  <body>
+    <noscript>This offline report needs JavaScript. 本地交互报告需要启用 JavaScript。</noscript>
+    <header>
+      <div class="wrap flex">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#123d3c" />
+            <path
+              d="M8 25V15M18 25V8M28 25V19"
+              stroke="#93e1bd"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            /></svg
+          >ScenarioMark
+        </div>
+        <div class="actions">
+          <span class="tag" id="kind"></span><button id="lang"></button>
+          <button id="export" class="dark"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1 id="title"></h1>
+          <p id="description"></p>
+        </div>
+        <div id="dates"></div>
+      </div>
+      <div id="warning" class="warning" hidden></div>
+      <section id="metrics" class="panel"></section>
+      <section id="explorer" class="panel">
+        <div class="interactive">
+          <div class="flex">
+            <h2 id="caseHeading"></h2>
+            <select id="choose"></select>
+          </div>
+          <p id="instructions"></p>
+          <div class="scale-head"><strong id="actual"></strong><button id="reset"></button></div>
+          <div id="track"><input type="range" id="slider" min="0" max="1000" step="1" /></div>
+          <div id="choices"></div>
+          <div id="rule"></div>
+        </div>
+        <div class="outcome">
+          <div class="flex">
+            <h2 id="probTitle"></h2>
+            <span id="mode"></span>
+          </div>
+          <div id="bars"></div>
+          <div id="verdict" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="pair" id="charts">
+        <section class="panel plot">
+          <div class="flex">
+            <h2 id="calTitle"></h2>
+            <select id="role"></select>
+          </div>
+          <p id="calText"></p>
+          <div id="cal"></div>
+          <p id="calDetail"></p>
+        </section>
+        <section class="panel plot">
+          <div class="flex">
+            <h2 id="driftTitle"></h2>
+            <small id="driftWindow"></small>
+          </div>
+          <p id="driftText"></p>
+          <div id="drift"></div>
+          <p id="driftDetail"></p>
+        </section>
+      </div>
+      <section id="ledger" class="panel">
+        <div class="flex">
+          <h2 id="ledgerTitle"></h2>
+          <div class="actions">
+            <select id="status"></select
+            ><input id="search" type="search" />
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="columns"></thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="flex" id="pages">
+          <small id="count"></small>
+          <div class="actions"><button id="prev"></button><button id="next"></button></div>
+        </div>
+      </section>
+      <footer id="foot"></footer>
+    </main>
+    <script type="application/json" id="payload">
+      <!--DATA-->
+    </script>
+    <script>
+      <!--SCRIPT-->
+    </script>
+  </body>
+</html>
