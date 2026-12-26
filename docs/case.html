@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ScenarioMark · Comparing forecast samples</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+body {
+  background: #f6f6f0;
+  color: #172f2e;
+  margin: 0;
+  font:
+    16px/1.65 -apple-system,
+    "PingFang SC",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 32px 30px;
+}
+header,
+.row,
+nav,
+.notes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header {
+  padding-bottom: 18px;
+  border-bottom: 2px solid #183433;
+}
+header b {
+  letter-spacing: -0.8px;
+  font-size: 22px;
+}
+small,
+footer,
+.notes,
+header span,
+p {
+  font-size: 14px;
+  color: #485d5a;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  margin: 22px 0 8px;
+}
+h2 {
+  margin: 0;
+  font-size: 19px;
+}
+p {
+  margin: 6px 0 10px;
+}
+.lead {
+  max-width: 920px;
+  font-size: 16px;
+  margin-bottom: 22px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.panel {
+  border: 1px solid #dadfd8;
+  border-radius: 14px;
+  padding: 20px 24px;
+  background: white;
+  min-width: 0;
+}
+.grid .panel:nth-child(2) {
+  background: #153f3d;
+  color: #fff;
+}
+.grid .panel:nth-child(2) p {
+  color: #c7e0d9;
+}
+.score {
+  margin-top: 13px;
+  font-size: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 10px;
+}
+.score strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.track {
+  grid-column: 1/3;
+  background: #879d932f;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.track b {
+  display: block;
+  background: #138270;
+  height: 100%;
+}
+.score:last-child .track b {
+  background: #cc7746;
+}
+.grid .panel:nth-child(2) .track b {
+  background: #81d7ba;
+}
+.grid .panel:nth-child(2) .score:last-child b {
+  background: #f1aa79;
+}
+nav {
+  justify-content: start;
+  gap: 7px;
+  margin: 12px 0 14px;
+}
+button {
+  font: inherit;
+  padding: 6px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 7px;
+  border: 1px solid #d4ded7;
+  background: white;
+  color: inherit;
+}
+button[aria-pressed="true"] {
+  color: white;
+  background: #154c46;
+  border-color: #154c46;
+}
+.mask {
+  background: #f3f6f3;
+  border-radius: 9px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.mask strong {
+  font-size: 23px;
+  display: block;
+}
+.mask span {
+  font-size: 13px;
+  color: #53655f;
+}
+#explain {
+  min-height: 2em;
+  margin-bottom: 0;
+}
+aside {
+  border-left: 3px solid #b46334;
+  margin: 20px 0;
+  padding-left: 18px;
+}
+aside p {
+  margin: 4px 0;
+}
+a {
+  color: #09695b;
+}
+footer {
+  border-top: 1px solid #bccfc4;
+  margin-top: 20px;
+  padding-top: 15px;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  main {
+    padding: 18px 14px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .mask {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mask > div:last-child {
+    grid-column: 1/3;
+  }
+  header {
+    gap: 0;
+  }
+  .mask strong {
+    font-size: 20px;
+  }
+}
+
+header a {
+  font-size: 14px;
+  margin-right: 12px;
+}
+footer p {
+  font-size: 13px;
+}
+.score strong {
+  font-variant-numeric: tabular-nums;
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>ScenarioMark</b
+        ><span
+          ><a
+            id="use"
+            href="https://eric2003yuan-sys.github.io/scenariomark/compare.html"
+            data-cn="核对自己的 CSV"
+            >Compare CSVs</a
+          >
+          <a
+            href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
+            data-cn="复算代码"
+            >Reproduce</a
+          >
+          <button id="lang">中文</button></span
+        >
+      </header>
+      <h1 data-cn="只看各自的均分，结论会反过来">The lower score changes hands</h1>
+      <p
+        class="lead"
+        data-cn="两家公开预测档案覆盖的日期和比赛不同。把时间窗口统一后，分数顺序已经反转。再限定为双方都预测、赛果一致的 215 场，顺序仍与最初相反。"
+      >
+        Two public forecast archives cover different dates and fixtures. Restricting the dates
+        reverses the order of their average scores. It stays reversed on the 215 shared matches with
+        consistent results.
+      </p>
+      <div class="grid" id="cards"></div>
+      <section class="panel">
+        <div class="row">
+          <h2 data-cn="切换样本，比较分数">Change the sample</h2>
+          <small data-cn="三类 Brier 求和口径，越低越好"
+            >Three-class Brier sum · Lower is better</small
+          >
+        </div>
+        <nav id="buttons" aria-label="Cohort"></nav>
+        <div class="mask" id="values" aria-live="polite"></div>
+        <p id="explain"></p>
+      </section>
+      <aside>
+        <h2 data-cn="为什么从 216 场减到 215 场？">Why 215 rather than 216?</h2>
+        <p
+          data-cn="巴列卡诺与毕尔巴鄂的比赛，两家快照分别记录 0∶0 和 0∶5。主比较先排除这一场。根据俱乐部赛报将结果统一为 0∶5 做另一次试算，不改变这组分数的顺序。"
+        >
+          For Rayo Vallecano vs Athletic Club, the two snapshots report 0–0 and 0–5. We exclude the
+          conflict, then separately check the result using 0–5 from the club report. The order stays
+          the same.
+        </p>
+        <p>
+          <a
+            href="https://github.com/serayd61/football-predictions-open-data/blob/6d7a04aed6065eefcdd00745ac01a2513363b667/data/all.csv"
+            >Football Analytics · 5868088</a
+          >
+          ·
+          <a
+            href="https://github.com/FUTLO-io/futlo-predictions-log/blob/8f614bc4ef49f29c89a49669bc1ee337220586ac/data/predictions_2026-12.csv"
+            >FUTLO · 245015</a
+          >
+          ·
+          <a
+            href="https://www.rayovallecano.es/noticias/rayo-vallecano-0-athletic-club-5"
+            data-cn="俱乐部赛报"
+            >Club report</a
+          >
+        </p>
+      </aside>
+      <footer>
+        <p
+          data-cn="沿用两家发布的三类概率平方误差之和再取场均，使用原始概率。ScenarioMark 默认按类别取平均，且可选择处理四位小数尾差。图中从 0 起，刻度上限为 0.70。两家发出预测的提前量未完全对齐，结果不能推断谁长期更准。"
+        >
+          We average the sum of the three squared errors using the probabilities as published.
+          ScenarioMark reports a per-class mean and optionally rescales rounding gaps. Bar scale
+          0–0.70. Lead times are not matched, so this comparison cannot establish long-term model
+          superiority.
+        </p>
+        <a
+          href="https://github.com/serayd61/football-predictions-open-data/tree/6d7a04aed6065eefcdd00745ac01a2513363b667"
+          >Football Analytics</a
+        >
+        ·
+        <a
+          href="https://github.com/FUTLO-io/futlo-predictions-log/tree/8f614bc4ef49f29c89a49669bc1ee337220586ac"
+          >FUTLO</a
+        >
+        · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+        <a
+          href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
+          data-cn="来源、处理方法和复现步骤"
+          >Sources, transformations and code</a
+        >
+        · 2026-12-26
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      {"full": {"fa": {"n": 2147, "brier_sum_raw": 0.594831476818817}, "futlo": {"n": 485, "brier_sum_raw": 0.6181151400824743}}, "window": {"fa": {"n": 249, "brier_sum_raw": 0.6426024373493976}, "futlo": {"n": 483, "brier_sum_raw": 0.6203394398343685}}, "agreed": {"fa": {"n": 215, "brier_sum_raw": 0.6381237449767442}, "futlo": {"n": 215, "brier_sum_raw": 0.6149955587906976}}, "time_agreed": {"fa": {"n": 214, "brier_sum_raw": 0.6400253442990654}, "futlo": {"n": 214, "brier_sum_raw": 0.6164744538317758}}, "official": {"fa": {"n": 216, "brier_sum_raw": 0.6386340269907408}, "futlo": {"n": 216, "brier_sum_raw": 0.6151380244444444}}, "no_alias": {"fa": {"n": 105, "brier_sum_raw": 0.5873490077142858}, "futlo": {"n": 105, "brier_sum_raw": 0.5599509893333333}}}
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const scores = JSON.parse($("data").textContent);
+const keys = ["full", "window", "agreed", "time_agreed", "official", "no_alias"];
+let zh = location.hash === "#zh",
+  current = 2;
+const t = (en, cn) => (zh ? cn : en);
+function card(id, title, caption) {
+  const c = scores[id];
+  return (
+    '<section class="panel"><h2>' +
+    title +
+    "</h2><p>" +
+    caption +
+    "</p>" +
+    ["fa", "futlo"]
+      .map(
+        (k, i) =>
+          '<div class="score"><span>' +
+          (i ? "FUTLO" : "Football Analytics") +
+          " · " +
+          c[k].n.toLocaleString("en-US") +
+          t(" matches", " 场") +
+          "</span><strong>" +
+          c[k].brier_sum_raw.toFixed(4) +
+          '</strong><div class="track"><b style="width:' +
+          (100 * c[k].brier_sum_raw) / 0.7 +
+          '%"></b></div></div>',
+      )
+      .join("") +
+    "</section>"
+  );
+}
+function render() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.querySelectorAll("[data-cn]").forEach((n) => {
+    if (!n.dataset.en) n.dataset.en = n.textContent;
+    n.textContent = t(n.dataset.en, n.dataset.cn);
+  });
+  $("lang").textContent = t("中文", "English");
+  $("use").hash = zh ? "zh" : "";
+  $("cards").innerHTML =
+    card(
+      "full",
+      t("Entire archives", "各自全部记录"),
+      t(
+        "Different dates and fixtures. Football Analytics scores lower.",
+        "两家的时间和赛事范围不同，Football Analytics 分数更低。",
+      ),
+    ) +
+    card(
+      "agreed",
+      t("Shared matches", "双方都预测的同一批比赛"),
+      t(
+        "One conflicting result excluded. FUTLO scores lower.",
+        "排除一场比分冲突后，FUTLO 分数更低。",
+      ),
+    );
+  const labels = t(
+    ["All", "Same dates", "Same matches", "Same kickoff", "Club result", "No alias table"],
+    ["各自全部", "限定日期", "相同比赛", "开球时刻相同", "官方赛果复核", "不用手工别名"],
+  );
+  const notes = t(
+    [
+      "Football Analytics covers June 7 to December 22, 2026. FUTLO covers November 8 to December 9. These are each archive’s own figures.",
+      "November 26 to December 9, 2026, inclusive, UTC. The order has already reversed. The two archives still cover different fixtures.",
+      "Of 216 shared fixtures, 215 have matching results. They cover 86.3% and 44.5% respectively of each archive in this window.",
+      "One kickoff is listed as 15:00 and 16:35 UTC. Excluding it leaves 214 matches. Kickoff time is different from forecast issue time.",
+      "Include the disputed fixture and use the official 0–5 for both archives. The ordering remains reversed.",
+      "Keep basic name normalization, omit the manual club alias table and exclude conflicting results. Only 105 matches remain. Sensitivity check only.",
+    ],
+    [
+      "Football Analytics 覆盖 2026 年 6 月 7 日至 12 月 22 日，FUTLO 覆盖 11 月 8 日至 12 月 9 日。此处复现双方公布的数值。",
+      "统一到 2026 年 11 月 26 日至 12 月 9 日（UTC，含首尾）。这时分数顺序已经反转，但双方仍有不同比赛。",
+      "双方都覆盖 216 场。排除一场比分冲突后，215 场分别占两家同期场次的 86.3% 和 44.5%。",
+      "一场开球时间分别记为 15:00 和 16:35 UTC。再排除这场，保留 214 场。开球时间不能替代预测发出时间。",
+      "恢复争议场次，双方均按官方 0∶5 试算，216 场的分数顺序不变。",
+      "只做基础名称规范化，不用手工队名表，排除比分不一致的记录。剩余 105 场，仅用于敏感性检查。",
+    ],
+  );
+  function select(i) {
+    current = i;
+    const s = scores[keys[i]],
+      a = s.fa.brier_sum_raw,
+      b = s.futlo.brier_sum_raw;
+    Array.from($("buttons").children).forEach((btn, j) =>
+      btn.setAttribute("aria-pressed", String(i === j)),
+    );
+    $("values").innerHTML = [
+      "Football Analytics · " + s.fa.n,
+      "FUTLO · " + s.futlo.n,
+      t("First minus second", "前者减后者"),
+    ]
+      .map(
+        (label, j) =>
+          "<div><span>" +
+          label +
+          "</span><strong>" +
+          (j === 2 && a > b ? "+" : "") +
+          [a, b, a - b][j].toFixed(4) +
+          "</strong></div>",
+      )
+      .join("");
+    $("explain").textContent = notes[i];
+  }
+  $("buttons").replaceChildren();
+  labels.forEach((v, i) => {
+    const b = document.createElement("button");
+    b.textContent = v;
+    b.onclick = () => select(i);
+    $("buttons").append(b);
+  });
+  select(current);
+}
+$("lang").onclick = () => {
+  location.hash = zh ? "en" : "zh";
+};
+window.addEventListener("hashchange", () => {
+  zh = location.hash === "#zh";
+  render();
+});
+render();
+
+    </script>
+  </body>
+</html>

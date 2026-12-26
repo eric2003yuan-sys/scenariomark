@@ -1,13 +1,17 @@
 ---
-name: Forecast format or use case
-about: Share an example, a question about thresholds, or an obstacle to adoption
+name: Try a forecast comparison
+about: Share an import problem or a real use case with synthetic rows
 title: ""
 ---
 
-What were you trying to forecast? What did you try?
+**What did you try?**
 
-What do the two outer boundaries mean in your use case?
+Browser, CLI or Python? Which file format did you start with?
 
-What worked or got in your way?
+**Where did you get stuck or save time?**
 
-If useful, add one synthetic example. Please omit private data, credentials, real records and production reports.
+If useful, show one synthetic event, the two boundaries and the classification you expected. Please leave out private records, reports, personal data and credentials.
+
+**Would you run it again?**
+
+What would make it useful at your next forecast update?

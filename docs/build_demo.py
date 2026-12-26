@@ -16,6 +16,8 @@ html = html.replace(
     '<main class="wrap">',
     '<main class="wrap"><nav style="margin:16px 0 -8px;display:flex;flex-wrap:wrap;gap:18px;'
     'font-size:14px;font-weight:600">'
+    '<a id="pair" style="color:#087567" href="compare.html">Compare CSVs</a>'
+    '<a id="study" style="color:#087567" href="case.html">Case study</a>'
     f'<a style="color:#087567" href="{REPO}">GitHub ↗</a>'
     f'<a style="color:#087567" href="{REPO}#try-the-offline-report">Install</a>'
     f'<a style="color:#087567" href="{REPO}/issues/new/choose">Feedback</a>'
@@ -25,8 +27,17 @@ html = html.replace('let zh = lang === "zh"', 'let zh = location.hash === "#zh"'
 html = html.replace(
     "</body>",
     """<script>
+function updateLinks() {
+  for (const [id, file, en, cn] of [["pair","compare","Compare CSVs","核对两版 CSV"],["study","case","Case study","真实案例"]]) {
+    const link = document.getElementById(id);
+    link.href = file+".html"+(zh?"#zh":"");
+    link.textContent = zh?cn:en;
+  }
+}
+updateLinks();
 window.addEventListener("hashchange", () => {
   zh = location.hash === "#zh";
+  updateLinks();
   render();
 });
 </script></body>""",

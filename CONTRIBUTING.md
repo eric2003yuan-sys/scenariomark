@@ -30,3 +30,7 @@ python -m twine check --strict dist/*
 Keep the runtime dependency-free. Put private data and generated reports outside the repository. Review the files in each distribution before sharing. Contributions are licensed under the project's [MIT license](LICENSE).
 
 The public demo is a static HTML file. If you change the report, run `python docs/build_demo.py` with the local package installed in editable mode. Check both the English default and the `#zh` link. Only use the built-in synthetic generator for this page.
+
+For comparison changes, run `python docs/build_compare.py` to regenerate the two static pages. Their inputs are named explicitly under `examples/`. Use the supplied public samples for these builds. Never substitute a private export.
+
+The optional `python web/test_browser.py` smoke test needs Playwright with Chromium. It compares browser results to the installed package for all 380 events under four policies. The HTML is self-contained and no data should leave the test page. See the [comparison rules](docs/compare.md) for timestamp handling and the browser subset.

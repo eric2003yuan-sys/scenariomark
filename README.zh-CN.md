@@ -1,10 +1,32 @@
-# ScenarioMark · 情景预测复盘
+# ScenarioMark · 预测复盘与比较
 
-[**免安装在线演示**](https://eric2003yuan-sys.github.io/scenariomark/#zh) · [下载发行版](https://github.com/eric2003yuan-sys/scenariomark/releases/latest) · [反馈使用体验](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
+[**免安装核对两版 CSV**](https://eric2003yuan-sys.github.io/scenariomark/compare.html#zh) · [真实数据案例](https://eric2003yuan-sys.github.io/scenariomark/case.html#zh) · [单条预测复盘](https://eric2003yuan-sys.github.io/scenariomark/#zh) · [English](README.md)
 
-[English](README.md) · Python 3.10 及以上 · 运行时仅用标准库 · [MIT 许可证](LICENSE)
+**模型真的变准了，还是评分时换了一批样本？** ScenarioMark 会把两版低、中、高三档概率预测与实际结果对齐。你可以查看哪些行被排除、哪条日期变了、哪家结果对不上，以及两版在同一批事件上的分数。
 
-预测给了三种结果和各自的概率。等实际结果出来，究竟是哪一种兑现了？当初给出的概率有多准？ScenarioMark 可以逐条核对，也能把一组历史预测做成离线交互报告。
+Python 3.10 及以上 · 运行只用标准库 · [MIT 软件许可](LICENSE) · [下载](https://github.com/eric2003yuan-sys/scenariomark/releases/latest) · [反馈](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
+
+## 一分钟试用
+
+打开[双版本核对页](https://eric2003yuan-sys.github.io/scenariomark/compare.html#zh)。同一个赛季的两份公开存档都覆盖 380 场。切换到“ID 和日期都一致”，只剩 245 场。回到“只认事件 ID”再选择“严格等于 1”，只剩 227 场。点击事件可以看到原始记录，有些四位小数概率相加为 0.9999 或 1.0001。[示例来源与许可](examples/league/README.md)
+
+用自己的数据时，点击“用自己的 CSV”，下载三张模板。A 和 B 两份预测表使用相同、跨版本不变的事件编号。每列概率为 0 到 1 的小数。第三张表放实际值，第四张可选表用于核对另一来源的结果。上下边界必须事先定义，实际值等于边界时归入相应的外侧情景。文件在本机处理，导出的 JSON 包含输入记录，分享前请检查。
+
+## 用命令行重跑
+
+在虚拟环境中安装下面的发行包。示例命令在下载的项目目录中执行。
+
+```sh
+python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.2.0/scenariomark-0.2.0-py3-none-any.whl
+scenariomark compare examples/league/A.csv examples/league/B.csv examples/league/outcomes.csv --low -1 --high 1 --allow-rounding --json pairs.json
+```
+
+- 默认只按 ID 对齐，日期不同单独标出。增加 `--match-date` 可要求日期也相同。
+- 默认严格校验概率。只有主动开启 `--allow-rounding`，才会对四位小数精度内、合计偏差不超过 0.00015 的概率按比例修正。原值和行号保留。
+- 两份预测表最后一列可加 `issued_at`，实际结果表可加 `resolved_at`。使用 `--as-of` 时所有文件必须带时区时间戳。工具选取截止时点已知的最新版本，无法还原已覆盖或从未保留的记录。
+- 用 `--check-outcomes` 指定另一份结果，冲突时双方都不计分。用 `--require-complete` 要求覆盖全部事件，便于接入自动化测试。[详细口径](docs/compare.md)
+
+[两份真实公开档案的对照](examples/coverage/README.md)中，两家各自全部记录的评分顺序，在统一日期后已发生反转。进一步比较 215 场共同比赛，顺序仍然与最初不同。预测提前量未完全对齐，不能据此判断模型长期优劣。
 
 ## 先看一个例子
 
@@ -23,7 +45,7 @@
 可以直接打开上方的在线演示。要在自己的电脑上离线运行，请在 Python 3.10 及以上版本的虚拟环境中执行以下命令。
 
 ```sh
-python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.1.0/scenariomark-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.2.0/scenariomark-0.2.0-py3-none-any.whl
 scenariomark demo --html demo.html --lang zh --save-input demo.jsonl
 ```
 
@@ -59,6 +81,6 @@ items = [Scenario("A", 0.6, -2), Scenario("B", 0.3, 0), Scenario("C", 0.1, 6)]
 print(score(items, actual=-3).winner)  # A
 ```
 
-工具不会猜测缺失的目标或自动调平概率。输入问题会指明记录位置。输出路径已存在时，命令会停止以保护旧文件。请将不同口径和预测期限的数据分开评估。HTML 和 JSON 都含逐条记录，分享前请确认可以公开。
+单份 JSONL 复盘不会猜测缺失的目标或自动调平概率。输入问题会指明记录位置。输出路径已存在时，命令会停止以保护旧文件。请将不同口径和预测期限的数据分开评估。HTML 和 JSON 都含逐条记录，分享前请确认可以公开。
 
 [完整公式与局限](docs/method.md) · [百分比目标示例](examples/percent_targets.py) · [参与开发](CONTRIBUTING.md)

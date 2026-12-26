@@ -2,3 +2,9 @@ include README.zh-CN.md CONTRIBUTING.md
 include docs/method.md docs/report.png
 include examples/sample.jsonl examples/percent_targets.py
 include tests/test_*.py
+include examples/league/*.csv examples/league/README.md
+include docs/compare.md
+include docs/compare.png docs/build_compare.py docs/build_demo.py
+include web/*.js web/*.css web/*.in web/test_browser.py
+include examples/coverage/*.csv examples/coverage/*.md examples/coverage/*.json examples/coverage/*.py
+include CHANGELOG.md

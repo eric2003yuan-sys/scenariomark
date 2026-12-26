@@ -1,21 +1,52 @@
 # ScenarioMark
 
-[**Try the interactive demo**](https://eric2003yuan-sys.github.io/scenariomark/) · [Download the release](https://github.com/eric2003yuan-sys/scenariomark/releases/latest) · [Share a use case](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
+[**Compare two CSVs in your browser**](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/) · [中文说明](README.zh-CN.md)
 
-**Which scenario actually happened, and how much probability did you give it?**
+**Did the forecast improve, or did the sample change?** Compare two sets of low, middle and high probabilities on exactly the same resolved events. Inspect every dropped row, changed date and disputed outcome. Files stay local.
 
-ScenarioMark scores three-scenario forecasts against numeric observations. Use the Python library for one forecast or turn a JSON Lines file into an interactive, offline report. Python 3.10+ · No runtime dependencies · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+Python 3.10+ · No runtime dependencies · [MIT software](LICENSE) · [Releases](https://github.com/eric2003yuan-sys/scenariomark/releases) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
 
-A delivery model puts 60% on arriving at least two hours early, 30% on the middle interval and 10% on arriving at least six hours late. The package arrives **three hours early**. A symmetric six-hour cutoff would pick the middle. ScenarioMark uses each boundary as written and picks the early scenario.
+## Try it in one minute
 
-![A synthetic delivery audit showing scores, a replay slider, a reliability curve and recent error](docs/report.png)
+Open the [comparison](https://eric2003yuan-sys.github.io/scenariomark/compare.html) and click **ID + date**. The two public snapshots cover 380 matches, but exact dates match for only **245**. Switch back to **Event ID**, then click **Strict**. Just **227** pairs remain because some four-decimal probabilities sum to 0.9999 or 1.0001. Inspect any row to see both original forecasts. [Data and attribution](examples/league/README.md)
+
+![ScenarioMark comparing two snapshots of Premier League forecasts](docs/compare.png)
+
+With your own data, choose **Compare my CSVs**. Download the three templates, replace the example rows, enter the two inclusive cutoffs and run. If two sources disagree on the outcome, supply a fourth file to surface conflicts. Browser exports contain your input values. Keep them private.
+
+## Compare from Python or CI
+
+Install the [GitHub release](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.2.0) in a Python 3.10+ virtual environment. A source checkout also supports `python -m pip install .`.
+
+```sh
+python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.2.0/scenariomark-0.2.0-py3-none-any.whl
+```
+
+With the [sample CSVs](examples/league/) from this repository, run
+
+```sh
+scenariomark compare examples/league/A.csv examples/league/B.csv examples/league/outcomes.csv --low -1 --high 1 --allow-rounding --json pairs.json
+```
+
+```python
+from pathlib import Path
+from scenariomark import compare_csv
+
+folder = Path("examples/league")
+result = compare_csv(folder / "A.csv", folder / "B.csv", folder / "outcomes.csv",
+                     low=-1, high=1, allow_rounding=True)
+print(result["summary"]["paired"])  # 380
+```
+
+Use `--as-of` with timestamped revisions, `--check-outcomes` with an independent result source or `--require-complete` to fail a CI check when a pair is excluded. [CSV format, policies and exit codes](docs/compare.md)
+
+[**Why coverage matters**](examples/coverage/README.md) · We reproduced two archives’ published Brier scores. The ordering reversed when we aligned the time window and stayed reversed on 215 shared matches with matching results. The example includes code, original sources and sensitivity checks. Different lead times prevent a claim about long-run superiority.
 
 ## Try the offline report
 
-In a Python 3.10+ virtual environment, install the wheel directly from GitHub. No checkout is needed for the demo.
+After installing the wheel, run
 
 ```sh
-python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.1.0/scenariomark-0.1.0-py3-none-any.whl
 scenariomark demo --html demo.html --save-input demo.jsonl
 ```
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scenariomark"
-version = "0.1.0"
-description = "Audit three-scenario probability forecasts and replay outcomes offline."
+version = "0.2.0"
+description = "Compare three-scenario forecasts on shared events and audit revisions offline."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

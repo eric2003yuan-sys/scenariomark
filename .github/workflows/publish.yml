@@ -1,0 +1,64 @@
+name: Verify or publish a GitHub release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released tag, for example v0.2.0
+        required: true
+        type: string
+      publish:
+        description: Publish the checked release to PyPI via Trusted Publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Verify the released files
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir verified
+          cd verified
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --pattern '*.tar.gz' --pattern SHA256SUMS.txt
+          wheel="scenariomark-${TAG#v}-py3-none-any.whl"
+          sdist="scenariomark-${TAG#v}.tar.gz"
+          for file in "$wheel" "$sdist"; do
+            sha256sum "$file" | grep -Fx -f - SHA256SUMS.txt
+          done
+          mkdir ../dist
+          cp "$wheel" "$sdist" ../dist/
+          python -m pip install twine
+          python -m twine check --strict ../dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: verify
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
