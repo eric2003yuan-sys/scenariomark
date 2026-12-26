@@ -23,3 +23,8 @@ htmlcov/
 !src/scenariomark/report.html
 AGENT_WORKLOG.md
 !docs/index.html
+*.csv
+!examples/league/*.csv
+!examples/coverage/*.csv
+!docs/compare.html
+!docs/case.html

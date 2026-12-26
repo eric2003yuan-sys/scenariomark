@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .analysis import audit
+from .comparison import compare_csv
 from .demo import demo_records
 from .records import read_jsonl
 from .report import render_html
@@ -38,6 +39,27 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument(
             "--lang", choices=["zh", "en"], default="en", help="initial HTML language"
         )
+    comp = commands.add_parser("compare", help="compare two CSV snapshots on shared events")
+    for field in ("a", "b", "outcomes"):
+        comp.add_argument(field, type=Path)
+    comp.add_argument(
+        "--check-outcomes", type=Path, help="require this second outcome file to agree"
+    )
+    for field in ("low", "high"):
+        comp.add_argument(
+            "--" + field, type=float, required=True, help="inclusive " + field + " cutoff"
+        )
+    comp.add_argument(
+        "--allow-rounding",
+        action="store_true",
+        help="rescale eligible four-decimal probability triplets",
+    )
+    comp.add_argument("--match-date", action="store_true", help="also require equal event dates")
+    comp.add_argument("--as-of", help="require timestamped inputs and compare as of this cutoff")
+    comp.add_argument(
+        "--require-complete", action="store_true", help="exit 1 for any excluded event or no pairs"
+    )
+    comp.add_argument("--json", type=Path, help="save complete audit, including source rows")
     return parser
 
 
@@ -61,6 +83,33 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     demo = args.command == "demo"
     try:
+        if args.command == "compare":
+            result = compare_csv(
+                args.a,
+                args.b,
+                args.outcomes,
+                low=args.low,
+                high=args.high,
+                check_outcomes=args.check_outcomes,
+                allow_rounding=args.allow_rounding,
+                match_date=args.match_date,
+                as_of=args.as_of,
+            )
+            if args.json:
+                _save(
+                    {
+                        "json": (
+                            args.json,
+                            json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
+                            + "\n",
+                        )
+                    }
+                )
+            summary = result["summary"]
+            print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
+            return int(
+                args.require_complete and (summary["paired"] == 0 or summary["excluded"] > 0)
+            )
         options: dict[str, Any] = dict(as_of=args.as_of, bins=args.bins, window=args.window)
         outputs: dict[str, tuple[Path | None, str]] = {}
         if demo:
