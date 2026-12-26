@@ -17,25 +17,16 @@
       <header>
         <b>ScenarioMark</b
         ><span
-          ><a
-            id="use"
-            href="https://eric2003yuan-sys.github.io/scenariomark/compare.html"
-            data-cn="核对自己的 CSV"
+          ><a id="use" href="https://eric2003yuan-sys.github.io/scenariomark/compare.html"
             >Compare CSVs</a
           >
-          <a
-            href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
-            data-cn="复算代码"
+          <a href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
             >Reproduce</a
           >
-          <button id="lang">中文</button></span
-        >
+        </span>
       </header>
-      <h1 data-cn="只看各自的均分，结论会反过来">The lower score changes hands</h1>
-      <p
-        class="lead"
-        data-cn="两家公开预测档案覆盖的日期和比赛不同。把时间窗口统一后，分数顺序已经反转。再限定为双方都预测、赛果一致的 215 场，顺序仍与最初相反。"
-      >
+      <h1>The lower score changes hands</h1>
+      <p class="lead">
         Two public forecast archives cover different dates and fixtures. Restricting the dates
         reverses the order of their average scores. It stays reversed on the 215 shared matches with
         consistent results.
@@ -43,20 +34,16 @@
       <div class="grid" id="cards"></div>
       <section class="panel">
         <div class="row">
-          <h2 data-cn="切换样本，比较分数">Change the sample</h2>
-          <small data-cn="三类 Brier 求和口径，越低越好"
-            >Three-class Brier sum · Lower is better</small
-          >
+          <h2>Change the sample</h2>
+          <small>Three-class Brier sum · Lower is better</small>
         </div>
         <nav id="buttons" aria-label="Cohort"></nav>
         <div class="mask" id="values" aria-live="polite"></div>
         <p id="explain"></p>
       </section>
       <aside>
-        <h2 data-cn="为什么从 216 场减到 215 场？">Why 215 rather than 216?</h2>
-        <p
-          data-cn="巴列卡诺与毕尔巴鄂的比赛，两家快照分别记录 0∶0 和 0∶5。主比较先排除这一场。根据俱乐部赛报将结果统一为 0∶5 做另一次试算，不改变这组分数的顺序。"
-        >
+        <h2>Why 215 rather than 216?</h2>
+        <p>
           For Rayo Vallecano vs Athletic Club, the two snapshots report 0–0 and 0–5. We exclude the
           conflict, then separately check the result using 0–5 from the club report. The order stays
           the same.
@@ -72,17 +59,13 @@
             >FUTLO · 245015</a
           >
           ·
-          <a
-            href="https://www.rayovallecano.es/noticias/rayo-vallecano-0-athletic-club-5"
-            data-cn="俱乐部赛报"
+          <a href="https://www.rayovallecano.es/noticias/rayo-vallecano-0-athletic-club-5"
             >Club report</a
           >
         </p>
       </aside>
       <footer>
-        <p
-          data-cn="沿用两家发布的三类概率平方误差之和再取场均，使用原始概率。ScenarioMark 默认按类别取平均，且可选择处理四位小数尾差。图中从 0 起，刻度上限为 0.70。两家发出预测的提前量未完全对齐，结果不能推断谁长期更准。"
-        >
+        <p>
           We average the sum of the three squared errors using the probabilities as published.
           ScenarioMark reports a per-class mean and optionally rescales rounding gaps. Bar scale
           0–0.70. Lead times are not matched, so this comparison cannot establish long-term model
@@ -98,9 +81,7 @@
           >FUTLO</a
         >
         · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
-        <a
-          href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
-          data-cn="来源、处理方法和复现步骤"
+        <a href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/coverage"
           >Sources, transformations and code</a
         >
         · 2026-12-26

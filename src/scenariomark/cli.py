@@ -36,9 +36,7 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument("--bins", type=int, default=10, help="calibration bins (default 10)")
         sub.add_argument("--json", type=Path, help="save complete results")
         sub.add_argument("--html", type=Path, help="save interactive offline report")
-        sub.add_argument(
-            "--lang", choices=["zh", "en"], default="en", help="initial HTML language"
-        )
+        sub.add_argument("--lang", choices=["en"], default="en", help=argparse.SUPPRESS)
     comp = commands.add_parser("compare", help="compare two CSV snapshots on shared events")
     for field in ("a", "b", "outcomes"):
         comp.add_argument(field, type=Path)

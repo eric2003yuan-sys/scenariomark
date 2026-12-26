@@ -1,6 +1,6 @@
 # ScenarioMark
 
-[**Compare two CSVs in your browser**](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/) · [中文说明](README.zh-CN.md)
+[**Compare two CSVs in your browser**](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/)
 
 **Did the forecast improve, or did the sample change?** Compare two sets of low, middle and high probabilities on exactly the same resolved events. Inspect every dropped row, changed date and disputed outcome. Files stay local.
 
@@ -16,10 +16,10 @@ With your own data, choose **Compare my CSVs**. Download the three templates, re
 
 ## Compare from Python or CI
 
-Install the [GitHub release](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.2.0) in a Python 3.10+ virtual environment. A source checkout also supports `python -m pip install .`.
+Install the [GitHub release](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.3.0) in a Python 3.10+ virtual environment. A source checkout also supports `python -m pip install .`.
 
 ```sh
-python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.2.0/scenariomark-0.2.0-py3-none-any.whl
+python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.3.0/scenariomark-0.3.0-py3-none-any.whl
 ```
 
 With the [sample CSVs](examples/league/) from this repository, run
@@ -80,7 +80,7 @@ scenariomark audit examples/sample.jsonl --json scores.json --html scores.html
 scenariomark audit demo.jsonl --as-of 2026-05-15T12:00:00Z --html may.html
 ```
 
-`--as-of` hides later forecasts and masks outcomes that were unknown at the cutoff. `--bins` sets the number of equal-width calibration bins (default 10). `--window` sets the size of the recent group (default 30). `--lang zh` starts the report in Chinese. Choose fresh output paths for each run.
+`--as-of` hides later forecasts and masks outcomes that were unknown at the cutoff. `--bins` sets the number of equal-width calibration bins (default 10). `--window` sets the size of the recent group (default 30). Choose fresh output paths for each run.
 
 ```python
 from pathlib import Path

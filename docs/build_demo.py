@@ -21,25 +21,6 @@ html = html.replace(
     f'<a style="color:#087567" href="{REPO}">GitHub ↗</a>'
     f'<a style="color:#087567" href="{REPO}#try-the-offline-report">Install</a>'
     f'<a style="color:#087567" href="{REPO}/issues/new/choose">Feedback</a>'
-    f'<a style="color:#087567" href="{REPO}/blob/main/README.zh-CN.md">中文说明</a></nav>',
-)
-html = html.replace('let zh = lang === "zh"', 'let zh = location.hash === "#zh"')
-html = html.replace(
-    "</body>",
-    """<script>
-function updateLinks() {
-  for (const [id, file, en, cn] of [["pair","compare","Compare CSVs","核对两版 CSV"],["study","case","Case study","真实案例"]]) {
-    const link = document.getElementById(id);
-    link.href = file+".html"+(zh?"#zh":"");
-    link.textContent = zh?cn:en;
-  }
-}
-updateLinks();
-window.addEventListener("hashchange", () => {
-  zh = location.hash === "#zh";
-  updateLinks();
-  render();
-});
-</script></body>""",
+    "</nav>",
 )
 Path(__file__).with_name("index.html").write_text(html, encoding="utf-8", newline="\n")

@@ -25,10 +25,8 @@ def verify(page, folder):
     s = page.locator
     for w in (320, 390, 785, 1000, 1450):
         page.set_viewport_size({"width": w, "height": 825})
-        for lang in ("zh-CN", "en"):
-            s("#lang").click()
-            s('html[lang="' + lang + '"]').wait_for()
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
+        s('html[lang="en"]').wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
 
     def export():
         with page.expect_download() as json_download:

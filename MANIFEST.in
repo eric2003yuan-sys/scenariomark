@@ -1,4 +1,4 @@
-include README.zh-CN.md CONTRIBUTING.md
+include CONTRIBUTING.md
 include docs/method.md docs/report.png
 include examples/sample.jsonl examples/percent_targets.py
 include tests/test_*.py

@@ -19,45 +19,34 @@
   <body>
     <header>
       <div>
-        <strong>ScenarioMark</strong
-        ><small data-cn="配对比较 · 本机处理">Paired comparison · Local processing</small>
+        <strong>ScenarioMark</strong><small>Paired comparison · Local processing</small>
         <div class="group">
-          <a
-            id="caseLink"
-            href="https://eric2003yuan-sys.github.io/scenariomark/case.html"
-            data-cn="实证案例"
+          <a id="caseLink" href="https://eric2003yuan-sys.github.io/scenariomark/case.html"
             >Case study</a
           >
           <a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a>
-          <button id="lang">中文</button>
         </div>
       </div>
     </header>
     <main>
-      <noscript>Enable JavaScript to compare these files locally. 需要启用 JavaScript。</noscript>
+      <noscript>Enable JavaScript to compare these files locally.</noscript>
       <div class="row lead">
         <div>
           <h1 id="headline"></h1>
           <p id="source"></p>
         </div>
         <div class="group">
-          <button id="open" class="primary" data-cn="用自己的 CSV">Compare my CSVs</button
-          ><button id="restore" data-cn="恢复示例">Reset example</button>
+          <button id="open" class="primary">Compare my CSVs</button
+          ><button id="restore">Reset example</button>
         </div>
       </div>
       <section id="files" hidden>
-        <h2 data-cn="导入三个快照文件，可另加一份结果核验">
-          Load two forecasts, one outcome file and an optional result check
-        </h2>
-        <p
-          data-cn="仅在浏览器内处理，无需上传。各表每个事件只能有一行。使用跨版本不变的 ID。请用 UTF-8、英文逗号和 YYYY-MM-DD 事件日期，每个文件不超过 5 MB。"
-        >
+        <h2>Load two forecasts, one outcome file and an optional result check</h2>
+        <p>
           Processed in your browser without uploading. Use a stable event ID, one row per event per
           file, UTF-8, comma separators and YYYY-MM-DD event dates. Up to 5 MB each.
         </p>
-        <p
-          data-cn="低、中、高三列为 0 到 1 的概率。actual 与边界使用相同单位。待结算的事件仅放在预测表中。多次修订或时间截点请使用命令行。"
-        >
+        <p>
           Supply low, middle and high probabilities as fractions. Use the same units for actuals and
           boundaries. Omit pending events from the outcome files. For dated revisions use the CLI.
         </p>
@@ -70,42 +59,40 @@
             >B · event_id,event_date,p_low,p_mid,p_high<input type="file" id="fb" accept=".csv"
           /></label>
           <label
-            ><span data-cn="实际结果">Outcome</span> · event_id,event_date,actual<input
+            ><span>Outcome</span> · event_id,event_date,actual<input
               type="file"
               id="fo"
               accept=".csv"
           /></label>
           <label
-            ><span data-cn="核验结果（可选）">Second source (optional)</span> ·
-            event_id,event_date,actual<input type="file" id="fc" accept=".csv"
+            ><span>Second source (optional)</span> · event_id,event_date,actual<input
+              type="file"
+              id="fc"
+              accept=".csv"
           /></label>
         </div>
         <div class="row">
           <div class="group">
             <label
-              ><span data-cn="低位上限（含）">Low at or below</span>
-              <input type="number" id="lo" step="any" value="-1"
+              ><span>Low at or below</span> <input type="number" id="lo" step="any" value="-1"
             /></label>
             <label
-              ><span data-cn="高位下限（含）">High at or above</span>
-              <input type="number" id="hi" step="any" value="1"
+              ><span>High at or above</span> <input type="number" id="hi" step="any" value="1"
             /></label>
           </div>
-          <button id="go" class="primary" data-cn="检查并比较">Run comparison</button>
+          <button id="go" class="primary">Run comparison</button>
         </div>
         <p id="error" role="alert"></p>
       </section>
       <section id="controls">
         <div class="row">
           <div class="group">
-            <span data-cn="如何对齐">Pair by</span
-            ><button id="key" data-cn="只认事件 ID">Event ID</button
-            ><button id="date" data-cn="ID 和日期都一致">ID + date</button>
+            <span>Pair by</span><button id="key">Event ID</button
+            ><button id="date">ID + date</button>
           </div>
           <div class="group">
-            <span data-cn="概率合计">Probability sum</span
-            ><button id="strict" data-cn="严格等于 1">Strict</button
-            ><button id="tolerant" data-cn="允许四位小数尾差">Allow 4-decimal rounding</button>
+            <span>Probability sum</span><button id="strict">Strict</button
+            ><button id="tolerant">Allow 4-decimal rounding</button>
           </div>
         </div>
         <p id="method"></p>
@@ -113,10 +100,8 @@
       <section class="strip" id="kpis" aria-live="polite"></section>
       <div class="grid">
         <section>
-          <h2 data-cn="同一批事件里，哪一版误差更小？">Which forecast had lower error?</h2>
-          <p data-cn="按归一化 RPS 比较，越低越好。仅计入两版可比且结果已知的事件。">
-            Lower normalized RPS wins. Both scores use the same resolved events.
-          </p>
+          <h2>Which forecast had lower error?</h2>
+          <p>Lower normalized RPS wins. Both scores use the same resolved events.</p>
           <div style="margin-top: 16px" class="row">
             <span id="n1"></span><span id="n2" class="warm"></span><small id="n3"></small>
           </div>
@@ -133,7 +118,7 @@
       </div>
       <section>
         <div class="row">
-          <h2 data-cn="逐条查明差异">Inspect the differences</h2>
+          <h2>Inspect the differences</h2>
           <div class="group">
             <select id="filter" aria-label="Filter"></select
             ><input
@@ -141,13 +126,10 @@
               id="search"
               placeholder="Search ID"
               aria-label="Search event ID"
-            /><button id="export" data-cn="导出核对明细">Export JSON</button>
+            /><button id="export">Export JSON</button>
           </div>
         </div>
-        <p
-          id="cautions"
-          data-cn="按 RPS 差异绝对值排序。未比较的事件列在后面，标记可以重叠。点击事件 ID 核对原始概率。"
-        >
+        <p id="cautions">
           Sorted by absolute RPS change, with exclusions last. Flags can overlap. Select an ID to
           inspect original values.
         </p>
@@ -155,15 +137,15 @@
           <table>
             <thead>
               <tr>
-                <th data-cn="事件 ID">Event ID</th>
-                <th data-cn="日期 A">Date A</th>
-                <th data-cn="日期 B">Date B</th>
-                <th data-cn="发生日期">Event date</th>
-                <th data-cn="实际值">Actual</th>
+                <th>Event ID</th>
+                <th>Date A</th>
+                <th>Date B</th>
+                <th>Event date</th>
+                <th>Actual</th>
                 <th>RPS A</th>
                 <th>RPS B</th>
                 <th>Δ B − A</th>
-                <th data-cn="核对记录">Audit notes</th>
+                <th>Audit notes</th>
               </tr>
             </thead>
             <tbody id="lines"></tbody>
@@ -172,14 +154,12 @@
         <div class="row">
           <small id="count"></small>
           <div class="group">
-            <button id="prev" data-cn="上一页">Previous</button
-            ><button id="next" data-cn="下一页">Next</button>
+            <button id="prev">Previous</button><button id="next">Next</button>
           </div>
         </div>
       </section>
       <footer>
         <span
-          data-cn="本页比较两个快照，不能验证预测实际发出的时间。导出的 JSON 含原始输入。分享前请检查。"
           >Snapshot comparisons cannot establish when a forecast was made. Check your JSON export
           for private data before sharing.</span
         >
@@ -187,21 +167,16 @@
           FiveThirtyEight SPI ·
           <a
             href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/league/README.md"
-            data-cn="两版数据来源、变换和归属"
             >Sources, transformations and attribution</a
           >
           · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
         </p>
         <p>
-          <a
-            href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/compare.md"
-            data-cn="核对规则"
+          <a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/compare.md"
             >Comparison rules</a
           >
           ·
-          <a
-            href="https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose"
-            data-cn="反馈导入问题，请勿上传真实数据"
+          <a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose"
             >Report an import issue with synthetic data</a
           >
         </p>

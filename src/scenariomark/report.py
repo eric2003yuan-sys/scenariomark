@@ -12,14 +12,14 @@ from .scoring import Scenario, score
 
 def render_html(result: dict[str, Any], *, lang: str = "en", demo: bool = False) -> str:
     """Render an audit result. The file embeds all visible records, including pending ones."""
-    if lang not in ("en", "zh"):
-        raise ValueError("lang must be en or zh")
+    if lang != "en":
+        raise ValueError("Only English reports are supported.")
     alternatives = []
     for row in result["rows"]:
         items = [Scenario(**x) for x in row["scenarios"]]
         alternatives.append([asdict(score(items, x.target)) for x in items])
     payload = json.dumps(
-        dict(result=result, alternatives=alternatives, demo=demo, lang=lang),
+        dict(result=result, alternatives=alternatives, demo=demo),
         ensure_ascii=True,
         allow_nan=False,
         separators=(",", ":"),

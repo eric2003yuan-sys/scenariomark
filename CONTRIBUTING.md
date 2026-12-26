@@ -14,7 +14,7 @@ python -m unittest discover -s tests -v
 python -m scenariomark demo --html check.html
 ```
 
-Open the HTML locally. Change the observation and reset it, switch languages, inspect the role selector, check the pending list and export JSON. The exported scores should still describe the original outcomes. Also test an early cutoff with no known outcomes.
+Open the HTML locally. Change the observation and reset it, inspect the role selector, check the pending list and export JSON. The exported scores should still describe the original outcomes. Also test an early cutoff with no known outcomes.
 
 For packaging and optional development checks, use a temporary environment.
 
@@ -29,7 +29,7 @@ python -m twine check --strict dist/*
 
 Keep the runtime dependency-free. Put private data and generated reports outside the repository. Review the files in each distribution before sharing. Contributions are licensed under the project's [MIT license](LICENSE).
 
-The public demo is a static HTML file. If you change the report, run `python docs/build_demo.py` with the local package installed in editable mode. Check both the English default and the `#zh` link. Only use the built-in synthetic generator for this page.
+The public demo is a static HTML file. If you change the report, run `python docs/build_demo.py` with the local package installed in editable mode. Check the report on mobile and desktop. Only use the built-in synthetic generator for this page.
 
 For comparison changes, run `python docs/build_compare.py` to regenerate the two static pages. Their inputs are named explicitly under `examples/`. Use the supplied public samples for these builds. Never substitute a private export.
 

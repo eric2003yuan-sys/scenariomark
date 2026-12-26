@@ -115,9 +115,9 @@ class ComparisonTests(unittest.TestCase):
 
     def test_csv_quoted_and_unicode(self):
         for filename, header, body in [("a", P, A), ("b", P, B), ("obs", Z, OBS)]:
-            self.write(filename, header, "", body.replace("one", '"组,一"'))
+            self.write(filename, header, "", body.replace("one", '"café,one"'))
         event = self.compare()["events"][0]
-        self.assertEqual((event["event_id"], event["selected_lines"]["a"]), ("组,一", 3))
+        self.assertEqual((event["event_id"], event["selected_lines"]["a"]), ("café,one", 3))
 
     def test_unreadable_inputs(self):
         for lines in [

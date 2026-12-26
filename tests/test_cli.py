@@ -28,9 +28,9 @@ class CLITests(unittest.TestCase):
         src = self.root / "demo.jsonl"
         html = self.root / "demo.html"
         target = self.root / "result.json"
-        output = self.run_cli("demo", "--save-input", src, "--html", html, "--lang", "zh")
+        output = self.run_cli("demo", "--save-input", src, "--html", html, "--lang", "en")
         self.assertIn("Synthetic", output)
-        self.assertIn('"lang":"zh"', html.read_text(encoding="utf-8"))
+        self.assertIn('<html lang="en">', html.read_text(encoding="utf-8"))
         summary = self.run_cli("audit", src, "--json", target)
         report = json.loads(target.read_text(encoding="utf-8"))
         self.assertEqual(json.loads(summary), report["summary"])
