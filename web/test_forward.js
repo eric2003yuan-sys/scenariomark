@@ -8,7 +8,9 @@ const lib = vm.runInNewContext(
   read("delimited.js") +
     "\n" +
     read("forward-math.js") +
-    "\n({parseHome,hurdle,HEADER})",
+    "\n" +
+    read("forward-counts.js") +
+    "\n({parseHome,hurdle,HEADER,compareCounts,parseCounts,readExpected})",
   Object.create(null),
 );
 const parse = lib.parseHome,
@@ -116,4 +118,113 @@ assert.equal(lib.hurdle("10000", "51", "6.44", "5422").strong, false);
 assert.throws(() => lib.hurdle("100", "51", "6.44", "102"));
 console.log(
   "Browser engine and independent historic replay agree. File validation, timing, clipping and break-even tests passed.",
+);
+
+// A malformed market must never reverse the conclusion by silently dropping 3,000 rows.
+const focus = "2027-01,1X2_home,0.5,0.6,1000,0.54,0.60";
+const outside = "2027-01,1X2_home,0.4,0.5,3000,0.44,0.40";
+const batch = head + focus + "\n";
+const clean = parse(batch + outside).months[0];
+assert.equal(clean.wide.verdict, "higher loss");
+assert.equal(clean.narrow.verdict, "lower loss");
+for (const bad of ["", "  ", "1X2_hom"]) {
+  assert.throws(
+    () => parse(batch + outside.replace("1X2_home", bad)),
+    /Line 3/,
+  );
+}
+const padded = outside.replace("1X2_home", " 1X2_home ");
+assert.deepEqual(parse(batch + padded).months[0], clean);
+assert.throws(() => parse(batch + padded + "\n" + outside), /Duplicate/);
+const left = new Map(),
+  right = new Map();
+parse(batch + outside, left);
+parse(head + padded + "\n" + focus.replace("0.54", "0.5400"), right);
+assert.ok(left.has("2027-01"));
+assert.equal(left.get("2027-01"), right.get("2027-01"));
+console.log("Next-month row retention and normalization passed.");
+
+// These synthetic inputs differ by a whole 3,000-match band. Both are valid CSVs.
+const check = (data, reference, later = true) =>
+  lib.compareCounts(
+    data,
+    reference === null ? null : lib.parseCounts(reference),
+    later,
+  );
+const control = "month,expected_n\n";
+const complete = parse(seed.complete).months;
+const incomplete = parse(seed.missing).months;
+assert.equal(complete[0].wide.verdict, "higher loss");
+assert.equal(incomplete[0].wide.verdict, "lower loss");
+assert.equal(check(incomplete, null).status, "unchecked");
+const short = check(incomplete, seed.totals);
+assert.equal(short.rows[0].difference, -3000);
+assert.equal(short.rows[0].hold, true);
+assert.equal(short.rows[0].status, "short");
+assert.equal(check(complete, seed.totals).status, "matched");
+const extra = check(complete, control + "2027-01,2000");
+assert.equal(extra.rows[0].difference, 3000);
+assert.equal(extra.rows[0].status, "extra");
+const missing = check(incomplete, control + "2027-01,2000\n2027-02,130");
+assert.equal(missing.rows[1].status, "missing_data");
+assert.equal(missing.rows[1].actual, null);
+assert.equal(missing.status, "hold");
+const skipped = check(
+  demo,
+  control + "2026-09,14463\n2026-10,16365\n2027-01,3000",
+);
+assert.deepEqual([...skipped.excluded], ["2026-09", "2026-10"]);
+assert.equal(skipped.rows[1].status, "missing_total");
+assert.equal(skipped.rows[0].status, "matched");
+assert.equal(
+  check(demo, control + "2027-02,3000\n2027-01,3000").status,
+  "matched",
+);
+assert.equal(
+  check(demo, "\ufeffmonth\texpected_n\r\n2027-02\t3000\r\n2027-01\t3000")
+    .status,
+  "matched",
+);
+assert.equal(
+  check(published.replay, control + "2026-10,16365\n2026-11,7413", false)
+    .status,
+  "matched",
+);
+for (const bad of [
+  "",
+  control,
+  head + focus,
+  control + "2027-01,3000\n2027-01,3000",
+  control + "2027-01,3000\n2027-01,20",
+  control + "2027-13,320",
+  control + "2027-01,",
+  control + "2027-01,100,200",
+  control + "0000-01,40",
+]) {
+  assert.throws(() => lib.parseCounts(bad));
+}
+for (const raw of [
+  "",
+  "1.0",
+  "0",
+  "-1",
+  "12 34",
+  "1,000",
+  "3e3",
+  "9007199254740992",
+  "2.7",
+  "NaN",
+  "Infinity",
+]) {
+  assert.throws(() => lib.readExpected(raw));
+}
+const subtle = parse(head + "2027-01,1X2_home,0.5,0.6,201,0.5068,0.5224")
+  .months[0];
+assert.equal(subtle.wide.verdict, "higher loss");
+assert.ok(subtle.wide.mean < 0 && Math.abs(subtle.wide.mean) < 0.000005);
+const boundary = parse(head + "2027-01,1X2_home,0.5,0.6,20000,0.5343,0.5500")
+  .months[0];
+assert.equal(boundary.wide.verdict, "unclear");
+console.log(
+  "Independent totals, complete omissions, month alignment, precision and invalid totals passed.",
 );

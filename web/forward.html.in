@@ -24,7 +24,7 @@
 <div class="eyebrow">VAKYR public data · Pre-match 1X2 · 1 Sep – 18 Nov 2026</div>
 <h1>Would a home-win correction help?</h1>
 <p>In October, raising the 50–60% forecasts by <strong>6.44 percentage points</strong> would have made their score worse. A smaller <strong>3.13-point</strong> increase helped in both later periods. Replay the difference from one monthly table.</p>
-<div class="actions"><a class="button primary" href="#next">Check a monthly CSV ↓</a><a href="#replay">Compare the changes</a><a href="forward.html" download="ScenarioMark-forward.html" id="offline">Save offline copy</a></div>
+<div class="actions"><a class="button primary" href="#next">Check a monthly CSV ↓</a><a href="#counts" id="countLink">Try a missing band</a><a href="#replay">Compare the changes</a><a href="forward.html" download="ScenarioMark-forward.html" id="offline">Save offline copy</a></div>
 </div>
 <div class="duo" id="why">
 <section class="panel chart">
@@ -70,25 +70,54 @@
 
 <section class="panel" id="next">
 <div class="row"><div class="eyebrow">Test new outcomes · runs offline</div><span class="chip">No changes to your model</span></div>
-<h2>Run the check with one monthly table</h2>
+<h2>Check your monthly forecasts</h2>
 <p>Use VAKYR’s <code>calibration_by_month.csv</code> format. Select the original export, an updated file or a single later month. The check uses pre-match probabilities and 90-minute results. Everything runs in your browser without a second model, match IDs or an upload.</p>
 <div class="actions"><button class="primary" id="choose">Choose monthly CSV</button><input type="file" accept=".csv,text/csv" hidden id="files"><button id="published">Replay published rows</button><button id="demo">Try fictional rows</button><button id="reset">Clear import</button></div>
 <details><summary>Paste a spreadsheet or see the required columns</summary>
-<p>The header and column order below are required. Use YYYY-MM, market <code>1X2_home</code>, fixed ten-point bands, positive counts and fractions rounded to four decimal places. Draw and away rows enable a separate three-way check. Other markets are ignored.</p>
+<p>The header and column order below are required. Use YYYY-MM, market <code>1X2_home</code>, fixed ten-point bands, positive counts and fractions rounded to four decimal places. Draw and away rows enable a separate three-way check. Other markets are ignored. This tab compares home-bin counts and rates with the previous local file. Clear import forgets that comparison. No history is saved across reloads.</p>
 <textarea id="raw" spellcheck="false" autocomplete="off" aria-label="Monthly table" rows="6" placeholder="month,market,bin_low,bin_high,n,mean_predicted,observed_rate"></textarea><div class="actions"><button id="run">Check pasted rows</button><button id="template">Save a synthetic template</button></div>
 </details>
-<p><strong>The number to watch outside 50–60% is +1.565 pp.</strong> For the fixed +3.13 pp shift, covering the rest of the schedule helps more than limiting the shift to this band if the other matches exceed that gap. It was +3.18 pp in October and +2.58 pp in the first 18 days of November. Below the threshold the extra shift hurts unless clipping changes the comparison.</p>
-<div id="status" role="status" class="note">Select “Replay published rows” to try it now. New tests use December 2026 or later, keeping the original periods separate.</div>
+<div class="count-demo row" id="counts">
+<div><strong>Can the export be missing a whole band?</strong>
+<p>Try a fictional month with 5,000 matches. Only 2,000 reached the table.</p></div>
+<button id="lossDemo">Try missing band</button>
+</div>
+<details><summary>When does a broader correction help?</summary><p><strong>The number to watch outside 50–60% is +1.565 pp.</strong> For the fixed +3.13 pp shift, covering the rest of the schedule helps more than limiting the shift to this band if the other matches exceed that gap. It was +3.18 pp in October and +2.58 pp in the first 18 days of November. Below the threshold the extra shift hurts unless clipping changes the comparison.</p></details>
+<div id="status" role="status" class="note">Select “Replay published rows” to try it now. December 2026 is historical. A later date alone cannot establish a new test.</div>
 <div id="new" hidden>
+<section id="countPanel" aria-labelledby="countTitle">
+<div class="row"><h3 id="countTitle">Check independent monthly totals</h3><span id="countChip" class="chip">Unchecked</span></div>
+<p>Enter the number of settled home-win forecasts from a separate register for the same month, model version and cutoff. Count each match once. Do not sum this export to get the expected count.</p>
+<div id="demoGuide" hidden>
+<p id="demoText"></p>
+<button id="restoreBand">Restore the missing band</button>
+</div>
+<div id="controlGrid"></div>
+<div class="actions">
+<button id="chooseCounts">Choose totals CSV</button>
+<input type="file" id="countsFile" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+<button id="countsTemplate">Download blank template</button>
+<button id="clearCounts">Clear totals</button>
+</div>
+<details id="pasteTotals"><summary>Paste independent totals or see the format</summary>
+<p>Use two columns, <code>month,expected_n</code>. Use one positive whole number per month. Include months missing from your forecast export so the check can flag them. Loading a totals table replaces manual entries.</p>
+<textarea id="totalsText" rows="3" autocomplete="off" spellcheck="false" aria-label="Independent monthly totals" placeholder="month,expected_n&#10;2027-01,5000"></textarea>
+<button id="applyTotals">Check totals</button>
+</details>
+<div id="countStatus" class="note" role="status"></div>
+<p class="small">A match checks the count only. It cannot verify unique fixtures or how the data was collected. Changing the forecast file clears its totals. All checks stay in this tab.</p>
+</section>
+<div id="scoreOutput" hidden>
 <h3 id="resultTitle">Results by month</h3>
 <div class="scroll"><table><thead><tr><th>Month</th><th>Home n</th><th>All gap</th><th>50–60 n</th><th>50–60 gap</th><th>+3.13 all</th><th>+3.13 band</th><th>+6.44 band</th></tr></thead><tbody id="fresh"></tbody></table></div>
 <div id="call"></div>
-<p class="small">All three savings use the full supplied monthly home denominator. Positive means lower loss. Bounds allow for four-decimal rounding and integer event counts. An unknown sign means a point estimate could mislead. Missing bands are never reconstructed.</p>
-<div class="actions"><button id="export">Save this check as JSON</button><span class="small">Includes local counts and rates. Keep the export private.</span></div>
+<p class="small">All three savings use the full supplied monthly home denominator. Positive means lower loss. Bounds allow for four-decimal rounding and integer event counts. Better means lower error. Worse means higher error. Unclear means rounding or clipping can change the conclusion. Missing bands are never reconstructed.</p>
+</div>
+<div class="actions"><button id="export">Save this check as JSON</button><button id="saveCounts" hidden>Save counts only</button><span class="small">Keep local exports private. A mismatch limits the export to counts.</span></div>
 </div>
 <details><summary>Rules to agree on before any new results</summary>
 <p>Maintain the existing forecast. In a separate log, fix a shadow probability of min(1, original home probability + 0.0313) for every eligible match. Compare it with unchanged probabilities and the same +0.0313 only on the original 50–60% band. The +0.0644 band rule is a historical stress test. Do not re-bin adjusted forecasts.</p>
-<p>Keep a stable version, eligibility filter, league coverage and settlement rule. Use a complete, new evaluation window for the decision. The calculator cannot verify these conditions from aggregates. A count below 200 or thresholds crossed in different directions calls for more evidence. The results here are descriptive. Do not promote a rule without checking match-level paired losses and uncertainty.</p>
+<p>Keep a stable version, eligibility filter, league coverage and settlement rule. Use a complete, new evaluation window for the decision. An independent count can flag a missing band. It cannot establish those conditions from aggregates. A count below 200 or thresholds crossed in different directions calls for more evidence. The results here are descriptive. Do not promote a rule without checking match-level paired losses and uncertainty.</p>
 </details></section>
 
 <section class="panel" id="hurdle">

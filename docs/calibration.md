@@ -4,6 +4,8 @@
 
 For home-win forecasts in the monthly format, [test a fixed probability change](https://eric2003yuan-sys.github.io/scenariomark/forward.html) or [read the worked example](https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/home-win).
 
+[Check the monthly match count](https://eric2003yuan-sys.github.io/scenariomark/forward.html#counts) against a separate register. An omitted probability band can reverse which correction looks better. The check runs in the home-win replay.
+
 ## Quick example
 
 In the synthetic late-arrival example, choose the 50–60% band. Four months contain 800 forecasts. Their mean probability is 55.00% and arrivals were late 58.25% of the time. The observed rate minus the mean prediction is **+3.25 percentage points**. Larger months contribute proportionally more.

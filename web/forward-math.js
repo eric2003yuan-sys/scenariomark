@@ -13,28 +13,38 @@ function roundUnits(token, label) {
     );
   return Math.round(Number(token) * 10000);
 }
-function parseHome(text) {
+function parseHome(text, profiles) {
   if (text.length > 5000000) throw Error("Choose a monthly table under 5 MB.");
-  const src = text.replace(/^\uFEFF/, "").trimEnd();
-  const delim = src.split(/\r\n?|\n/)[0].includes("\t") ? "\t" : ",";
+  // Ignore space-only separators without stripping empty TSV fields.
+  const src = text.replace(/^\uFEFF/, "").replace(/^ +$/gm, "");
+  const first = src.split(/\r\n?|\n/).find((line) => line.length);
+  const delim = first?.includes("\t") ? "\t" : ",";
   const lines = parseDelimited(src, HEADER, delim, "Table");
   if (!lines.length) throw Error("A header alone has no observations.");
   const series = new Map(),
     previous = new Map(),
     seen = new Set(),
     history = new Set();
-  let eligible = 0;
+  let eligible = 0,
+    ignored = 0;
   for (const row of lines) {
-    const [month, market, a, b, count, p, y] = row;
+    const [month, rawMarket, a, b, count, p, y] = row;
     const fail = (msg) => {
       throw Error("Line " + row.line + " · " + msg);
     };
     if (row.length !== 7) fail("Expected seven columns, including both rates.");
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+    if (month.startsWith("0000-") || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
       fail("Enter a month as YYYY-MM.");
-    if (!FORMAT.includes(market)) continue;
-    const lo = roundUnits(a, "Lower endpoint"),
-      hi = roundUnits(b, "Upper endpoint");
+    const market = rawMarket.trim();
+    if (!market) fail("Missing market. Supply the original market name.");
+    if (!FORMAT.includes(market)) {
+      if (/^1x2/i.test(market))
+        fail("Unknown 1X2 market. Use 1X2_home, 1X2_draw or 1X2_away.");
+      ignored++;
+      continue;
+    }
+    const lo = roundUnits(a, "Line " + row.line + " · Lower endpoint"),
+      hi = roundUnits(b, "Line " + row.line + " · Upper endpoint");
     if (lo % 1000 !== 0 || hi !== lo + 1000)
       fail("Use the original ten-point probability bands.");
     const key = month + "|" + market + "|" + lo;
@@ -46,8 +56,8 @@ function parseHome(text) {
     if (!/^\d+$/.test(count) || Number(count) < 1 || Number(count) > 10000000)
       fail("Count must be a positive integer up to 10 million.");
     const n = Number(count),
-      mean = roundUnits(p, "Mean prediction"),
-      rate = roundUnits(y, "Observed rate");
+      mean = roundUnits(p, "Line " + row.line + " · Mean prediction"),
+      rate = roundUnits(y, "Line " + row.line + " · Observed rate");
     if (mean < lo || mean > hi)
       fail("The mean lies outside its original probability band.");
     const lowWins = Math.max(0, Math.ceil((n * (2 * rate - 1)) / 20000));
@@ -56,7 +66,13 @@ function parseHome(text) {
       fail(
         "The count and rate do not imply a whole number of wins at four-decimal precision. Use the original CSV.",
       );
-    if (market === FORMAT[0]) eligible++;
+    if (market === FORMAT[0]) {
+      eligible++;
+      if (profiles) {
+        if (!profiles.has(month)) profiles.set(month, []);
+        profiles.get(month).push([lo, n, mean, rate].join(","));
+      }
+    }
     if (month <= LAST) history.add(month);
     // Never use an imported month to refit the published September adjustments.
     if (month <= "2026-09") continue;
@@ -85,7 +101,11 @@ function parseHome(text) {
       throw Error(key + " has no home forecasts. Supply a complete month.");
     months.push(summarizeMonth(key, data));
   }
-  return { excludedMonths: [...history].sort(), months, replay };
+  // Keep signatures separate from exported results. Order and decimal spelling do not matter.
+  if (profiles)
+    for (const [month, rows] of profiles)
+      profiles.set(month, rows.sort().join("|"));
+  return { excludedMonths: [...history].sort(), months, replay, ignored };
 }
 function agg(rows) {
   const sum = (f) => rows.reduce((a, x) => a + f(x), 0);
@@ -172,6 +192,7 @@ function summarizeMonth(month, data) {
     all.n,
   );
   const hasTargets = band.length !== 0;
+  const joint = jointCheck(data);
   return {
     month,
     all,
@@ -184,7 +205,8 @@ function summarizeMonth(month, data) {
     narrow,
     larger,
     outside,
-    joint: jointCheck(data),
+    joint,
+    jointMismatch: data.size === FORMAT.length && !joint,
     historyOnly: month < "2027-01",
     insufficient: all.n < 200 || !hasTargets || band[0].n < 200,
   };

@@ -648,6 +648,149 @@ footer {
     font-size: 16px;
   }
 }
+.count-demo,
+#demoGuide {
+  background: #edf5f1;
+  border: 1px solid #d1e3d9;
+  border-radius: 11px;
+  margin: 16px 0 12px;
+  padding: 14px 17px;
+}
+.count-demo p,
+#demoGuide p {
+  margin: 0;
+  font-size: 14px;
+}
+.count-demo > div {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+#demoGuide p {
+  margin: 0 0 9px;
+}
+#counts,
+#countPanel {
+  scroll-margin-top: 14px;
+}
+#countPanel {
+  border-block: 1px solid var(--line);
+  padding: 18px 0 7px;
+  margin: 18px 0;
+}
+#countTitle {
+  margin: 0;
+}
+#countPanel p {
+  font-size: 14px;
+}
+#countPanel .small {
+  font-size: 13px;
+}
+.controlRow {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(100px, 1fr) minmax(
+      120px,
+      1.4fr
+    ) minmax(185px, 2.1fr);
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  font-size: 14px;
+}
+.controlRow b {
+  display: block;
+  font-size: 13px;
+  color: var(--light);
+  margin-bottom: 5px;
+}
+.controlRow input {
+  width: 100%;
+  max-width: 205px;
+  padding: 8px 10px;
+  background: #fff;
+}
+.controlRow output {
+  font-weight: 650;
+  line-height: 1.5;
+}
+.controlRow.match output {
+  color: var(--green);
+}
+.controlRow.hold output,
+#countChip.hold {
+  color: #943c1a;
+}
+.controlRow.hold,
+#countChip.hold {
+  background: #fff2e7;
+}
+#countStatus.unchecked,
+#countChip.unchecked {
+  background: #fff5d9;
+  color: #755020;
+}
+#countPanel input[aria-invalid="true"] {
+  border-color: #a6411f;
+}
+#countStatus {
+  font-size: 14px;
+}
+#scoreOutput .scroll {
+  margin-top: 10px;
+}
+#call p {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+@media (max-width: 730px) {
+  .controlRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .controlRow input {
+    max-width: none;
+  }
+  #countPanel button {
+    font-size: 13px;
+  }
+  #next .actions {
+    gap: 9px;
+  }
+  #scoreOutput table,
+  #scoreOutput tbody,
+  #scoreOutput tr,
+  #scoreOutput td {
+    display: block;
+    white-space: normal;
+  }
+  #scoreOutput thead {
+    display: none;
+  }
+  #scoreOutput tr {
+    background: #f6faf7;
+    margin: 12px 0;
+    padding: 9px;
+    border-radius: 9px;
+  }
+  #scoreOutput td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 3px;
+  }
+  #scoreOutput td:first-child {
+    font-weight: 700;
+  }
+  #scoreOutput td:before {
+    content: attr(data-title);
+    text-align: left;
+    color: var(--light);
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
 </style>
 </head>
 <body>
@@ -661,7 +804,7 @@ footer {
 <div class="eyebrow">VAKYR public data · Pre-match 1X2 · 1 Sep – 18 Nov 2026</div>
 <h1>Would a home-win correction help?</h1>
 <p>In October, raising the 50–60% forecasts by <strong>6.44 percentage points</strong> would have made their score worse. A smaller <strong>3.13-point</strong> increase helped in both later periods. Replay the difference from one monthly table.</p>
-<div class="actions"><a class="button primary" href="#next">Check a monthly CSV ↓</a><a href="#replay">Compare the changes</a><a href="forward.html" download="ScenarioMark-forward.html" id="offline">Save offline copy</a></div>
+<div class="actions"><a class="button primary" href="#next">Check a monthly CSV ↓</a><a href="#counts" id="countLink">Try a missing band</a><a href="#replay">Compare the changes</a><a href="forward.html" download="ScenarioMark-forward.html" id="offline">Save offline copy</a></div>
 </div>
 <div class="duo" id="why">
 <section class="panel chart">
@@ -707,25 +850,54 @@ footer {
 
 <section class="panel" id="next">
 <div class="row"><div class="eyebrow">Test new outcomes · runs offline</div><span class="chip">No changes to your model</span></div>
-<h2>Run the check with one monthly table</h2>
+<h2>Check your monthly forecasts</h2>
 <p>Use VAKYR’s <code>calibration_by_month.csv</code> format. Select the original export, an updated file or a single later month. The check uses pre-match probabilities and 90-minute results. Everything runs in your browser without a second model, match IDs or an upload.</p>
 <div class="actions"><button class="primary" id="choose">Choose monthly CSV</button><input type="file" accept=".csv,text/csv" hidden id="files"><button id="published">Replay published rows</button><button id="demo">Try fictional rows</button><button id="reset">Clear import</button></div>
 <details><summary>Paste a spreadsheet or see the required columns</summary>
-<p>The header and column order below are required. Use YYYY-MM, market <code>1X2_home</code>, fixed ten-point bands, positive counts and fractions rounded to four decimal places. Draw and away rows enable a separate three-way check. Other markets are ignored.</p>
+<p>The header and column order below are required. Use YYYY-MM, market <code>1X2_home</code>, fixed ten-point bands, positive counts and fractions rounded to four decimal places. Draw and away rows enable a separate three-way check. Other markets are ignored. This tab compares home-bin counts and rates with the previous local file. Clear import forgets that comparison. No history is saved across reloads.</p>
 <textarea id="raw" spellcheck="false" autocomplete="off" aria-label="Monthly table" rows="6" placeholder="month,market,bin_low,bin_high,n,mean_predicted,observed_rate"></textarea><div class="actions"><button id="run">Check pasted rows</button><button id="template">Save a synthetic template</button></div>
 </details>
-<p><strong>The number to watch outside 50–60% is +1.565 pp.</strong> For the fixed +3.13 pp shift, covering the rest of the schedule helps more than limiting the shift to this band if the other matches exceed that gap. It was +3.18 pp in October and +2.58 pp in the first 18 days of November. Below the threshold the extra shift hurts unless clipping changes the comparison.</p>
-<div id="status" role="status" class="note">Select “Replay published rows” to try it now. New tests use December 2026 or later, keeping the original periods separate.</div>
+<div class="count-demo row" id="counts">
+<div><strong>Can the export be missing a whole band?</strong>
+<p>Try a fictional month with 5,000 matches. Only 2,000 reached the table.</p></div>
+<button id="lossDemo">Try missing band</button>
+</div>
+<details><summary>When does a broader correction help?</summary><p><strong>The number to watch outside 50–60% is +1.565 pp.</strong> For the fixed +3.13 pp shift, covering the rest of the schedule helps more than limiting the shift to this band if the other matches exceed that gap. It was +3.18 pp in October and +2.58 pp in the first 18 days of November. Below the threshold the extra shift hurts unless clipping changes the comparison.</p></details>
+<div id="status" role="status" class="note">Select “Replay published rows” to try it now. December 2026 is historical. A later date alone cannot establish a new test.</div>
 <div id="new" hidden>
+<section id="countPanel" aria-labelledby="countTitle">
+<div class="row"><h3 id="countTitle">Check independent monthly totals</h3><span id="countChip" class="chip">Unchecked</span></div>
+<p>Enter the number of settled home-win forecasts from a separate register for the same month, model version and cutoff. Count each match once. Do not sum this export to get the expected count.</p>
+<div id="demoGuide" hidden>
+<p id="demoText"></p>
+<button id="restoreBand">Restore the missing band</button>
+</div>
+<div id="controlGrid"></div>
+<div class="actions">
+<button id="chooseCounts">Choose totals CSV</button>
+<input type="file" id="countsFile" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+<button id="countsTemplate">Download blank template</button>
+<button id="clearCounts">Clear totals</button>
+</div>
+<details id="pasteTotals"><summary>Paste independent totals or see the format</summary>
+<p>Use two columns, <code>month,expected_n</code>. Use one positive whole number per month. Include months missing from your forecast export so the check can flag them. Loading a totals table replaces manual entries.</p>
+<textarea id="totalsText" rows="3" autocomplete="off" spellcheck="false" aria-label="Independent monthly totals" placeholder="month,expected_n&#10;2027-01,5000"></textarea>
+<button id="applyTotals">Check totals</button>
+</details>
+<div id="countStatus" class="note" role="status"></div>
+<p class="small">A match checks the count only. It cannot verify unique fixtures or how the data was collected. Changing the forecast file clears its totals. All checks stay in this tab.</p>
+</section>
+<div id="scoreOutput" hidden>
 <h3 id="resultTitle">Results by month</h3>
 <div class="scroll"><table><thead><tr><th>Month</th><th>Home n</th><th>All gap</th><th>50–60 n</th><th>50–60 gap</th><th>+3.13 all</th><th>+3.13 band</th><th>+6.44 band</th></tr></thead><tbody id="fresh"></tbody></table></div>
 <div id="call"></div>
-<p class="small">All three savings use the full supplied monthly home denominator. Positive means lower loss. Bounds allow for four-decimal rounding and integer event counts. An unknown sign means a point estimate could mislead. Missing bands are never reconstructed.</p>
-<div class="actions"><button id="export">Save this check as JSON</button><span class="small">Includes local counts and rates. Keep the export private.</span></div>
+<p class="small">All three savings use the full supplied monthly home denominator. Positive means lower loss. Bounds allow for four-decimal rounding and integer event counts. Better means lower error. Worse means higher error. Unclear means rounding or clipping can change the conclusion. Missing bands are never reconstructed.</p>
+</div>
+<div class="actions"><button id="export">Save this check as JSON</button><button id="saveCounts" hidden>Save counts only</button><span class="small">Keep local exports private. A mismatch limits the export to counts.</span></div>
 </div>
 <details><summary>Rules to agree on before any new results</summary>
 <p>Maintain the existing forecast. In a separate log, fix a shadow probability of min(1, original home probability + 0.0313) for every eligible match. Compare it with unchanged probabilities and the same +0.0313 only on the original 50–60% band. The +0.0644 band rule is a historical stress test. Do not re-bin adjusted forecasts.</p>
-<p>Keep a stable version, eligibility filter, league coverage and settlement rule. Use a complete, new evaluation window for the decision. The calculator cannot verify these conditions from aggregates. A count below 200 or thresholds crossed in different directions calls for more evidence. The results here are descriptive. Do not promote a rule without checking match-level paired losses and uncertainty.</p>
+<p>Keep a stable version, eligibility filter, league coverage and settlement rule. Use a complete, new evaluation window for the decision. An independent count can flag a missing band. It cannot establish those conditions from aggregates. A count below 200 or thresholds crossed in different directions calls for more evidence. The results here are descriptive. Do not promote a rule without checking match-level paired losses and uncertainty.</p>
 </details></section>
 
 <section class="panel" id="hurdle">
@@ -756,7 +928,7 @@ footer {
 <p><a href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/home-win">Data and calculations</a> · <a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Feedback</a> · Statistical review only. No betting or profit claims.</p>
 </footer>
 </main>
-<script type="application/json" id="data">{"pre":{"focus":{"sep":{"all":{"n":14463,"p":0.40658409735186335,"y":0.4378744727926433,"gap":0.03129037544077992,"res":452.5527,"low":0.031241861992670955,"high":0.03134186199267095,"obsLo":6333,"obsHi":6333,"share":1.0},"target":{"n":1674,"p":0.5389,"y":0.6033,"gap":0.0644,"res":107.8056,"low":0.0643952807646356,"high":0.0644952807646356,"obsLo":1010,"obsHi":1010,"share":0.2382166762014678,"rest":0.02695653295801079},"middle":{"n":10657,"p":0.398900563010228,"y":0.42592767195270714,"gap":0.02702710894247912,"res":288.0279,"low":0.026966674486253166,"high":0.02706667448625317,"obsLo":4539,"obsHi":4539,"share":0.6364516220983766}},"oct":{"all":{"n":16365,"p":0.41214935533150016,"y":0.4427733394439352,"gap":0.030623984112435075,"res":501.1615,"low":0.030574857928505957,"high":0.03067485792850596,"obsLo":7246,"obsHi":7246,"share":1.0},"target":{"n":2177,"p":0.5407,"y":0.5636,"gap":0.0229,"res":49.8533,"low":0.02286966008268259,"high":0.02296966008268259,"obsLo":1227,"obsHi":1227,"share":0.09947551837082458,"rest":0.03180914857626163,"trial":{"target":{"mean_saved":-0.00119784},"shared":{"mean_saved":0.00045385},"half":{"mean_saved":0.00043792},"other":{"mean_saved":0.0005076}}},"middle":{"n":11001,"p":0.4007888464685029,"y":0.43360559949095534,"gap":0.0328167530224525,"res":361.0171,"low":0.0327580992637033,"high":0.0328580992637033,"obsLo":4770,"obsHi":4770,"share":0.7203608018572856}},"nov":{"all":{"n":7413,"p":0.4147320922703359,"y":0.4464089167678403,"gap":0.031676824497504384,"res":234.8203,"low":0.03159589235127479,"high":0.03169589235127479,"obsLo":3309,"obsHi":3309,"share":1.0},"target":{"n":1097,"p":0.5452,"y":0.6108,"gap":0.0656,"res":71.9632,"low":0.06550660893345488,"high":0.06560660893345488,"obsLo":670,"obsHi":670,"share":0.3064607276287442,"rest":0.0257848480050665,"trial":{"target":{"mean_saved":0.00430192},"shared":{"mean_saved":0.00312687},"half":{"mean_saved":0.0031878},"other":{"mean_saved":0.0028134}}},"middle":{"n":4434,"p":0.3993851150202977,"y":0.4294493234100135,"gap":0.03006420838971583,"res":133.3047,"low":0.029973996391520073,"high":0.030073996391520072,"obsLo":1904,"obsHi":1904,"share":0.5676881428053707}},"later":{"all":{"n":23778,"p":0.4129545462191942,"y":0.443906762553621,"gap":0.030952216334426783,"res":735.9818,"low":0.03089317436285642,"high":0.03099317436285642,"obsLo":10555,"obsHi":10555,"share":1.0},"target":{"n":3274,"p":0.542207788637752,"y":0.5794150274893097,"gap":0.03720723885155773,"res":121.8165,"low":0.03715577275503971,"high":0.037255772755039704,"obsLo":1897,"obsHi":1897,"share":0.16551564182701256,"rest":0.029953438353492002,"trial":{"target":{"mean_saved":0.0006449323640806353},"shared":{"mean_saved":0.0013494831521075137},"half":{"mean_saved":0.0013593061820403177},"other":{"mean_saved":0.0012801908979841172}}},"middle":{"n":15435,"p":0.4003855976676385,"y":0.43241162941367023,"gap":0.03202603174603175,"res":494.3218,"low":0.031958312277291866,"high":0.03205831227729187,"obsLo":6674,"obsHi":6674,"share":0.6716494891585635}},"all":{"all":{"n":38241,"p":0.4105452001778196,"y":0.44162531053058235,"gap":0.03108011035276274,"res":1188.5345,"low":0.031025050338641773,"high":0.031125050338641772,"obsLo":16888,"obsHi":16888,"share":1.0},"target":{"n":4948,"p":0.541088702506063,"y":0.5874957558609539,"gap":0.04640705335489086,"res":229.6221,"low":0.0463714025869038,"high":0.0464714025869038,"obsLo":2907,"obsHi":2907,"share":0.1931976732690553,"rest":0.02880222268945424},"middle":{"n":26092,"p":0.3997790510501303,"y":0.42976332592365474,"gap":0.029984274873524452,"res":782.3497,"low":0.029919530890694466,"high":0.030019530890694465,"obsLo":11213,"obsHi":11213,"share":0.6582473626133697}}},"distribution":{"sep":[{"bin":0,"n":14,"p":0.0823,"y":0.0714,"gap":-0.0109,"res":-0.1526,"low":-0.010921428571428572,"high":-0.010821428571428572,"obsLo":1,"obsHi":1},{"bin":1,"n":210,"p":0.1665,"y":0.1619,"gap":-0.0046,"res":-0.966,"low":-0.0046452380952380955,"high":-0.004545238095238095,"obsLo":34,"obsHi":34},{"bin":2,"n":1436,"p":0.2635,"y":0.282,"gap":0.0185,"res":26.566,"low":0.01848342618384401,"high":0.01858342618384401,"obsLo":405,"obsHi":405},{"bin":3,"n":5269,"p":0.3581,"y":0.3872,"gap":0.0291,"res":153.3279,"low":0.029020241032453976,"high":0.029120241032453975,"obsLo":2040,"obsHi":2040},{"bin":4,"n":5388,"p":0.4388,"y":0.4638,"gap":0.025,"res":134.7,"low":0.02495846325167038,"high":0.02505846325167038,"obsLo":2499,"obsHi":2499},{"bin":5,"n":1674,"p":0.5389,"y":0.6033,"gap":0.0644,"res":107.8056,"low":0.0643952807646356,"high":0.0644952807646356,"obsLo":1010,"obsHi":1010},{"bin":6,"n":379,"p":0.6423,"y":0.7071,"gap":0.0648,"res":24.5592,"low":0.06477401055408971,"high":0.06487401055408971,"obsLo":268,"obsHi":268},{"bin":7,"n":83,"p":0.734,"y":0.7952,"gap":0.0612,"res":5.0796,"low":0.061130722891566264,"high":0.06123072289156627,"obsLo":66,"obsHi":66},{"bin":8,"n":10,"p":0.8367,"y":1.0,"gap":0.1633,"res":1.633,"low":0.16325,"high":0.16335,"obsLo":10,"obsHi":10}],"oct":[{"bin":0,"n":20,"p":0.081,"y":0.05,"gap":-0.031,"res":-0.62,"low":-0.03105,"high":-0.03095,"obsLo":1,"obsHi":1},{"bin":1,"n":345,"p":0.1703,"y":0.2,"gap":0.0297,"res":10.2465,"low":0.02965,"high":0.02975,"obsLo":69,"obsHi":69},{"bin":2,"n":1930,"p":0.2589,"y":0.287,"gap":0.0281,"res":54.233,"low":0.02809663212435233,"high":0.028196632124352333,"obsLo":554,"obsHi":554},{"bin":3,"n":5452,"p":0.3563,"y":0.3872,"gap":0.0309,"res":168.4668,"low":0.0308473587674248,"high":0.0309473587674248,"obsLo":2111,"obsHi":2111},{"bin":4,"n":5549,"p":0.4445,"y":0.4792,"gap":0.0347,"res":192.5503,"low":0.03463543881780501,"high":0.03473543881780501,"obsLo":2659,"obsHi":2659},{"bin":5,"n":2177,"p":0.5407,"y":0.5636,"gap":0.0229,"res":49.8533,"low":0.02286966008268259,"high":0.02296966008268259,"obsLo":1227,"obsHi":1227},{"bin":6,"n":662,"p":0.6408,"y":0.6798,"gap":0.039,"res":25.818,"low":0.0389083081570997,"high":0.0390083081570997,"obsLo":450,"obsHi":450},{"bin":7,"n":189,"p":0.7403,"y":0.7513,"gap":0.011,"res":2.079,"low":0.010972751322751323,"high":0.011072751322751323,"obsLo":142,"obsHi":142},{"bin":8,"n":40,"p":0.8389,"y":0.8,"gap":-0.0389,"res":-1.556,"low":-0.03895,"high":-0.03885,"obsLo":32,"obsHi":32},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}],"nov":[{"bin":0,"n":12,"p":0.0683,"y":0.0833,"gap":0.015,"res":0.18,"low":0.014983333333333333,"high":0.015083333333333334,"obsLo":1,"obsHi":1},{"bin":1,"n":228,"p":0.172,"y":0.114,"gap":-0.058,"res":-13.224,"low":-0.058014912280701755,"high":-0.05791491228070175,"obsLo":26,"obsHi":26},{"bin":2,"n":1055,"p":0.2556,"y":0.2711,"gap":0.0155,"res":16.3525,"low":0.01544004739336493,"high":0.015540047393364929,"obsLo":286,"obsHi":286},{"bin":3,"n":2295,"p":0.3551,"y":0.3691,"gap":0.014,"res":32.13,"low":0.01391318082788671,"high":0.01401318082788671,"obsLo":847,"obsHi":847},{"bin":4,"n":2139,"p":0.4469,"y":0.4942,"gap":0.0473,"res":101.1747,"low":0.04720614773258532,"high":0.04730614773258532,"obsLo":1057,"obsHi":1057},{"bin":5,"n":1097,"p":0.5452,"y":0.6108,"gap":0.0656,"res":71.9632,"low":0.06550660893345488,"high":0.06560660893345488,"obsLo":670,"obsHi":670},{"bin":6,"n":415,"p":0.6418,"y":0.6699,"gap":0.0281,"res":11.6615,"low":0.028029518072289157,"high":0.028129518072289156,"obsLo":278,"obsHi":278},{"bin":7,"n":152,"p":0.7422,"y":0.8289,"gap":0.0867,"res":13.1784,"low":0.08669736842105263,"high":0.08679736842105264,"obsLo":126,"obsHi":126},{"bin":8,"n":20,"p":0.8298,"y":0.9,"gap":0.0702,"res":1.404,"low":0.07015,"high":0.07025,"obsLo":18,"obsHi":18}],"later":[{"bin":0,"n":32,"p":0.0762375,"y":0.0624875,"gap":-0.01375,"res":-0.44,"low":-0.0137875,"high":-0.0136875,"obsLo":2,"obsHi":2},{"bin":1,"n":573,"p":0.17097643979057592,"y":0.16578010471204188,"gap":-0.0051963350785340316,"res":-2.9775,"low":-0.005232373472949389,"high":-0.005132373472949389,"obsLo":95,"obsHi":95},{"bin":2,"n":2985,"p":0.2577336683417085,"y":0.28138040201005027,"gap":0.023646733668341708,"res":70.5855,"low":0.023623366834170854,"high":0.023723366834170853,"obsLo":840,"obsHi":840},{"bin":3,"n":7747,"p":0.3559445075513102,"y":0.3818379888989286,"gap":0.025893481347618433,"res":200.5968,"low":0.02583071511552859,"high":0.02593071511552859,"obsLo":2958,"obsHi":2958},{"bin":4,"n":7688,"p":0.44516774193548386,"y":0.4833733870967742,"gap":0.038205645161290325,"res":293.725,"low":0.03813293444328824,"high":0.03823293444328824,"obsLo":3716,"obsHi":3716},{"bin":5,"n":3274,"p":0.542207788637752,"y":0.5794150274893097,"gap":0.03720723885155773,"res":121.8165,"low":0.03715577275503971,"high":0.037255772755039704,"obsLo":1897,"obsHi":1897},{"bin":6,"n":1077,"p":0.641185329619313,"y":0.6759852367688022,"gap":0.03479990714948932,"res":37.4795,"low":0.03471638811513463,"high":0.034816388115134635,"obsLo":728,"obsHi":728},{"bin":7,"n":341,"p":0.7411469208211143,"y":0.7858900293255132,"gap":0.044743108504398825,"res":15.2574,"low":0.04472683284457478,"high":0.04482683284457478,"obsLo":268,"obsHi":268},{"bin":8,"n":60,"p":0.8358666666666666,"y":0.8333333333333334,"gap":-0.002533333333333333,"res":-0.152,"low":-0.0025833333333333333,"high":-0.0024833333333333335,"obsLo":50,"obsHi":50},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}],"all":[{"bin":0,"n":46,"p":0.07808260869565217,"y":0.0652,"gap":-0.012882608695652173,"res":-0.5926,"low":-0.012915217391304348,"high":-0.012815217391304349,"obsLo":3,"obsHi":3},{"bin":1,"n":783,"p":0.16977586206896553,"y":0.16473946360153258,"gap":-0.00503639846743295,"res":-3.9435,"low":-0.005074904214559387,"high":-0.004974904214559387,"obsLo":129,"obsHi":129},{"bin":2,"n":4421,"p":0.2596066500791676,"y":0.28158165573399685,"gap":0.021975005654829224,"res":97.1515,"low":0.02195384528387243,"high":0.022053845283872428,"obsLo":1245,"obsHi":1245},{"bin":3,"n":13016,"p":0.3568170712968654,"y":0.3840085817455439,"gap":0.027191510448678548,"res":353.9247,"low":0.027121865396435157,"high":0.027221865396435157,"obsLo":4998,"obsHi":4998},{"bin":4,"n":13076,"p":0.4425438972162741,"y":0.47530812174977055,"gap":0.032764224533496485,"res":428.425,"low":0.03270435913123279,"high":0.032804359131232794,"obsLo":6215,"obsHi":6215},{"bin":5,"n":4948,"p":0.541088702506063,"y":0.5874957558609539,"gap":0.04640705335489086,"res":229.6221,"low":0.0463714025869038,"high":0.0464714025869038,"obsLo":2907,"obsHi":2907},{"bin":6,"n":1456,"p":0.6414754807692308,"y":0.684084478021978,"gap":0.04260899725274725,"res":62.0387,"low":0.0425404532967033,"high":0.042640453296703296,"obsLo":996,"obsHi":996},{"bin":7,"n":424,"p":0.7397478773584906,"y":0.7877125,"gap":0.047964622641509434,"res":20.337,"low":0.04793797169811321,"high":0.048037971698113205,"obsLo":334,"obsHi":334},{"bin":8,"n":70,"p":0.8359857142857143,"y":0.8571428571428571,"gap":0.021157142857142857,"res":1.481,"low":0.021107142857142856,"high":0.02120714285714286,"obsLo":60,"obsHi":60},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}]},"policy":{"oct":{"broad":{"n":16365,"gain":0.0009373714054384356,"low":0.0009342961063244729,"high":0.0009405561063244729},"local":{"n":2177,"gain":-0.0001593460238313474,"low":-0.0001598658673999389,"high":-0.00015815246929422547},"pooled_local":{"n":2177,"gain":6.0374668499847236e-05,"low":6.01220116101436e-05,"high":6.095476565841736e-05},"middle":{"n":11001,"gain":0.0007224015135960892,"low":0.0007199332795600367,"high":0.000724141422548121}},"nov":{"broad":{"n":7413,"gain":0.0010032792135437744,"low":0.0009982128611898016,"high":0.0010044728611898017},"local":{"n":1097,"gain":0.0006366122001888574,"low":0.0006348321435316336,"high":0.0006367381680830972},"pooled_local":{"n":1097,"gain":0.0004627244556859571,"low":0.0004618593039255362,"high":0.0004627856792121948},"middle":{"n":4434,"gain":0.0005397178955888304,"low":0.0005363400458653717,"high":0.0005400843922838257}},"later":{"broad":{"n":23778,"gain":0.0009579187425351165,"low":0.000954222715114812,"high":0.000960482715114812},"local":{"n":3274,"gain":8.880093195390697e-05,"low":8.788820590461772e-05,"high":8.966165699385988e-05},"pooled_local":{"n":3274,"gain":0.00018581074270333922,"low":0.00018536713516696107,"high":0.00018622907645722938},"middle":{"n":15435,"gain":0.0006654482938009926,"low":0.0006626964790983262,"high":0.0006667600294389772}}}},"joint":{"oct":{"equal":{"n":16365,"gain":0.0004686239251451268,"preclip_min":0.00046682848650575416,"coarse_lower":0.00046445059181179346}},"nov":{"equal":{"n":7413,"gain":0.0005015551605288007,"preclip_min":0.0004988039019290435,"coarse_lower":0.0004973818271954674}},"later":{"equal":{"n":23778,"gain":0.00047889052653713517,"preclip_min":0.00047679710264390054,"coarse_lower":0.00047471719320380185}}},"demo":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2027-01,1X2_home,0.3,0.4,1000,0.3540,0.3750\n2027-01,1X2_home,0.4,0.5,1000,0.4440,0.4730\n2027-01,1X2_home,0.5,0.6,1000,0.5400,0.5590\n2027-02,1X2_home,0.3,0.4,1000,0.3650,0.3580\n2027-02,1X2_home,0.4,0.5,1000,0.4530,0.4570\n2027-02,1X2_home,0.5,0.6,1000,0.5510,0.5940\n","original":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2026-09,1X2_away,0.0,0.1,37,0.0792,0.0811\n2026-09,1X2_away,0.1,0.2,922,0.1683,0.1312\n2026-09,1X2_away,0.2,0.3,3933,0.2586,0.2568\n2026-09,1X2_away,0.3,0.4,5968,0.3437,0.3329\n2026-09,1X2_away,0.4,0.5,2695,0.4429,0.4412\n2026-09,1X2_away,0.5,0.6,712,0.5401,0.5225\n2026-09,1X2_away,0.6,0.7,149,0.6339,0.5302\n2026-09,1X2_away,0.7,0.8,41,0.7415,0.8049\n2026-09,1X2_away,0.8,0.9,6,0.8291,0.8333\n2026-09,1X2_draw,0.0,0.1,12,0.0828,0.1667\n2026-09,1X2_draw,0.1,0.2,1665,0.175,0.161\n2026-09,1X2_draw,0.2,0.3,10256,0.2474,0.232\n2026-09,1X2_draw,0.3,0.4,2525,0.3232,0.2693\n2026-09,1X2_draw,0.4,0.5,5,0.418,0.4\n2026-09,1X2_home,0.0,0.1,14,0.0823,0.0714\n2026-09,1X2_home,0.1,0.2,210,0.1665,0.1619\n2026-09,1X2_home,0.2,0.3,1436,0.2635,0.282\n2026-09,1X2_home,0.3,0.4,5269,0.3581,0.3872\n2026-09,1X2_home,0.4,0.5,5388,0.4388,0.4638\n2026-09,1X2_home,0.5,0.6,1674,0.5389,0.6033\n2026-09,1X2_home,0.6,0.7,379,0.6423,0.7071\n2026-09,1X2_home,0.7,0.8,83,0.734,0.7952\n2026-09,1X2_home,0.8,0.9,10,0.8367,1.0\n2026-10,1X2_away,0.0,0.1,90,0.0765,0.0778\n2026-10,1X2_away,0.1,0.2,1255,0.1665,0.1355\n2026-10,1X2_away,0.2,0.3,4499,0.2578,0.2292\n2026-10,1X2_away,0.3,0.4,6036,0.3461,0.3211\n2026-10,1X2_away,0.4,0.5,3167,0.4404,0.4278\n2026-10,1X2_away,0.5,0.6,979,0.542,0.5138\n2026-10,1X2_away,0.6,0.7,253,0.6394,0.6126\n2026-10,1X2_away,0.7,0.8,76,0.7391,0.6579\n2026-10,1X2_away,0.8,0.9,10,0.8398,0.8\n2026-10,1X2_draw,0.0,0.1,50,0.0864,0.1\n2026-10,1X2_draw,0.1,0.2,1998,0.1732,0.1822\n2026-10,1X2_draw,0.2,0.3,13103,0.2495,0.2411\n2026-10,1X2_draw,0.3,0.4,1214,0.3167,0.3081\n2026-10,1X2_home,0.0,0.1,20,0.081,0.05\n2026-10,1X2_home,0.1,0.2,345,0.1703,0.2\n2026-10,1X2_home,0.2,0.3,1930,0.2589,0.287\n2026-10,1X2_home,0.3,0.4,5452,0.3563,0.3872\n2026-10,1X2_home,0.4,0.5,5549,0.4445,0.4792\n2026-10,1X2_home,0.5,0.6,2177,0.5407,0.5636\n2026-10,1X2_home,0.6,0.7,662,0.6408,0.6798\n2026-10,1X2_home,0.7,0.8,189,0.7403,0.7513\n2026-10,1X2_home,0.8,0.9,40,0.8389,0.8\n2026-10,1X2_home,0.9,1.0,1,0.9094,1.0\n2026-11,1X2_away,0.0,0.1,58,0.0804,0.069\n2026-11,1X2_away,0.1,0.2,756,0.1647,0.1204\n2026-11,1X2_away,0.2,0.3,2069,0.2529,0.2373\n2026-11,1X2_away,0.3,0.4,2334,0.3481,0.3209\n2026-11,1X2_away,0.4,0.5,1339,0.448,0.4451\n2026-11,1X2_away,0.5,0.6,624,0.5419,0.4888\n2026-11,1X2_away,0.6,0.7,168,0.6344,0.6786\n2026-11,1X2_away,0.7,0.8,56,0.7335,0.75\n2026-11,1X2_away,0.8,0.9,9,0.8463,0.7778\n2026-11,1X2_draw,0.0,0.1,30,0.0885,0.1\n2026-11,1X2_draw,0.1,0.2,1425,0.171,0.1544\n2026-11,1X2_draw,0.2,0.3,5299,0.2496,0.2425\n2026-11,1X2_draw,0.3,0.4,659,0.3211,0.2989\n2026-11,1X2_home,0.0,0.1,12,0.0683,0.0833\n2026-11,1X2_home,0.1,0.2,228,0.172,0.114\n2026-11,1X2_home,0.2,0.3,1055,0.2556,0.2711\n2026-11,1X2_home,0.3,0.4,2295,0.3551,0.3691\n2026-11,1X2_home,0.4,0.5,2139,0.4469,0.4942\n2026-11,1X2_home,0.5,0.6,1097,0.5452,0.6108\n2026-11,1X2_home,0.6,0.7,415,0.6418,0.6699\n2026-11,1X2_home,0.7,0.8,152,0.7422,0.8289\n2026-11,1X2_home,0.8,0.9,20,0.8298,0.9\n"}</script>
+<script type="application/json" id="data">{"pre":{"focus":{"sep":{"all":{"n":14463,"p":0.40658409735186335,"y":0.4378744727926433,"gap":0.03129037544077992,"res":452.5527,"low":0.031241861992670955,"high":0.03134186199267095,"obsLo":6333,"obsHi":6333,"share":1.0},"target":{"n":1674,"p":0.5389,"y":0.6033,"gap":0.0644,"res":107.8056,"low":0.0643952807646356,"high":0.0644952807646356,"obsLo":1010,"obsHi":1010,"share":0.2382166762014678,"rest":0.02695653295801079},"middle":{"n":10657,"p":0.398900563010228,"y":0.42592767195270714,"gap":0.02702710894247912,"res":288.0279,"low":0.026966674486253166,"high":0.02706667448625317,"obsLo":4539,"obsHi":4539,"share":0.6364516220983766}},"oct":{"all":{"n":16365,"p":0.41214935533150016,"y":0.4427733394439352,"gap":0.030623984112435075,"res":501.1615,"low":0.030574857928505957,"high":0.03067485792850596,"obsLo":7246,"obsHi":7246,"share":1.0},"target":{"n":2177,"p":0.5407,"y":0.5636,"gap":0.0229,"res":49.8533,"low":0.02286966008268259,"high":0.02296966008268259,"obsLo":1227,"obsHi":1227,"share":0.09947551837082458,"rest":0.03180914857626163,"trial":{"target":{"mean_saved":-0.00119784},"shared":{"mean_saved":0.00045385},"half":{"mean_saved":0.00043792},"other":{"mean_saved":0.0005076}}},"middle":{"n":11001,"p":0.4007888464685029,"y":0.43360559949095534,"gap":0.0328167530224525,"res":361.0171,"low":0.0327580992637033,"high":0.0328580992637033,"obsLo":4770,"obsHi":4770,"share":0.7203608018572856}},"nov":{"all":{"n":7413,"p":0.4147320922703359,"y":0.4464089167678403,"gap":0.031676824497504384,"res":234.8203,"low":0.03159589235127479,"high":0.03169589235127479,"obsLo":3309,"obsHi":3309,"share":1.0},"target":{"n":1097,"p":0.5452,"y":0.6108,"gap":0.0656,"res":71.9632,"low":0.06550660893345488,"high":0.06560660893345488,"obsLo":670,"obsHi":670,"share":0.3064607276287442,"rest":0.0257848480050665,"trial":{"target":{"mean_saved":0.00430192},"shared":{"mean_saved":0.00312687},"half":{"mean_saved":0.0031878},"other":{"mean_saved":0.0028134}}},"middle":{"n":4434,"p":0.3993851150202977,"y":0.4294493234100135,"gap":0.03006420838971583,"res":133.3047,"low":0.029973996391520073,"high":0.030073996391520072,"obsLo":1904,"obsHi":1904,"share":0.5676881428053707}},"later":{"all":{"n":23778,"p":0.4129545462191942,"y":0.443906762553621,"gap":0.030952216334426783,"res":735.9818,"low":0.03089317436285642,"high":0.03099317436285642,"obsLo":10555,"obsHi":10555,"share":1.0},"target":{"n":3274,"p":0.542207788637752,"y":0.5794150274893097,"gap":0.03720723885155773,"res":121.8165,"low":0.03715577275503971,"high":0.037255772755039704,"obsLo":1897,"obsHi":1897,"share":0.16551564182701256,"rest":0.029953438353492002,"trial":{"target":{"mean_saved":0.0006449323640806353},"shared":{"mean_saved":0.0013494831521075137},"half":{"mean_saved":0.0013593061820403177},"other":{"mean_saved":0.0012801908979841172}}},"middle":{"n":15435,"p":0.4003855976676385,"y":0.43241162941367023,"gap":0.03202603174603175,"res":494.3218,"low":0.031958312277291866,"high":0.03205831227729187,"obsLo":6674,"obsHi":6674,"share":0.6716494891585635}},"all":{"all":{"n":38241,"p":0.4105452001778196,"y":0.44162531053058235,"gap":0.03108011035276274,"res":1188.5345,"low":0.031025050338641773,"high":0.031125050338641772,"obsLo":16888,"obsHi":16888,"share":1.0},"target":{"n":4948,"p":0.541088702506063,"y":0.5874957558609539,"gap":0.04640705335489086,"res":229.6221,"low":0.0463714025869038,"high":0.0464714025869038,"obsLo":2907,"obsHi":2907,"share":0.1931976732690553,"rest":0.02880222268945424},"middle":{"n":26092,"p":0.3997790510501303,"y":0.42976332592365474,"gap":0.029984274873524452,"res":782.3497,"low":0.029919530890694466,"high":0.030019530890694465,"obsLo":11213,"obsHi":11213,"share":0.6582473626133697}}},"distribution":{"sep":[{"bin":0,"n":14,"p":0.0823,"y":0.0714,"gap":-0.0109,"res":-0.1526,"low":-0.010921428571428572,"high":-0.010821428571428572,"obsLo":1,"obsHi":1},{"bin":1,"n":210,"p":0.1665,"y":0.1619,"gap":-0.0046,"res":-0.966,"low":-0.0046452380952380955,"high":-0.004545238095238095,"obsLo":34,"obsHi":34},{"bin":2,"n":1436,"p":0.2635,"y":0.282,"gap":0.0185,"res":26.566,"low":0.01848342618384401,"high":0.01858342618384401,"obsLo":405,"obsHi":405},{"bin":3,"n":5269,"p":0.3581,"y":0.3872,"gap":0.0291,"res":153.3279,"low":0.029020241032453976,"high":0.029120241032453975,"obsLo":2040,"obsHi":2040},{"bin":4,"n":5388,"p":0.4388,"y":0.4638,"gap":0.025,"res":134.7,"low":0.02495846325167038,"high":0.02505846325167038,"obsLo":2499,"obsHi":2499},{"bin":5,"n":1674,"p":0.5389,"y":0.6033,"gap":0.0644,"res":107.8056,"low":0.0643952807646356,"high":0.0644952807646356,"obsLo":1010,"obsHi":1010},{"bin":6,"n":379,"p":0.6423,"y":0.7071,"gap":0.0648,"res":24.5592,"low":0.06477401055408971,"high":0.06487401055408971,"obsLo":268,"obsHi":268},{"bin":7,"n":83,"p":0.734,"y":0.7952,"gap":0.0612,"res":5.0796,"low":0.061130722891566264,"high":0.06123072289156627,"obsLo":66,"obsHi":66},{"bin":8,"n":10,"p":0.8367,"y":1.0,"gap":0.1633,"res":1.633,"low":0.16325,"high":0.16335,"obsLo":10,"obsHi":10}],"oct":[{"bin":0,"n":20,"p":0.081,"y":0.05,"gap":-0.031,"res":-0.62,"low":-0.03105,"high":-0.03095,"obsLo":1,"obsHi":1},{"bin":1,"n":345,"p":0.1703,"y":0.2,"gap":0.0297,"res":10.2465,"low":0.02965,"high":0.02975,"obsLo":69,"obsHi":69},{"bin":2,"n":1930,"p":0.2589,"y":0.287,"gap":0.0281,"res":54.233,"low":0.02809663212435233,"high":0.028196632124352333,"obsLo":554,"obsHi":554},{"bin":3,"n":5452,"p":0.3563,"y":0.3872,"gap":0.0309,"res":168.4668,"low":0.0308473587674248,"high":0.0309473587674248,"obsLo":2111,"obsHi":2111},{"bin":4,"n":5549,"p":0.4445,"y":0.4792,"gap":0.0347,"res":192.5503,"low":0.03463543881780501,"high":0.03473543881780501,"obsLo":2659,"obsHi":2659},{"bin":5,"n":2177,"p":0.5407,"y":0.5636,"gap":0.0229,"res":49.8533,"low":0.02286966008268259,"high":0.02296966008268259,"obsLo":1227,"obsHi":1227},{"bin":6,"n":662,"p":0.6408,"y":0.6798,"gap":0.039,"res":25.818,"low":0.0389083081570997,"high":0.0390083081570997,"obsLo":450,"obsHi":450},{"bin":7,"n":189,"p":0.7403,"y":0.7513,"gap":0.011,"res":2.079,"low":0.010972751322751323,"high":0.011072751322751323,"obsLo":142,"obsHi":142},{"bin":8,"n":40,"p":0.8389,"y":0.8,"gap":-0.0389,"res":-1.556,"low":-0.03895,"high":-0.03885,"obsLo":32,"obsHi":32},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}],"nov":[{"bin":0,"n":12,"p":0.0683,"y":0.0833,"gap":0.015,"res":0.18,"low":0.014983333333333333,"high":0.015083333333333334,"obsLo":1,"obsHi":1},{"bin":1,"n":228,"p":0.172,"y":0.114,"gap":-0.058,"res":-13.224,"low":-0.058014912280701755,"high":-0.05791491228070175,"obsLo":26,"obsHi":26},{"bin":2,"n":1055,"p":0.2556,"y":0.2711,"gap":0.0155,"res":16.3525,"low":0.01544004739336493,"high":0.015540047393364929,"obsLo":286,"obsHi":286},{"bin":3,"n":2295,"p":0.3551,"y":0.3691,"gap":0.014,"res":32.13,"low":0.01391318082788671,"high":0.01401318082788671,"obsLo":847,"obsHi":847},{"bin":4,"n":2139,"p":0.4469,"y":0.4942,"gap":0.0473,"res":101.1747,"low":0.04720614773258532,"high":0.04730614773258532,"obsLo":1057,"obsHi":1057},{"bin":5,"n":1097,"p":0.5452,"y":0.6108,"gap":0.0656,"res":71.9632,"low":0.06550660893345488,"high":0.06560660893345488,"obsLo":670,"obsHi":670},{"bin":6,"n":415,"p":0.6418,"y":0.6699,"gap":0.0281,"res":11.6615,"low":0.028029518072289157,"high":0.028129518072289156,"obsLo":278,"obsHi":278},{"bin":7,"n":152,"p":0.7422,"y":0.8289,"gap":0.0867,"res":13.1784,"low":0.08669736842105263,"high":0.08679736842105264,"obsLo":126,"obsHi":126},{"bin":8,"n":20,"p":0.8298,"y":0.9,"gap":0.0702,"res":1.404,"low":0.07015,"high":0.07025,"obsLo":18,"obsHi":18}],"later":[{"bin":0,"n":32,"p":0.0762375,"y":0.0624875,"gap":-0.01375,"res":-0.44,"low":-0.0137875,"high":-0.0136875,"obsLo":2,"obsHi":2},{"bin":1,"n":573,"p":0.17097643979057592,"y":0.16578010471204188,"gap":-0.0051963350785340316,"res":-2.9775,"low":-0.005232373472949389,"high":-0.005132373472949389,"obsLo":95,"obsHi":95},{"bin":2,"n":2985,"p":0.2577336683417085,"y":0.28138040201005027,"gap":0.023646733668341708,"res":70.5855,"low":0.023623366834170854,"high":0.023723366834170853,"obsLo":840,"obsHi":840},{"bin":3,"n":7747,"p":0.3559445075513102,"y":0.3818379888989286,"gap":0.025893481347618433,"res":200.5968,"low":0.02583071511552859,"high":0.02593071511552859,"obsLo":2958,"obsHi":2958},{"bin":4,"n":7688,"p":0.44516774193548386,"y":0.4833733870967742,"gap":0.038205645161290325,"res":293.725,"low":0.03813293444328824,"high":0.03823293444328824,"obsLo":3716,"obsHi":3716},{"bin":5,"n":3274,"p":0.542207788637752,"y":0.5794150274893097,"gap":0.03720723885155773,"res":121.8165,"low":0.03715577275503971,"high":0.037255772755039704,"obsLo":1897,"obsHi":1897},{"bin":6,"n":1077,"p":0.641185329619313,"y":0.6759852367688022,"gap":0.03479990714948932,"res":37.4795,"low":0.03471638811513463,"high":0.034816388115134635,"obsLo":728,"obsHi":728},{"bin":7,"n":341,"p":0.7411469208211143,"y":0.7858900293255132,"gap":0.044743108504398825,"res":15.2574,"low":0.04472683284457478,"high":0.04482683284457478,"obsLo":268,"obsHi":268},{"bin":8,"n":60,"p":0.8358666666666666,"y":0.8333333333333334,"gap":-0.002533333333333333,"res":-0.152,"low":-0.0025833333333333333,"high":-0.0024833333333333335,"obsLo":50,"obsHi":50},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}],"all":[{"bin":0,"n":46,"p":0.07808260869565217,"y":0.0652,"gap":-0.012882608695652173,"res":-0.5926,"low":-0.012915217391304348,"high":-0.012815217391304349,"obsLo":3,"obsHi":3},{"bin":1,"n":783,"p":0.16977586206896553,"y":0.16473946360153258,"gap":-0.00503639846743295,"res":-3.9435,"low":-0.005074904214559387,"high":-0.004974904214559387,"obsLo":129,"obsHi":129},{"bin":2,"n":4421,"p":0.2596066500791676,"y":0.28158165573399685,"gap":0.021975005654829224,"res":97.1515,"low":0.02195384528387243,"high":0.022053845283872428,"obsLo":1245,"obsHi":1245},{"bin":3,"n":13016,"p":0.3568170712968654,"y":0.3840085817455439,"gap":0.027191510448678548,"res":353.9247,"low":0.027121865396435157,"high":0.027221865396435157,"obsLo":4998,"obsHi":4998},{"bin":4,"n":13076,"p":0.4425438972162741,"y":0.47530812174977055,"gap":0.032764224533496485,"res":428.425,"low":0.03270435913123279,"high":0.032804359131232794,"obsLo":6215,"obsHi":6215},{"bin":5,"n":4948,"p":0.541088702506063,"y":0.5874957558609539,"gap":0.04640705335489086,"res":229.6221,"low":0.0463714025869038,"high":0.0464714025869038,"obsLo":2907,"obsHi":2907},{"bin":6,"n":1456,"p":0.6414754807692308,"y":0.684084478021978,"gap":0.04260899725274725,"res":62.0387,"low":0.0425404532967033,"high":0.042640453296703296,"obsLo":996,"obsHi":996},{"bin":7,"n":424,"p":0.7397478773584906,"y":0.7877125,"gap":0.047964622641509434,"res":20.337,"low":0.04793797169811321,"high":0.048037971698113205,"obsLo":334,"obsHi":334},{"bin":8,"n":70,"p":0.8359857142857143,"y":0.8571428571428571,"gap":0.021157142857142857,"res":1.481,"low":0.021107142857142856,"high":0.02120714285714286,"obsLo":60,"obsHi":60},{"bin":9,"n":1,"p":0.9094,"y":1.0,"gap":0.0906,"res":0.0906,"low":0.09055,"high":0.09065,"obsLo":1,"obsHi":1}]},"policy":{"oct":{"broad":{"n":16365,"gain":0.0009373714054384356,"low":0.0009342961063244729,"high":0.0009405561063244729},"local":{"n":2177,"gain":-0.0001593460238313474,"low":-0.0001598658673999389,"high":-0.00015815246929422547},"pooled_local":{"n":2177,"gain":6.0374668499847236e-05,"low":6.01220116101436e-05,"high":6.095476565841736e-05},"middle":{"n":11001,"gain":0.0007224015135960892,"low":0.0007199332795600367,"high":0.000724141422548121}},"nov":{"broad":{"n":7413,"gain":0.0010032792135437744,"low":0.0009982128611898016,"high":0.0010044728611898017},"local":{"n":1097,"gain":0.0006366122001888574,"low":0.0006348321435316336,"high":0.0006367381680830972},"pooled_local":{"n":1097,"gain":0.0004627244556859571,"low":0.0004618593039255362,"high":0.0004627856792121948},"middle":{"n":4434,"gain":0.0005397178955888304,"low":0.0005363400458653717,"high":0.0005400843922838257}},"later":{"broad":{"n":23778,"gain":0.0009579187425351165,"low":0.000954222715114812,"high":0.000960482715114812},"local":{"n":3274,"gain":8.880093195390697e-05,"low":8.788820590461772e-05,"high":8.966165699385988e-05},"pooled_local":{"n":3274,"gain":0.00018581074270333922,"low":0.00018536713516696107,"high":0.00018622907645722938},"middle":{"n":15435,"gain":0.0006654482938009926,"low":0.0006626964790983262,"high":0.0006667600294389772}}}},"joint":{"oct":{"equal":{"n":16365,"gain":0.0004686239251451268,"preclip_min":0.00046682848650575416,"coarse_lower":0.00046445059181179346}},"nov":{"equal":{"n":7413,"gain":0.0005015551605288007,"preclip_min":0.0004988039019290435,"coarse_lower":0.0004973818271954674}},"later":{"equal":{"n":23778,"gain":0.00047889052653713517,"preclip_min":0.00047679710264390054,"coarse_lower":0.00047471719320380185}}},"demo":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2027-01,1X2_home,0.3,0.4,1000,0.3540,0.3750\n2027-01,1X2_home,0.4,0.5,1000,0.4440,0.4730\n2027-01,1X2_home,0.5,0.6,1000,0.5400,0.5590\n2027-02,1X2_home,0.3,0.4,1000,0.3650,0.3580\n2027-02,1X2_home,0.4,0.5,1000,0.4530,0.4570\n2027-02,1X2_home,0.5,0.6,1000,0.5510,0.5940\n","original":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2026-09,1X2_away,0.0,0.1,37,0.0792,0.0811\n2026-09,1X2_away,0.1,0.2,922,0.1683,0.1312\n2026-09,1X2_away,0.2,0.3,3933,0.2586,0.2568\n2026-09,1X2_away,0.3,0.4,5968,0.3437,0.3329\n2026-09,1X2_away,0.4,0.5,2695,0.4429,0.4412\n2026-09,1X2_away,0.5,0.6,712,0.5401,0.5225\n2026-09,1X2_away,0.6,0.7,149,0.6339,0.5302\n2026-09,1X2_away,0.7,0.8,41,0.7415,0.8049\n2026-09,1X2_away,0.8,0.9,6,0.8291,0.8333\n2026-09,1X2_draw,0.0,0.1,12,0.0828,0.1667\n2026-09,1X2_draw,0.1,0.2,1665,0.175,0.161\n2026-09,1X2_draw,0.2,0.3,10256,0.2474,0.232\n2026-09,1X2_draw,0.3,0.4,2525,0.3232,0.2693\n2026-09,1X2_draw,0.4,0.5,5,0.418,0.4\n2026-09,1X2_home,0.0,0.1,14,0.0823,0.0714\n2026-09,1X2_home,0.1,0.2,210,0.1665,0.1619\n2026-09,1X2_home,0.2,0.3,1436,0.2635,0.282\n2026-09,1X2_home,0.3,0.4,5269,0.3581,0.3872\n2026-09,1X2_home,0.4,0.5,5388,0.4388,0.4638\n2026-09,1X2_home,0.5,0.6,1674,0.5389,0.6033\n2026-09,1X2_home,0.6,0.7,379,0.6423,0.7071\n2026-09,1X2_home,0.7,0.8,83,0.734,0.7952\n2026-09,1X2_home,0.8,0.9,10,0.8367,1.0\n2026-10,1X2_away,0.0,0.1,90,0.0765,0.0778\n2026-10,1X2_away,0.1,0.2,1255,0.1665,0.1355\n2026-10,1X2_away,0.2,0.3,4499,0.2578,0.2292\n2026-10,1X2_away,0.3,0.4,6036,0.3461,0.3211\n2026-10,1X2_away,0.4,0.5,3167,0.4404,0.4278\n2026-10,1X2_away,0.5,0.6,979,0.542,0.5138\n2026-10,1X2_away,0.6,0.7,253,0.6394,0.6126\n2026-10,1X2_away,0.7,0.8,76,0.7391,0.6579\n2026-10,1X2_away,0.8,0.9,10,0.8398,0.8\n2026-10,1X2_draw,0.0,0.1,50,0.0864,0.1\n2026-10,1X2_draw,0.1,0.2,1998,0.1732,0.1822\n2026-10,1X2_draw,0.2,0.3,13103,0.2495,0.2411\n2026-10,1X2_draw,0.3,0.4,1214,0.3167,0.3081\n2026-10,1X2_home,0.0,0.1,20,0.081,0.05\n2026-10,1X2_home,0.1,0.2,345,0.1703,0.2\n2026-10,1X2_home,0.2,0.3,1930,0.2589,0.287\n2026-10,1X2_home,0.3,0.4,5452,0.3563,0.3872\n2026-10,1X2_home,0.4,0.5,5549,0.4445,0.4792\n2026-10,1X2_home,0.5,0.6,2177,0.5407,0.5636\n2026-10,1X2_home,0.6,0.7,662,0.6408,0.6798\n2026-10,1X2_home,0.7,0.8,189,0.7403,0.7513\n2026-10,1X2_home,0.8,0.9,40,0.8389,0.8\n2026-10,1X2_home,0.9,1.0,1,0.9094,1.0\n2026-11,1X2_away,0.0,0.1,58,0.0804,0.069\n2026-11,1X2_away,0.1,0.2,756,0.1647,0.1204\n2026-11,1X2_away,0.2,0.3,2069,0.2529,0.2373\n2026-11,1X2_away,0.3,0.4,2334,0.3481,0.3209\n2026-11,1X2_away,0.4,0.5,1339,0.448,0.4451\n2026-11,1X2_away,0.5,0.6,624,0.5419,0.4888\n2026-11,1X2_away,0.6,0.7,168,0.6344,0.6786\n2026-11,1X2_away,0.7,0.8,56,0.7335,0.75\n2026-11,1X2_away,0.8,0.9,9,0.8463,0.7778\n2026-11,1X2_draw,0.0,0.1,30,0.0885,0.1\n2026-11,1X2_draw,0.1,0.2,1425,0.171,0.1544\n2026-11,1X2_draw,0.2,0.3,5299,0.2496,0.2425\n2026-11,1X2_draw,0.3,0.4,659,0.3211,0.2989\n2026-11,1X2_home,0.0,0.1,12,0.0683,0.0833\n2026-11,1X2_home,0.1,0.2,228,0.172,0.114\n2026-11,1X2_home,0.2,0.3,1055,0.2556,0.2711\n2026-11,1X2_home,0.3,0.4,2295,0.3551,0.3691\n2026-11,1X2_home,0.4,0.5,2139,0.4469,0.4942\n2026-11,1X2_home,0.5,0.6,1097,0.5452,0.6108\n2026-11,1X2_home,0.6,0.7,415,0.6418,0.6699\n2026-11,1X2_home,0.7,0.8,152,0.7422,0.8289\n2026-11,1X2_home,0.8,0.9,20,0.8298,0.9\n","missing":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2027-01,1X2_home,0.5,0.6,1000,0.5400,0.6000\n2027-01,1X2_home,0.3,0.4,1000,0.3500,0.3700\n","complete":"month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2027-01,1X2_home,0.4,0.5,3000,0.4400,0.4000\n2027-01,1X2_home,0.5,0.6,1000,0.5400,0.6000\n2027-01,1X2_home,0.3,0.4,1000,0.3500,0.3700\n","totals":"month,expected_n\n2027-01,5000\n"}</script>
 <script>
 "use strict";
 function parseDelimited(text, header, separator, tableName) {
@@ -821,28 +993,38 @@ function roundUnits(token, label) {
     );
   return Math.round(Number(token) * 10000);
 }
-function parseHome(text) {
+function parseHome(text, profiles) {
   if (text.length > 5000000) throw Error("Choose a monthly table under 5 MB.");
-  const src = text.replace(/^\uFEFF/, "").trimEnd();
-  const delim = src.split(/\r\n?|\n/)[0].includes("\t") ? "\t" : ",";
+  // Ignore space-only separators without stripping empty TSV fields.
+  const src = text.replace(/^\uFEFF/, "").replace(/^ +$/gm, "");
+  const first = src.split(/\r\n?|\n/).find((line) => line.length);
+  const delim = first?.includes("\t") ? "\t" : ",";
   const lines = parseDelimited(src, HEADER, delim, "Table");
   if (!lines.length) throw Error("A header alone has no observations.");
   const series = new Map(),
     previous = new Map(),
     seen = new Set(),
     history = new Set();
-  let eligible = 0;
+  let eligible = 0,
+    ignored = 0;
   for (const row of lines) {
-    const [month, market, a, b, count, p, y] = row;
+    const [month, rawMarket, a, b, count, p, y] = row;
     const fail = (msg) => {
       throw Error("Line " + row.line + " · " + msg);
     };
     if (row.length !== 7) fail("Expected seven columns, including both rates.");
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+    if (month.startsWith("0000-") || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
       fail("Enter a month as YYYY-MM.");
-    if (!FORMAT.includes(market)) continue;
-    const lo = roundUnits(a, "Lower endpoint"),
-      hi = roundUnits(b, "Upper endpoint");
+    const market = rawMarket.trim();
+    if (!market) fail("Missing market. Supply the original market name.");
+    if (!FORMAT.includes(market)) {
+      if (/^1x2/i.test(market))
+        fail("Unknown 1X2 market. Use 1X2_home, 1X2_draw or 1X2_away.");
+      ignored++;
+      continue;
+    }
+    const lo = roundUnits(a, "Line " + row.line + " · Lower endpoint"),
+      hi = roundUnits(b, "Line " + row.line + " · Upper endpoint");
     if (lo % 1000 !== 0 || hi !== lo + 1000)
       fail("Use the original ten-point probability bands.");
     const key = month + "|" + market + "|" + lo;
@@ -854,8 +1036,8 @@ function parseHome(text) {
     if (!/^\d+$/.test(count) || Number(count) < 1 || Number(count) > 10000000)
       fail("Count must be a positive integer up to 10 million.");
     const n = Number(count),
-      mean = roundUnits(p, "Mean prediction"),
-      rate = roundUnits(y, "Observed rate");
+      mean = roundUnits(p, "Line " + row.line + " · Mean prediction"),
+      rate = roundUnits(y, "Line " + row.line + " · Observed rate");
     if (mean < lo || mean > hi)
       fail("The mean lies outside its original probability band.");
     const lowWins = Math.max(0, Math.ceil((n * (2 * rate - 1)) / 20000));
@@ -864,7 +1046,13 @@ function parseHome(text) {
       fail(
         "The count and rate do not imply a whole number of wins at four-decimal precision. Use the original CSV.",
       );
-    if (market === FORMAT[0]) eligible++;
+    if (market === FORMAT[0]) {
+      eligible++;
+      if (profiles) {
+        if (!profiles.has(month)) profiles.set(month, []);
+        profiles.get(month).push([lo, n, mean, rate].join(","));
+      }
+    }
     if (month <= LAST) history.add(month);
     // Never use an imported month to refit the published September adjustments.
     if (month <= "2026-09") continue;
@@ -893,7 +1081,11 @@ function parseHome(text) {
       throw Error(key + " has no home forecasts. Supply a complete month.");
     months.push(summarizeMonth(key, data));
   }
-  return { excludedMonths: [...history].sort(), months, replay };
+  // Keep signatures separate from exported results. Order and decimal spelling do not matter.
+  if (profiles)
+    for (const [month, rows] of profiles)
+      profiles.set(month, rows.sort().join("|"));
+  return { excludedMonths: [...history].sort(), months, replay, ignored };
 }
 function agg(rows) {
   const sum = (f) => rows.reduce((a, x) => a + f(x), 0);
@@ -980,6 +1172,7 @@ function summarizeMonth(month, data) {
     all.n,
   );
   const hasTargets = band.length !== 0;
+  const joint = jointCheck(data);
   return {
     month,
     all,
@@ -992,7 +1185,8 @@ function summarizeMonth(month, data) {
     narrow,
     larger,
     outside,
-    joint: jointCheck(data),
+    joint,
+    jointMismatch: data.size === FORMAT.length && !joint,
     historyOnly: month < "2027-01",
     insufficient: all.n < 200 || !hasTargets || band[0].n < 200,
   };
@@ -1035,6 +1229,81 @@ function hurdle(count, mean, shift, wins) {
   };
 }
 
+"use strict";
+
+// The denominator must come from an independent source, never from the band sums.
+const COUNT_HEADER = "month,expected_n";
+function readExpected(value) {
+  const raw = value.trim();
+  if (!/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+    throw Error("Use a positive whole number with digits only.");
+  return Number(raw);
+}
+
+function parseCounts(text) {
+  if (text.length > 5000000) throw Error("Choose a totals file under 5 MB.");
+  const src = text.replace(/^\uFEFF/, "").replace(/^ +$/gm, "");
+  const first = src.split(/\r\n?|\n/).find((line) => line.length);
+  const lines = parseDelimited(
+    src,
+    COUNT_HEADER,
+    first?.includes("\t") ? "\t" : ",",
+    "Totals",
+  );
+  if (!lines.length) throw Error("Add one monthly count below the header.");
+  const counts = new Map();
+  for (const row of lines) {
+    try {
+      if (row.length !== 2) throw Error("Expected month and expected_n.");
+      const month = row[0].trim();
+      if (!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(month))
+        throw Error("Use a month such as 2027-01.");
+      if (counts.has(month))
+        throw Error("Duplicate month. Keep just one source total per month.");
+      counts.set(month, readExpected(row[1]));
+    } catch (error) {
+      throw Error("Totals line " + row.line + " · " + error.message);
+    }
+  }
+  return counts;
+}
+
+// No reference is different from an incomplete one. An explicit but incomplete
+// reference holds only the unmatched months. Never infer missing rows as zeros.
+function compareCounts(display, counts, later) {
+  const imported = new Map(display.map((m) => [m.month, m.all.n]));
+  const rows = [];
+  const excluded = [];
+  for (const month of [
+    ...new Set([...imported.keys(), ...(counts?.keys() || [])]),
+  ].sort()) {
+    if (month <= (later ? LAST : "2026-09")) {
+      excluded.push(month);
+      continue;
+    }
+    const actual = imported.get(month) ?? null;
+    const expected = counts?.get(month) ?? null;
+    const difference =
+      actual === null || expected === null ? null : actual - expected;
+    let status;
+    if (!counts) status = "unchecked";
+    else if (actual === null) status = "missing_data";
+    else if (expected === null) status = "missing_total";
+    else if (difference < 0) status = "short";
+    else if (difference > 0) status = "extra";
+    else status = "matched";
+    const hold = status !== "matched" && status !== "unchecked";
+    rows.push({ month, actual, expected, difference, status, hold });
+  }
+  const held = rows.filter((r) => r.hold).map((r) => r.month);
+  return {
+    status: !counts ? "unchecked" : held.length ? "hold" : "matched",
+    rows,
+    held,
+    excluded,
+  };
+}
+
 const $ = (id) => document.getElementById(id),
   put = (id, t) => {
     $(id).textContent = t;
@@ -1058,6 +1327,15 @@ const show = (v, places = 2) =>
   Math.abs(v) < 0.5 * Math.pow(10, -places)
     ? (0).toFixed(places)
     : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(places);
+// Preserve small signed changes. Display bounds conservatively, never rounded upward.
+function scoreText(value, lowerBound = false) {
+  const tiny = value !== 0 && Math.abs(value) < 1e-5;
+  const places = tiny
+    ? Math.min(15, 2 - Math.floor(Math.log10(Math.abs(value))))
+    : 5;
+  const scale = 10 ** places;
+  return show(lowerBound ? Math.floor(value * scale) / scale : value, places);
+}
 const pct = (v) => (100 * v).toFixed(2) + "%";
 const pp = (v, k = 2) => show(v * 100, k);
 const signed = (v) => (v > 1e-12 ? "good" : v < -1e-12 ? "bad" : "");
@@ -1279,7 +1557,7 @@ function compute() {
         " · " +
         num(r.stat) +
         " home wins. Estimated Brier saved " +
-        show(r.gain, 5) +
+        scoreText(r.gain) +
         ".";
       box.append(el("div", text, r.strong ? "good" : r.weak ? "bad" : ""));
     }
@@ -1346,10 +1624,14 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 function clearResult() {
-  receipt = null;
+  countToken++;
+  activeBatch = null;
+  clearScores();
+  $("controlGrid").replaceChildren();
+  $("demoGuide").hidden = true;
+  $("pasteTotals").open = false;
+  $("totalsText").value = $("countsFile").value = "";
   $("new").hidden = true;
-  $("fresh").replaceChildren();
-  $("call").replaceChildren();
   $("status").className = "note";
 }
 function message(text, isError = false) {
@@ -1357,22 +1639,423 @@ function message(text, isError = false) {
   put("status", text);
   if (isError) $("status").classList.add("error");
 }
+// Compare normalized home aggregates only. Never infer identical fixtures from a match.
+const publishedHome = new Map(),
+  exampleHome = new Map();
+parseHome(seed.original, publishedHome);
+parseHome(seed.demo, exampleHome);
+let previousHome = new Map();
+
+function checkBatches(months, profiles, origin, asOf) {
+  const local = origin === "local";
+  const known = new Map();
+  for (const [month, signature] of [
+    ...publishedHome,
+    ...(local ? previousHome : []),
+    ...profiles,
+  ]) {
+    if (!known.has(signature) || known.get(signature) > month)
+      known.set(signature, month);
+  }
+  const examples = new Set(exampleHome.values());
+  for (const m of months) {
+    const id = profiles.get(m.month),
+      source = known.get(id);
+    const notes = [];
+    if (m.month > asOf)
+      notes.push("Future month in UTC. Check the year and date.");
+    if (m.month === asOf)
+      notes.push("This UTC month is still open. Check again after settlement.");
+    if (m.historyOnly) notes.push("Historical replay only.");
+    if (examples.has(id))
+      notes.push("Home totals match the fictional template.");
+    if (publishedHome.has(m.month) && publishedHome.get(m.month) !== id)
+      notes.push(
+        "Home rows differ from the published month. Reference offsets are unchanged.",
+      );
+    if (source !== m.month)
+      notes.push(
+        "Home totals match " +
+          source +
+          ". Check the month label and whether these are the same fixtures.",
+      );
+    if (local && previousHome.has(m.month))
+      notes.push(
+        previousHome.get(m.month) === id
+          ? "Repeated home totals from the previous file. Do not count twice."
+          : "Revised home totals for the same month. Replace the earlier result.",
+      );
+    if (m.jointMismatch)
+      notes.push(
+        "Three-way check withheld. Match counts or outcome totals disagree.",
+      );
+    const status = notes.length ? "Check before use" : "Unverified";
+    m.review = { status, notes, asOfUTC: asOf };
+  }
+}
+
 function metric(v) {
   if (!v) return "—";
-  if (v.capped)
-    return [
-      "≥ " + show(Math.floor(v.lower * 1e5) / 1e5, 5),
-      v.lower > 0 ? "good" : "",
-    ];
-  return [
-    show(v.mean, 5) + (v.verdict === "unclear" ? " ?" : ""),
-    v.verdict === "unclear" ? "" : signed(v.mean),
-  ];
+  const value = v.capped ? "≥ " + scoreText(v.lower, true) : scoreText(v.mean);
+  if (v.verdict === "unclear") return ["Unclear · " + value, ""];
+  return v.verdict === "lower loss"
+    ? ["Better · " + value, "good"]
+    : ["Worse · " + value, "bad"];
 }
-function loadTable(body, origin = "local") {
+// One receipt per visible batch. A new import invalidates every old control.
+let activeBatch = null,
+  countReceipt = null,
+  countToken = 0;
+
+function clearScores() {
+  receipt = countReceipt = null;
+  $("fresh").replaceChildren();
+  $("call").replaceChildren();
+  $("export").hidden = $("saveCounts").hidden = $("scoreOutput").hidden = true;
+}
+
+function countMessage(label, text, kind = "") {
+  put("countChip", label);
+  $("countChip").className = "chip " + kind;
+  put("countStatus", text);
+  $("countStatus").className = "note " + (kind === "hold" ? "error" : kind);
+}
+
+function countLine(r) {
+  switch (r.status) {
+    case "matched":
+      return "Counts match";
+    case "missing_data":
+      return "Missing month · no forecast rows";
+    case "missing_total":
+      return "Source total needed";
+    case "short":
+      return num(-r.difference) + " missing";
+    case "extra":
+      return num(r.difference) + " extra";
+    default:
+      return "Unchecked";
+  }
+}
+
+function buildCountGrid(check) {
+  const grid = $("controlGrid");
+  grid.replaceChildren();
+  for (const r of check.rows) {
+    const host = el("div", "", "controlRow");
+    const field = (label, content, tag = "div") => {
+      const e = el(tag);
+      e.append(el("b", label), content);
+      return e;
+    };
+    const input = el("input");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.placeholder = "Enter total";
+    input.value = r.expected === null ? "" : String(r.expected);
+    input.dataset.month = r.month;
+    input.id = "total-" + r.month;
+    input.setAttribute("aria-label", "Independent count for " + r.month);
+    input.disabled = r.actual === null;
+    input.oninput = manualCounts;
+    host.append(
+      field("Month", r.month),
+      field("Imported", r.actual === null ? "No rows" : num(r.actual)),
+      field("Independent total", input, "label"),
+      field("Count check", el("output")),
+    );
+    grid.append(host);
+  }
+}
+
+function refreshCounts(counts, rebuild = true) {
+  if (!activeBatch) return;
+  clearScores();
+  const batch = activeBatch;
+  const check = compareCounts(batch.display, counts, batch.later);
+  if (rebuild) buildCountGrid(check);
+  const grid = $("controlGrid").children;
+  check.rows.forEach((r, index) => {
+    const line = grid[index];
+    line.className =
+      "controlRow " +
+      (r.hold ? "hold" : r.status === "matched" ? "match" : "unchecked");
+    line.querySelector("output").textContent = countLine(r);
+    line.querySelector("input").setAttribute("aria-invalid", String(r.hold));
+  });
+  const skipped = check.excluded.length
+    ? " Earlier totals outside this replay: " + check.excluded.join(", ") + "."
+    : "";
+  const allowed = new Set(
+    check.rows.filter((x) => !x.hold).map((x) => x.month),
+  );
+  const visible = batch.display.filter((x) => allowed.has(x.month));
+  if (check.status === "hold") {
+    countMessage(
+      "On hold",
+      "Scores withheld for " +
+        check.held.join(", ") +
+        ". Check the export and independent register." +
+        (visible.length ? " Only matched months are shown below." : "") +
+        skipped,
+      "hold",
+    );
+  } else if (check.status === "matched") {
+    countMessage(
+      "Counts match",
+      "All displayed months match the independent totals. Check the model version and settlement window before using the result." +
+        skipped,
+    );
+  } else {
+    countMessage(
+      "Unchecked",
+      "No independent totals supplied. Results are provisional. An omitted band can reverse the conclusion.",
+      "unchecked",
+    );
+  }
+  $("scoreOutput").hidden = !visible.length;
+  renderMonths(visible);
+  if (check.status === "hold") {
+    countReceipt = {
+      schema: "scenariomark.counts.v1",
+      origin: batch.meta.origin,
+      evidence: "unverified",
+      coverage: check,
+    };
+    $("saveCounts").hidden = false;
+  } else {
+    receipt = { ...batch.meta, coverage: check, months: visible };
+    $("export").hidden = false;
+  }
+}
+
+function invalidateCounts(label, reason) {
+  clearScores();
+  $("controlGrid").replaceChildren();
+  countMessage(label, reason, "hold");
+}
+
+function manualCounts() {
+  countToken++;
+  $("totalsText").value = "";
+  $("demoGuide").hidden = true;
+  const counts = new Map();
+  let invalid = false;
+  for (const input of $("controlGrid").querySelectorAll("input")) {
+    const label = input.closest(".controlRow").querySelector("output");
+    input.removeAttribute("aria-invalid");
+    label.textContent = "Waiting";
+    if (!input.value.trim()) continue;
+    try {
+      counts.set(input.dataset.month, readExpected(input.value));
+    } catch {
+      invalid = true;
+      label.textContent = "Invalid total";
+      input.setAttribute("aria-invalid", "true");
+    }
+  }
+  if (invalid) {
+    clearScores();
+    countMessage(
+      "On hold",
+      "Use positive whole numbers without commas. Correct the highlighted totals before scoring.",
+      "hold",
+    );
+    return;
+  }
+  refreshCounts(counts, false);
+}
+
+function applyCountText(text) {
+  if (!activeBatch) return;
+  $("demoGuide").hidden = true;
+  try {
+    const counts = parseCounts(text);
+    refreshCounts(counts);
+    $("totalsText").value = "";
+  } catch (e) {
+    invalidateCounts(
+      "On hold",
+      e.message +
+        " No scores are available until you fix or clear these totals.",
+    );
+  }
+}
+
+$("clearCounts").onclick = () => {
+  countToken++;
+  $("demoGuide").hidden = true;
+  $("totalsText").value = $("countsFile").value = "";
+  refreshCounts(null);
+};
+$("chooseCounts").onclick = () => $("countsFile").click();
+$("countsFile").onchange = async () => {
+  const file = $("countsFile").files[0];
+  if (!file || !activeBatch) return;
+  const request = ++countToken;
+  $("totalsText").value = $("countsFile").value = "";
+  $("demoGuide").hidden = true;
+  invalidateCounts("Reading", "Checking totals locally…");
+  try {
+    if (file.size > 5000000) throw Error("Choose a totals file under 5 MB.");
+    const text = await file.text();
+    if (request === countToken) applyCountText(text);
+  } catch (e) {
+    if (request === countToken) invalidateCounts("On hold", e.message);
+  }
+};
+$("totalsText").oninput = () => {
+  countToken++;
+  $("demoGuide").hidden = true;
+  invalidateCounts(
+    "Pending",
+    "Totals edited. Check or clear them before reading scores.",
+  );
+};
+$("applyTotals").onclick = () => {
+  countToken++;
+  applyCountText($("totalsText").value);
+};
+$("countsTemplate").onclick = () => {
+  if (!activeBatch) return;
+  const lines = activeBatch.display.map((m) => m.month + ",");
+  download(
+    "independent-monthly-totals.csv",
+    [COUNT_HEADER, ...lines].join("\n") + "\n",
+    "text/csv",
+  );
+};
+$("saveCounts").onclick = () => {
+  if (countReceipt)
+    download(
+      "monthly-counts-only.json",
+      JSON.stringify(countReceipt, null, 2) + "\n",
+      "application/json",
+    );
+};
+
+function demoCoverage(complete) {
+  token++;
+  $("raw").value = "";
+  loadTable(
+    complete ? seed.complete : seed.missing,
+    "synthetic",
+    parseCounts(seed.totals),
+  );
+  $("demoGuide").hidden = false;
+  put(
+    "demoText",
+    complete
+      ? "Fictional example · The restored 3,000 matches bring the total to 5,000. The broad correction now shows higher loss."
+      : "Fictional example · The register has 5,000 matches. The export has only 2,000. The missing 40–50% band would reverse the result.",
+  );
+  put(
+    "restoreBand",
+    complete ? "Remove the band again" : "Restore the missing band",
+  );
+  $("restoreBand").onclick = () => demoCoverage(!complete);
+  $("countPanel").scrollIntoView({ block: "start" });
+}
+$("lossDemo").onclick = () => demoCoverage(false);
+$("countLink").onclick = (event) => {
+  if (activeBatch) return;
+  event.preventDefault();
+  demoCoverage(false);
+};
+
+function renderMonths(display) {
+  for (const m of display) {
+    row("fresh", [
+      m.month,
+      num(m.all.n),
+      pp(m.all.gap) + " pp",
+      m.band ? num(m.band.n) : "—",
+      m.band ? pp(m.band.gap) + " pp" : "—",
+      metric(m.wide),
+      metric(m.narrow),
+      metric(m.larger),
+    ]);
+    const cells = $("fresh").lastElementChild.children;
+    const labels = [
+      "Month",
+      "Home forecasts",
+      "Overall gap",
+      "50–60% count",
+      "50–60% gap",
+      "+3.13 pp · all",
+      "+3.13 pp · band",
+      "+6.44 pp · band",
+    ];
+    Array.from(cells).forEach((cell, i) => (cell.dataset.title = labels[i]));
+    const x = el("p");
+    x.append(
+      el(
+        "strong",
+        m.month + " · " + m.review.status + " · " + m.bins + " supplied bands",
+      ),
+    );
+    if (m.review.notes.length)
+      x.append(el("br"), el("strong", m.review.notes.join(" ")));
+    x.append(el("br"));
+    x.append(
+      m.wide.verdict === "unclear"
+        ? "The broad rule is inconclusive."
+        : m.wide.verdict === "higher loss"
+          ? "The broad rule would increase loss on this batch."
+          : "The broad rule would reduce loss on this batch.",
+    );
+    if (m.wide.capped)
+      x.append(
+        " Some forecasts might exceed 100%. The ≥ figure is a lower bound with clipping.",
+      );
+    if (m.outside && m.band) {
+      x.append(
+        " Outside the band, " +
+          num(m.outside.scope) +
+          " matches show a gap of " +
+          pp(m.outside.observedMinusForecast, 3) +
+          " pp. The unclipped break-even gap is " +
+          (m.outside.threshold * 100).toFixed(3) +
+          " pp.",
+      );
+      x.append(
+        m.outside.verdict === "lower loss"
+          ? " The same shift also helped outside 50–60%."
+          : m.outside.verdict === "higher loss"
+            ? " The same shift hurt outside 50–60%."
+            : " The extra benefit outside the selected band is unresolved.",
+      );
+    } else
+      x.append(
+        " The file does not support a comparison of the band with other bands.",
+      );
+    x.append(" " + bandRisk(m.bandChanges, m.all.n));
+    if (m.insufficient)
+      x.append(" Insufficient data in at least one required group.");
+
+    if (m.joint) {
+      if (m.joint.probabilityTotalsConsistent)
+        x.append(
+          " If all three outcomes cover the same matches, the projected three-way saving has a lower bound of " +
+            show(Math.floor(m.joint.lower * 1e6) / 1e6, 6) +
+            ".",
+        );
+      else
+        x.append(
+          " The three mean forecasts do not sum to one within rounding. Resolve the mismatch before any three-way review.",
+        );
+    }
+    $("call").append(x);
+  }
+}
+
+function loadTable(body, origin = "local", totals = null) {
   clearResult();
   try {
-    const doc = parseHome(body);
+    const profiles = new Map();
+    const doc = parseHome(body, profiles);
+    const asOf = new Date().toISOString().slice(0, 7);
     const fresh = doc.months.length > 0;
     const display = fresh ? doc.months : doc.replay;
     if (!display.length) {
@@ -1390,88 +2073,51 @@ function loadTable(body, origin = "local") {
     const explain = fresh
       ? "Only December 2026 and later rows appear below. Earlier rows never count toward the new test. December is historical. Confirm the timing and completeness of any later batch."
       : "Historical replay only. The original September offsets stay fixed. October and November rows are scored separately from any new data.";
-    put("status", label + explain);
+    checkBatches(display, profiles, origin, asOf);
+    const historical = display.every((m) => m.historyOnly);
+    const omittedRevisions = fresh
+      ? doc.excludedMonths.filter(
+          (month) =>
+            profiles.has(month) &&
+            publishedHome.has(month) &&
+            profiles.get(month) !== publishedHome.get(month),
+        )
+      : [];
+    put(
+      "status",
+      label +
+        explain +
+        (omittedRevisions.length
+          ? " Excluded changed historical home rows for " +
+            omittedRevisions.join(", ") +
+            "."
+          : "") +
+        (doc.ignored ? " Ignored " + doc.ignored + " rows outside 1X2." : "") +
+        " Results replace the previous file. Dates and matching totals cannot verify independent fixtures.",
+    );
     put(
       "resultTitle",
-      fresh
+      !historical
         ? "Results by month"
         : "How the fixed shifts scored on earlier matches",
     );
-    for (const m of display) {
-      row("fresh", [
-        m.month,
-        num(m.all.n),
-        pp(m.all.gap) + " pp",
-        m.band ? num(m.band.n) : "—",
-        m.band ? pp(m.band.gap) + " pp" : "—",
-        metric(m.wide),
-        metric(m.narrow),
-        metric(m.larger),
-      ]);
-      const x = el("p");
-      x.append(el("strong", m.month + " · " + m.bins + " supplied bands · "));
-      x.append(
-        m.wide.verdict === "unclear"
-          ? "The broad rule is inconclusive."
-          : m.wide.verdict === "higher loss"
-            ? "The broad rule would increase loss on this batch."
-            : "The broad rule would reduce loss on this batch.",
-      );
-      if (m.wide.capped)
-        x.append(
-          " Some forecasts might exceed 100%. The ≥ figure is a lower bound with clipping.",
-        );
-      if (m.outside && m.band) {
-        x.append(
-          " Outside the band, " +
-            num(m.outside.scope) +
-            " matches show a gap of " +
-            pp(m.outside.observedMinusForecast, 3) +
-            " pp. The unclipped break-even gap is " +
-            (m.outside.threshold * 100).toFixed(3) +
-            " pp.",
-        );
-        x.append(
-          m.outside.verdict === "lower loss"
-            ? " The same shift also helped outside 50–60%."
-            : m.outside.verdict === "higher loss"
-              ? " The same shift hurt outside 50–60%."
-              : " The extra benefit outside the selected band is unresolved.",
-        );
-      } else
-        x.append(
-          " The file does not support a comparison of the band with other bands.",
-        );
-      x.append(" " + bandRisk(m.bandChanges, m.all.n));
-      if (m.insufficient)
-        x.append(" Insufficient data in at least one required group.");
-      if (m.historyOnly) x.append(" Historical replay only.");
-      if (m.joint) {
-        if (m.joint.probabilityTotalsConsistent)
-          x.append(
-            " If all three outcomes cover the same matches, the projected three-way saving has a lower bound of " +
-              show(Math.floor(m.joint.lower * 1e6) / 1e6, 6) +
-              ".",
-          );
-        else
-          x.append(
-            " The three mean forecasts do not sum to one within rounding. Resolve the mismatch before any three-way review.",
-          );
-      }
-      $("call").append(x);
-    }
-    receipt = {
+    const meta = {
       schema: "scenariomark.forward.v1",
       origin,
-      mode: fresh ? "later" : "historical",
+      mode: historical ? "historical" : "later",
+      evidence: "unverified",
+      omittedRevisions,
+      ignoredOtherMarkets: doc.ignored,
       rule: "September 2026, frozen",
       homeShifts: [0.0313, 0.0644],
       units: "probabilities and mean Brier saved",
       omittedHistory: fresh
         ? doc.excludedMonths
         : doc.excludedMonths.filter((x) => x <= "2026-09"),
-      months: display,
     };
+    activeBatch = { display, meta, later: fresh };
+    refreshCounts(totals);
+    if (origin === "local") previousHome = profiles;
     $("new").hidden = false;
   } catch (e) {
     message(e.message, true);
@@ -1493,6 +2139,10 @@ $("files").onchange = async () => {
     if (now === token) message(e.message, true);
   }
 };
+$("raw").oninput = () => {
+  token++;
+  message("Input changed. Run the check to see the updated results.");
+};
 $("run").onclick = () => {
   token++;
   loadTable($("raw").value);
@@ -1509,6 +2159,7 @@ $("demo").onclick = () => {
 };
 $("reset").onclick = () => {
   token++;
+  previousHome.clear();
   $("raw").value = $("files").value = "";
   message("Local data cleared. No new observations are loaded.");
 };
@@ -1522,6 +2173,8 @@ $("export").onclick = () => {
       "application/json",
     );
 };
+
+if (location.hash === "#counts") demoCoverage(false);
 
 </script>
 </body></html>

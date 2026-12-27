@@ -21,6 +21,15 @@ const show = (v, places = 2) =>
   Math.abs(v) < 0.5 * Math.pow(10, -places)
     ? (0).toFixed(places)
     : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(places);
+// Preserve small signed changes. Display bounds conservatively, never rounded upward.
+function scoreText(value, lowerBound = false) {
+  const tiny = value !== 0 && Math.abs(value) < 1e-5;
+  const places = tiny
+    ? Math.min(15, 2 - Math.floor(Math.log10(Math.abs(value))))
+    : 5;
+  const scale = 10 ** places;
+  return show(lowerBound ? Math.floor(value * scale) / scale : value, places);
+}
 const pct = (v) => (100 * v).toFixed(2) + "%";
 const pp = (v, k = 2) => show(v * 100, k);
 const signed = (v) => (v > 1e-12 ? "good" : v < -1e-12 ? "bad" : "");
@@ -242,7 +251,7 @@ function compute() {
         " · " +
         num(r.stat) +
         " home wins. Estimated Brier saved " +
-        show(r.gain, 5) +
+        scoreText(r.gain) +
         ".";
       box.append(el("div", text, r.strong ? "good" : r.weak ? "bad" : ""));
     }
@@ -309,10 +318,14 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 function clearResult() {
-  receipt = null;
+  countToken++;
+  activeBatch = null;
+  clearScores();
+  $("controlGrid").replaceChildren();
+  $("demoGuide").hidden = true;
+  $("pasteTotals").open = false;
+  $("totalsText").value = $("countsFile").value = "";
   $("new").hidden = true;
-  $("fresh").replaceChildren();
-  $("call").replaceChildren();
   $("status").className = "note";
 }
 function message(text, isError = false) {
@@ -320,22 +333,423 @@ function message(text, isError = false) {
   put("status", text);
   if (isError) $("status").classList.add("error");
 }
+// Compare normalized home aggregates only. Never infer identical fixtures from a match.
+const publishedHome = new Map(),
+  exampleHome = new Map();
+parseHome(seed.original, publishedHome);
+parseHome(seed.demo, exampleHome);
+let previousHome = new Map();
+
+function checkBatches(months, profiles, origin, asOf) {
+  const local = origin === "local";
+  const known = new Map();
+  for (const [month, signature] of [
+    ...publishedHome,
+    ...(local ? previousHome : []),
+    ...profiles,
+  ]) {
+    if (!known.has(signature) || known.get(signature) > month)
+      known.set(signature, month);
+  }
+  const examples = new Set(exampleHome.values());
+  for (const m of months) {
+    const id = profiles.get(m.month),
+      source = known.get(id);
+    const notes = [];
+    if (m.month > asOf)
+      notes.push("Future month in UTC. Check the year and date.");
+    if (m.month === asOf)
+      notes.push("This UTC month is still open. Check again after settlement.");
+    if (m.historyOnly) notes.push("Historical replay only.");
+    if (examples.has(id))
+      notes.push("Home totals match the fictional template.");
+    if (publishedHome.has(m.month) && publishedHome.get(m.month) !== id)
+      notes.push(
+        "Home rows differ from the published month. Reference offsets are unchanged.",
+      );
+    if (source !== m.month)
+      notes.push(
+        "Home totals match " +
+          source +
+          ". Check the month label and whether these are the same fixtures.",
+      );
+    if (local && previousHome.has(m.month))
+      notes.push(
+        previousHome.get(m.month) === id
+          ? "Repeated home totals from the previous file. Do not count twice."
+          : "Revised home totals for the same month. Replace the earlier result.",
+      );
+    if (m.jointMismatch)
+      notes.push(
+        "Three-way check withheld. Match counts or outcome totals disagree.",
+      );
+    const status = notes.length ? "Check before use" : "Unverified";
+    m.review = { status, notes, asOfUTC: asOf };
+  }
+}
+
 function metric(v) {
   if (!v) return "—";
-  if (v.capped)
-    return [
-      "≥ " + show(Math.floor(v.lower * 1e5) / 1e5, 5),
-      v.lower > 0 ? "good" : "",
-    ];
-  return [
-    show(v.mean, 5) + (v.verdict === "unclear" ? " ?" : ""),
-    v.verdict === "unclear" ? "" : signed(v.mean),
-  ];
+  const value = v.capped ? "≥ " + scoreText(v.lower, true) : scoreText(v.mean);
+  if (v.verdict === "unclear") return ["Unclear · " + value, ""];
+  return v.verdict === "lower loss"
+    ? ["Better · " + value, "good"]
+    : ["Worse · " + value, "bad"];
 }
-function loadTable(body, origin = "local") {
+// One receipt per visible batch. A new import invalidates every old control.
+let activeBatch = null,
+  countReceipt = null,
+  countToken = 0;
+
+function clearScores() {
+  receipt = countReceipt = null;
+  $("fresh").replaceChildren();
+  $("call").replaceChildren();
+  $("export").hidden = $("saveCounts").hidden = $("scoreOutput").hidden = true;
+}
+
+function countMessage(label, text, kind = "") {
+  put("countChip", label);
+  $("countChip").className = "chip " + kind;
+  put("countStatus", text);
+  $("countStatus").className = "note " + (kind === "hold" ? "error" : kind);
+}
+
+function countLine(r) {
+  switch (r.status) {
+    case "matched":
+      return "Counts match";
+    case "missing_data":
+      return "Missing month · no forecast rows";
+    case "missing_total":
+      return "Source total needed";
+    case "short":
+      return num(-r.difference) + " missing";
+    case "extra":
+      return num(r.difference) + " extra";
+    default:
+      return "Unchecked";
+  }
+}
+
+function buildCountGrid(check) {
+  const grid = $("controlGrid");
+  grid.replaceChildren();
+  for (const r of check.rows) {
+    const host = el("div", "", "controlRow");
+    const field = (label, content, tag = "div") => {
+      const e = el(tag);
+      e.append(el("b", label), content);
+      return e;
+    };
+    const input = el("input");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.placeholder = "Enter total";
+    input.value = r.expected === null ? "" : String(r.expected);
+    input.dataset.month = r.month;
+    input.id = "total-" + r.month;
+    input.setAttribute("aria-label", "Independent count for " + r.month);
+    input.disabled = r.actual === null;
+    input.oninput = manualCounts;
+    host.append(
+      field("Month", r.month),
+      field("Imported", r.actual === null ? "No rows" : num(r.actual)),
+      field("Independent total", input, "label"),
+      field("Count check", el("output")),
+    );
+    grid.append(host);
+  }
+}
+
+function refreshCounts(counts, rebuild = true) {
+  if (!activeBatch) return;
+  clearScores();
+  const batch = activeBatch;
+  const check = compareCounts(batch.display, counts, batch.later);
+  if (rebuild) buildCountGrid(check);
+  const grid = $("controlGrid").children;
+  check.rows.forEach((r, index) => {
+    const line = grid[index];
+    line.className =
+      "controlRow " +
+      (r.hold ? "hold" : r.status === "matched" ? "match" : "unchecked");
+    line.querySelector("output").textContent = countLine(r);
+    line.querySelector("input").setAttribute("aria-invalid", String(r.hold));
+  });
+  const skipped = check.excluded.length
+    ? " Earlier totals outside this replay: " + check.excluded.join(", ") + "."
+    : "";
+  const allowed = new Set(
+    check.rows.filter((x) => !x.hold).map((x) => x.month),
+  );
+  const visible = batch.display.filter((x) => allowed.has(x.month));
+  if (check.status === "hold") {
+    countMessage(
+      "On hold",
+      "Scores withheld for " +
+        check.held.join(", ") +
+        ". Check the export and independent register." +
+        (visible.length ? " Only matched months are shown below." : "") +
+        skipped,
+      "hold",
+    );
+  } else if (check.status === "matched") {
+    countMessage(
+      "Counts match",
+      "All displayed months match the independent totals. Check the model version and settlement window before using the result." +
+        skipped,
+    );
+  } else {
+    countMessage(
+      "Unchecked",
+      "No independent totals supplied. Results are provisional. An omitted band can reverse the conclusion.",
+      "unchecked",
+    );
+  }
+  $("scoreOutput").hidden = !visible.length;
+  renderMonths(visible);
+  if (check.status === "hold") {
+    countReceipt = {
+      schema: "scenariomark.counts.v1",
+      origin: batch.meta.origin,
+      evidence: "unverified",
+      coverage: check,
+    };
+    $("saveCounts").hidden = false;
+  } else {
+    receipt = { ...batch.meta, coverage: check, months: visible };
+    $("export").hidden = false;
+  }
+}
+
+function invalidateCounts(label, reason) {
+  clearScores();
+  $("controlGrid").replaceChildren();
+  countMessage(label, reason, "hold");
+}
+
+function manualCounts() {
+  countToken++;
+  $("totalsText").value = "";
+  $("demoGuide").hidden = true;
+  const counts = new Map();
+  let invalid = false;
+  for (const input of $("controlGrid").querySelectorAll("input")) {
+    const label = input.closest(".controlRow").querySelector("output");
+    input.removeAttribute("aria-invalid");
+    label.textContent = "Waiting";
+    if (!input.value.trim()) continue;
+    try {
+      counts.set(input.dataset.month, readExpected(input.value));
+    } catch {
+      invalid = true;
+      label.textContent = "Invalid total";
+      input.setAttribute("aria-invalid", "true");
+    }
+  }
+  if (invalid) {
+    clearScores();
+    countMessage(
+      "On hold",
+      "Use positive whole numbers without commas. Correct the highlighted totals before scoring.",
+      "hold",
+    );
+    return;
+  }
+  refreshCounts(counts, false);
+}
+
+function applyCountText(text) {
+  if (!activeBatch) return;
+  $("demoGuide").hidden = true;
+  try {
+    const counts = parseCounts(text);
+    refreshCounts(counts);
+    $("totalsText").value = "";
+  } catch (e) {
+    invalidateCounts(
+      "On hold",
+      e.message +
+        " No scores are available until you fix or clear these totals.",
+    );
+  }
+}
+
+$("clearCounts").onclick = () => {
+  countToken++;
+  $("demoGuide").hidden = true;
+  $("totalsText").value = $("countsFile").value = "";
+  refreshCounts(null);
+};
+$("chooseCounts").onclick = () => $("countsFile").click();
+$("countsFile").onchange = async () => {
+  const file = $("countsFile").files[0];
+  if (!file || !activeBatch) return;
+  const request = ++countToken;
+  $("totalsText").value = $("countsFile").value = "";
+  $("demoGuide").hidden = true;
+  invalidateCounts("Reading", "Checking totals locally…");
+  try {
+    if (file.size > 5000000) throw Error("Choose a totals file under 5 MB.");
+    const text = await file.text();
+    if (request === countToken) applyCountText(text);
+  } catch (e) {
+    if (request === countToken) invalidateCounts("On hold", e.message);
+  }
+};
+$("totalsText").oninput = () => {
+  countToken++;
+  $("demoGuide").hidden = true;
+  invalidateCounts(
+    "Pending",
+    "Totals edited. Check or clear them before reading scores.",
+  );
+};
+$("applyTotals").onclick = () => {
+  countToken++;
+  applyCountText($("totalsText").value);
+};
+$("countsTemplate").onclick = () => {
+  if (!activeBatch) return;
+  const lines = activeBatch.display.map((m) => m.month + ",");
+  download(
+    "independent-monthly-totals.csv",
+    [COUNT_HEADER, ...lines].join("\n") + "\n",
+    "text/csv",
+  );
+};
+$("saveCounts").onclick = () => {
+  if (countReceipt)
+    download(
+      "monthly-counts-only.json",
+      JSON.stringify(countReceipt, null, 2) + "\n",
+      "application/json",
+    );
+};
+
+function demoCoverage(complete) {
+  token++;
+  $("raw").value = "";
+  loadTable(
+    complete ? seed.complete : seed.missing,
+    "synthetic",
+    parseCounts(seed.totals),
+  );
+  $("demoGuide").hidden = false;
+  put(
+    "demoText",
+    complete
+      ? "Fictional example · The restored 3,000 matches bring the total to 5,000. The broad correction now shows higher loss."
+      : "Fictional example · The register has 5,000 matches. The export has only 2,000. The missing 40–50% band would reverse the result.",
+  );
+  put(
+    "restoreBand",
+    complete ? "Remove the band again" : "Restore the missing band",
+  );
+  $("restoreBand").onclick = () => demoCoverage(!complete);
+  $("countPanel").scrollIntoView({ block: "start" });
+}
+$("lossDemo").onclick = () => demoCoverage(false);
+$("countLink").onclick = (event) => {
+  if (activeBatch) return;
+  event.preventDefault();
+  demoCoverage(false);
+};
+
+function renderMonths(display) {
+  for (const m of display) {
+    row("fresh", [
+      m.month,
+      num(m.all.n),
+      pp(m.all.gap) + " pp",
+      m.band ? num(m.band.n) : "—",
+      m.band ? pp(m.band.gap) + " pp" : "—",
+      metric(m.wide),
+      metric(m.narrow),
+      metric(m.larger),
+    ]);
+    const cells = $("fresh").lastElementChild.children;
+    const labels = [
+      "Month",
+      "Home forecasts",
+      "Overall gap",
+      "50–60% count",
+      "50–60% gap",
+      "+3.13 pp · all",
+      "+3.13 pp · band",
+      "+6.44 pp · band",
+    ];
+    Array.from(cells).forEach((cell, i) => (cell.dataset.title = labels[i]));
+    const x = el("p");
+    x.append(
+      el(
+        "strong",
+        m.month + " · " + m.review.status + " · " + m.bins + " supplied bands",
+      ),
+    );
+    if (m.review.notes.length)
+      x.append(el("br"), el("strong", m.review.notes.join(" ")));
+    x.append(el("br"));
+    x.append(
+      m.wide.verdict === "unclear"
+        ? "The broad rule is inconclusive."
+        : m.wide.verdict === "higher loss"
+          ? "The broad rule would increase loss on this batch."
+          : "The broad rule would reduce loss on this batch.",
+    );
+    if (m.wide.capped)
+      x.append(
+        " Some forecasts might exceed 100%. The ≥ figure is a lower bound with clipping.",
+      );
+    if (m.outside && m.band) {
+      x.append(
+        " Outside the band, " +
+          num(m.outside.scope) +
+          " matches show a gap of " +
+          pp(m.outside.observedMinusForecast, 3) +
+          " pp. The unclipped break-even gap is " +
+          (m.outside.threshold * 100).toFixed(3) +
+          " pp.",
+      );
+      x.append(
+        m.outside.verdict === "lower loss"
+          ? " The same shift also helped outside 50–60%."
+          : m.outside.verdict === "higher loss"
+            ? " The same shift hurt outside 50–60%."
+            : " The extra benefit outside the selected band is unresolved.",
+      );
+    } else
+      x.append(
+        " The file does not support a comparison of the band with other bands.",
+      );
+    x.append(" " + bandRisk(m.bandChanges, m.all.n));
+    if (m.insufficient)
+      x.append(" Insufficient data in at least one required group.");
+
+    if (m.joint) {
+      if (m.joint.probabilityTotalsConsistent)
+        x.append(
+          " If all three outcomes cover the same matches, the projected three-way saving has a lower bound of " +
+            show(Math.floor(m.joint.lower * 1e6) / 1e6, 6) +
+            ".",
+        );
+      else
+        x.append(
+          " The three mean forecasts do not sum to one within rounding. Resolve the mismatch before any three-way review.",
+        );
+    }
+    $("call").append(x);
+  }
+}
+
+function loadTable(body, origin = "local", totals = null) {
   clearResult();
   try {
-    const doc = parseHome(body);
+    const profiles = new Map();
+    const doc = parseHome(body, profiles);
+    const asOf = new Date().toISOString().slice(0, 7);
     const fresh = doc.months.length > 0;
     const display = fresh ? doc.months : doc.replay;
     if (!display.length) {
@@ -353,88 +767,51 @@ function loadTable(body, origin = "local") {
     const explain = fresh
       ? "Only December 2026 and later rows appear below. Earlier rows never count toward the new test. December is historical. Confirm the timing and completeness of any later batch."
       : "Historical replay only. The original September offsets stay fixed. October and November rows are scored separately from any new data.";
-    put("status", label + explain);
+    checkBatches(display, profiles, origin, asOf);
+    const historical = display.every((m) => m.historyOnly);
+    const omittedRevisions = fresh
+      ? doc.excludedMonths.filter(
+          (month) =>
+            profiles.has(month) &&
+            publishedHome.has(month) &&
+            profiles.get(month) !== publishedHome.get(month),
+        )
+      : [];
+    put(
+      "status",
+      label +
+        explain +
+        (omittedRevisions.length
+          ? " Excluded changed historical home rows for " +
+            omittedRevisions.join(", ") +
+            "."
+          : "") +
+        (doc.ignored ? " Ignored " + doc.ignored + " rows outside 1X2." : "") +
+        " Results replace the previous file. Dates and matching totals cannot verify independent fixtures.",
+    );
     put(
       "resultTitle",
-      fresh
+      !historical
         ? "Results by month"
         : "How the fixed shifts scored on earlier matches",
     );
-    for (const m of display) {
-      row("fresh", [
-        m.month,
-        num(m.all.n),
-        pp(m.all.gap) + " pp",
-        m.band ? num(m.band.n) : "—",
-        m.band ? pp(m.band.gap) + " pp" : "—",
-        metric(m.wide),
-        metric(m.narrow),
-        metric(m.larger),
-      ]);
-      const x = el("p");
-      x.append(el("strong", m.month + " · " + m.bins + " supplied bands · "));
-      x.append(
-        m.wide.verdict === "unclear"
-          ? "The broad rule is inconclusive."
-          : m.wide.verdict === "higher loss"
-            ? "The broad rule would increase loss on this batch."
-            : "The broad rule would reduce loss on this batch.",
-      );
-      if (m.wide.capped)
-        x.append(
-          " Some forecasts might exceed 100%. The ≥ figure is a lower bound with clipping.",
-        );
-      if (m.outside && m.band) {
-        x.append(
-          " Outside the band, " +
-            num(m.outside.scope) +
-            " matches show a gap of " +
-            pp(m.outside.observedMinusForecast, 3) +
-            " pp. The unclipped break-even gap is " +
-            (m.outside.threshold * 100).toFixed(3) +
-            " pp.",
-        );
-        x.append(
-          m.outside.verdict === "lower loss"
-            ? " The same shift also helped outside 50–60%."
-            : m.outside.verdict === "higher loss"
-              ? " The same shift hurt outside 50–60%."
-              : " The extra benefit outside the selected band is unresolved.",
-        );
-      } else
-        x.append(
-          " The file does not support a comparison of the band with other bands.",
-        );
-      x.append(" " + bandRisk(m.bandChanges, m.all.n));
-      if (m.insufficient)
-        x.append(" Insufficient data in at least one required group.");
-      if (m.historyOnly) x.append(" Historical replay only.");
-      if (m.joint) {
-        if (m.joint.probabilityTotalsConsistent)
-          x.append(
-            " If all three outcomes cover the same matches, the projected three-way saving has a lower bound of " +
-              show(Math.floor(m.joint.lower * 1e6) / 1e6, 6) +
-              ".",
-          );
-        else
-          x.append(
-            " The three mean forecasts do not sum to one within rounding. Resolve the mismatch before any three-way review.",
-          );
-      }
-      $("call").append(x);
-    }
-    receipt = {
+    const meta = {
       schema: "scenariomark.forward.v1",
       origin,
-      mode: fresh ? "later" : "historical",
+      mode: historical ? "historical" : "later",
+      evidence: "unverified",
+      omittedRevisions,
+      ignoredOtherMarkets: doc.ignored,
       rule: "September 2026, frozen",
       homeShifts: [0.0313, 0.0644],
       units: "probabilities and mean Brier saved",
       omittedHistory: fresh
         ? doc.excludedMonths
         : doc.excludedMonths.filter((x) => x <= "2026-09"),
-      months: display,
     };
+    activeBatch = { display, meta, later: fresh };
+    refreshCounts(totals);
+    if (origin === "local") previousHome = profiles;
     $("new").hidden = false;
   } catch (e) {
     message(e.message, true);
@@ -456,6 +833,10 @@ $("files").onchange = async () => {
     if (now === token) message(e.message, true);
   }
 };
+$("raw").oninput = () => {
+  token++;
+  message("Input changed. Run the check to see the updated results.");
+};
 $("run").onclick = () => {
   token++;
   loadTable($("raw").value);
@@ -472,6 +853,7 @@ $("demo").onclick = () => {
 };
 $("reset").onclick = () => {
   token++;
+  previousHome.clear();
   $("raw").value = $("files").value = "";
   message("Local data cleared. No new observations are loaded.");
 };
@@ -485,3 +867,5 @@ $("export").onclick = () => {
       "application/json",
     );
 };
+
+if (location.hash === "#counts") demoCoverage(false);

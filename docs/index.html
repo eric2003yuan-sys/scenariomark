@@ -351,6 +351,7 @@ pre {
 .feature p{color:#deebe4;font-size:15px;max-width:710px}.feature h2{font-size:25px;margin:7px 0 10px}.feature .kicker{color:#bbef97}
 .feature .primary{color:#103d3d;background:#c3ef95;white-space:nowrap;border:none}.feature .primary:hover{background:white}
 @media(max-width:720px){.feature{align-items:flex-start;flex-direction:column;padding:19px;gap:12px}.feature h2{font-size:22px}}
+.featureLinks{display:grid;gap:9px;justify-items:start}.feature .countsDemo{color:#dcf6cd;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -388,8 +389,8 @@ pre {
 </section>
 <section class="feature"><div><span class="kicker">New · One monthly table</span>
 <h2>Would a calibration change have helped?</h2>
-<p>See why the full adjustment overshot in October. Try the replay on 38,241 public home-win forecasts, then check the next batch locally.</p></div>
-<a class="button primary" href="forward.html">Try the replay →</a></section>
+<p>Replay the result on 38,241 public home-win forecasts. Then check for missing matches before interpreting a change.</p></div>
+<div class="featureLinks"><a class="button primary" href="forward.html">Try the replay →</a><a class="countsDemo" href="forward.html#counts">Check missing matches</a></div></section>
 <section id="install" class="install">
 <div><div class="kicker">Python 3.10+ · No runtime dependencies</div><h2>Make an offline report</h2><p>Run the bundled example, then replace the synthetic records with your own JSON Lines file.</p></div>
 <div><pre><code>python -m pip install -U scenariomark

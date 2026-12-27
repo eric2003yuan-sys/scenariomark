@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 DATA = ROOT / "examples" / "home-win"
 FIXTURES = {
+    "independent-counts.csv": "f3ac23630e2fb3344302dbc206edc05db6749ba216d9aa175aeec563f295c71c",
+    "missing-band.csv": "e9167b6fcfdf5e031299a4a1eb2302a29a7f9dc387e1b9b65360d7944cb5658c",
+    "complete-month.csv": "bfcf9607f5f821fb924f5d19b4e85c32a9f81306c92f248febc3f6e645a82fe8",
     "monthly.csv": "050f09a177067a10cfdc9a98ede00460d2b79edfba8834d2178efe62791caf75",
     "synthetic.csv": "1d9fcdac03692c91f727112c4cf2f8cd8ac06dd1f4c5ab01cfacec66336a0182",
 }
@@ -148,14 +151,21 @@ def replay(text):
 
 def build():
     text = fixture("monthly.csv")
-    seed = dict(**replay(text), demo=fixture("synthetic.csv"), original=text)
+    seed = dict(
+        **replay(text),
+        demo=fixture("synthetic.csv"),
+        original=text,
+        missing=fixture("missing-band.csv"),
+        complete=fixture("complete-month.csv"),
+        totals=fixture("independent-counts.csv"),
+    )
     payload = json.dumps(
         seed, default=float, ensure_ascii=True, allow_nan=False, separators=(",", ":")
     )
     template = (WEB / "forward.html.in").read_text(encoding="utf-8")
     scripts = "\n".join(
         (WEB / name).read_text(encoding="utf-8")
-        for name in ("delimited.js", "forward-math.js", "forward.js")
+        for name in ("delimited.js", "forward-math.js", "forward-counts.js", "forward.js")
     )
     page = template.replace("/* STYLE */", (WEB / "forward.css").read_text(encoding="utf-8"))
     page = page.replace("/* SCRIPT */", scripts).replace(

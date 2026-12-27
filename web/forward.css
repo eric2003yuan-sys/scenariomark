@@ -635,3 +635,146 @@ footer {
     font-size: 16px;
   }
 }
+.count-demo,
+#demoGuide {
+  background: #edf5f1;
+  border: 1px solid #d1e3d9;
+  border-radius: 11px;
+  margin: 16px 0 12px;
+  padding: 14px 17px;
+}
+.count-demo p,
+#demoGuide p {
+  margin: 0;
+  font-size: 14px;
+}
+.count-demo > div {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+#demoGuide p {
+  margin: 0 0 9px;
+}
+#counts,
+#countPanel {
+  scroll-margin-top: 14px;
+}
+#countPanel {
+  border-block: 1px solid var(--line);
+  padding: 18px 0 7px;
+  margin: 18px 0;
+}
+#countTitle {
+  margin: 0;
+}
+#countPanel p {
+  font-size: 14px;
+}
+#countPanel .small {
+  font-size: 13px;
+}
+.controlRow {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(100px, 1fr) minmax(
+      120px,
+      1.4fr
+    ) minmax(185px, 2.1fr);
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  font-size: 14px;
+}
+.controlRow b {
+  display: block;
+  font-size: 13px;
+  color: var(--light);
+  margin-bottom: 5px;
+}
+.controlRow input {
+  width: 100%;
+  max-width: 205px;
+  padding: 8px 10px;
+  background: #fff;
+}
+.controlRow output {
+  font-weight: 650;
+  line-height: 1.5;
+}
+.controlRow.match output {
+  color: var(--green);
+}
+.controlRow.hold output,
+#countChip.hold {
+  color: #943c1a;
+}
+.controlRow.hold,
+#countChip.hold {
+  background: #fff2e7;
+}
+#countStatus.unchecked,
+#countChip.unchecked {
+  background: #fff5d9;
+  color: #755020;
+}
+#countPanel input[aria-invalid="true"] {
+  border-color: #a6411f;
+}
+#countStatus {
+  font-size: 14px;
+}
+#scoreOutput .scroll {
+  margin-top: 10px;
+}
+#call p {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+@media (max-width: 730px) {
+  .controlRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .controlRow input {
+    max-width: none;
+  }
+  #countPanel button {
+    font-size: 13px;
+  }
+  #next .actions {
+    gap: 9px;
+  }
+  #scoreOutput table,
+  #scoreOutput tbody,
+  #scoreOutput tr,
+  #scoreOutput td {
+    display: block;
+    white-space: normal;
+  }
+  #scoreOutput thead {
+    display: none;
+  }
+  #scoreOutput tr {
+    background: #f6faf7;
+    margin: 12px 0;
+    padding: 9px;
+    border-radius: 9px;
+  }
+  #scoreOutput td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 3px;
+  }
+  #scoreOutput td:first-child {
+    font-weight: 700;
+  }
+  #scoreOutput td:before {
+    content: attr(data-title);
+    text-align: left;
+    color: var(--light);
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
