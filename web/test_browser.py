@@ -43,6 +43,31 @@ def verify(page, folder):
         s("#files").wait_for(state="hidden")
 
     assert "380 / 380" in s("#kpis").inner_text()
+    s("#sheetBtn").click()
+    s("#exampleSheet").click()
+    example = s("#sheetText").input_value()
+    template = (root / "docs/template.csv").read_text().strip()
+    assert example.replace("\t", ",") == template
+    for k, table in enumerate((example, template)):
+        if not s("#sheet").is_visible():
+            s("#sheetBtn").click()
+        s("#sheetText").fill(table)
+        s("#runSheet").click()
+        assert "2 / 4" in s("#kpis").inner_text()
+        if k:  # Exercise the second delimiter without repeating the same download.
+            continue
+        events = {r["id"]: r for r in export()}
+        assert events["order-01"]["a"]["raw"][0] == "60%"
+        assert abs(events["order-01"]["A"]["rps"] - 0.085) < 1e-12
+        assert not events["order-04"]["paired"]
+        assert not events["order-03"]["paired"]
+    s("#sheetBtn").click()
+    s("#sheetText").fill(example + "\n" + example.splitlines()[1])
+    s("#runSheet").click()
+    assert "Repeated ID" in s("#sheetError").inner_text()
+    s("#restore").click()
+    assert not s("#sheetText").input_value()
+    assert "380 / 380" in s("#kpis").inner_text()
     load(files)
     assert "227 / 380" in s("#kpis").inner_text()
     for strict, by_date in [(True, False), (False, False), (False, True), (True, True)]:

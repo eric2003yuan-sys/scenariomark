@@ -28,3 +28,4 @@ AGENT_WORKLOG.md
 !examples/coverage/*.csv
 !docs/compare.html
 !docs/case.html
+!docs/template.csv

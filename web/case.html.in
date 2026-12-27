@@ -7,6 +7,11 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
+    <meta name="description" content="Replay six evaluation samples from two public football forecast archives. See which events count, where results conflict and why the ranking changes." />
+    <meta property="og:title" content="How a date filter reversed a forecast comparison" />
+    <meta property="og:description" content="Trace the change across six samples, including 215 shared fixtures." />
+    <meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/coverage.png" />
+    <meta property="og:type" content="article" />
     <title>ScenarioMark · Comparing forecast samples</title>
     <style>
       /* CSS */

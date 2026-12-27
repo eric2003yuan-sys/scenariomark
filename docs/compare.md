@@ -4,6 +4,14 @@
 
 Use this when two forecasters predict the same numeric quantity, over the same horizon, with the same two inclusive cutoffs. A forecast assigns probabilities to low, middle, and high outcomes in that order. An event at exactly the lower cutoff is low. An event exactly at the upper cutoff is high. Define both cutoffs before seeing outcomes. Do not reinterpret ordinary point forecasts or quantiles as boundaries.
 
+## One spreadsheet in the web app
+
+[Open the paste panel](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) and copy the header plus rows from the [template](https://eric2003yuan-sys.github.io/scenariomark/template.csv). Paste them as tab-separated cells or comma-separated text. The live page accepts explicit percentages like `60%` as well as `0.6`. Enter outcomes and thresholds in the same numeric units. Keep event dates in YYYY-MM-DD format.
+
+Each row represents one unique ID on one event date. Leave a missing forecast's three cells empty and leave a pending outcome blank. Partial triplets are invalid. A pasted table shares one date across the two versions. Use separate files for rescheduled events or conflicting observations. The published 0.3.0 offline trial uses the separate-file flow.
+
+The tool processes the text in the current browser tab. **Clear input** clears the text box. **Reset example** also removes the imported comparison from the page. Exported JSON is a separate file and includes the input values.
+
 ## First run
 
 From a source checkout with the project installed, run

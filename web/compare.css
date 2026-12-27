@@ -447,3 +447,51 @@ label input[type="file"] {
     font-size: 11px;
   }
 }
+#sheet {
+  border-top: 4px solid #087d66;
+}
+#sheet a,
+#feedback a {
+  color: #086553;
+  font-weight: 600;
+  font-size: 13px;
+}
+#sheetHeader {
+  overflow-wrap: anywhere;
+  color: #154e48;
+}
+#sheetText {
+  width: 100%;
+  min-height: 134px;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+  border: 1px solid #b3ceca;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+  background: #fafdfc;
+  color: #153735;
+  font:
+    13px/1.65 ui-monospace,
+    monospace;
+  tab-size: 13;
+}
+#sheetError {
+  color: #932b16;
+  overflow-wrap: anywhere;
+}
+#feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  color: #496866;
+  font-size: 13px;
+  margin: 4px 1px 14px;
+}
+#feedback a {
+  overflow-wrap: anywhere;
+}
+#sheet .group > label {
+  white-space: nowrap;
+}

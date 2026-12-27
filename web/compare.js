@@ -45,9 +45,18 @@ function num(s) {
     ? +s
     : null;
 }
-function csv(text, idx) {
+const sheetHeader = "event_id,event_date,a_low,a_mid,a_high,b_low,b_mid,b_high,actual";
+const sheetSample = [
+  sheetHeader,
+  "order-01,2026-01-06,60%,30%,10%,20%,50%,30%,-1",
+  "order-02,2026-01-07,0.25,0.5,0.25,0.1,0.7,0.2,0",
+  "order-03,2026-01-08,0.2,0.2,0.6,,,,1",
+  "order-04,2026-01-09,0.2,0.6,0.2,0.1,0.7,0.2,",
+].join("\n");
+put("sheetHeader", sheetHeader);
+function csv(text, idx, header = fields[idx], separator = ",") {
   const fail = (msg) => {
-    throw Error(names[idx] + ": " + msg);
+    throw Error((names[idx] || "Table") + ": " + msg);
   };
   const raw = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
   const records = [];
@@ -68,7 +77,7 @@ function csv(text, idx) {
           quoted = false;
           ended = true;
         }
-      } else if (c === ",") {
+      } else if (c === separator) {
         cells.push(v);
         v = "";
         ended = false;
@@ -81,9 +90,9 @@ function csv(text, idx) {
     cells.push(v);
     if (
       !records.length &&
-      (cells.join(",") !== fields[idx] || cells.length !== fields[idx].split(",").length)
+      (cells.join(",") !== header || cells.length !== header.split(",").length)
     )
-      fail("Expected header " + fields[idx]);
+      fail("Expected header " + header);
     cells.line = j + 1;
     records.push(cells);
   }
@@ -106,7 +115,13 @@ function table(records, idx) {
       !date.startsWith("0000") &&
       Number.isFinite(Date.parse(date)) &&
       new Date(date).toISOString().slice(0, 10) === date;
-    const p = values.map(num);
+    const p = values.map((value) => {
+      if (line.sheet && idx < 2 && value.endsWith("%")) {
+        const percent = num(value.slice(0, -1));
+        return percent === null ? null : percent / 100;
+      }
+      return num(value);
+    });
     const bad = p.some((x) => x == null);
     const sum = bad ? null : p.reduce((a, b) => a + b, 0);
     const gap = sum == null ? null : Math.abs(sum - 1);
@@ -141,6 +156,7 @@ function table(records, idx) {
   });
   return map;
 }
+let sheetMode = false;
 let tables,
   lo,
   hi,
@@ -152,11 +168,13 @@ let tables,
   page = 0,
   ok = [];
 const levels = () => (custom ? ["Low", "Middle", "High"] : ["Away", "Draw", "Home"]);
-function load(records, l, h, user) {
+function load(records, l, h, user, fromSheet = false) {
   if (l === null || h === null || l >= h)
     throw Error("Low and high cutoffs must be finite, with low < high.");
   const checked = records.map(table);
+  sheetMode = fromSheet;
   tables = checked;
+  showInput(null);
   lo = l;
   hi = h;
   custom = user;
@@ -298,7 +316,9 @@ function refresh() {
   put(
     "source",
     custom
-      ? "Two snapshots, evaluated against common outcomes."
+      ? sheetMode
+        ? "Pasted table · Two forecasts per event. Blank forecasts and missing outcomes stay out of both means."
+        : "Two snapshots, evaluated against common outcomes."
       : "Premier League 2022/23 · A is an early snapshot. B is a later archive. Actual = home goals minus away goals.",
   );
   for (const [id, v] of Object.entries({
@@ -468,12 +488,64 @@ function setupTemplates() {
     $("templates").append(btn);
   });
 }
-$("open").onclick = () => {
-  $("files").hidden = !$("files").hidden;
+function showInput(which) {
+  $("files").hidden = which !== "files";
+  $("sheet").hidden = which !== "sheet";
+  $("sheetBtn").setAttribute("aria-expanded", String(which === "sheet"));
+  $("open").setAttribute("aria-expanded", String(which === "files"));
+  if (which === "sheet") $("sheetText").focus({ preventScroll: true });
+}
+function parseSheet(text) {
+  if (new Blob([text]).size > 5000000) throw Error("5 MB per table limit.");
+  const separator = text.split(/\r?\n/, 1)[0].includes("\t") ? "\t" : ",";
+  const parsed = csv(text, 4, sheetHeader, separator);
+  if (!parsed.length) throw Error("Paste at least one event below the header.");
+  const out = [[], [], []],
+    ids = new Set();
+  for (const row of parsed) {
+    const [id, date, ...values] = row;
+    if (row.length !== 9) throw Error("Line " + row.line + " needs 9 columns, including blanks.");
+    if (ids.has(id)) throw Error("Repeated ID on line " + row.line + ". Keep one row per event.");
+    ids.add(id);
+    if (values.every((v) => v === "")) throw Error("No values on line " + row.line + ".");
+    for (const [i, raw] of [values.slice(0, 3), values.slice(3, 6), values.slice(6)].entries()) {
+      if (raw.every((v) => v === "")) continue;
+      const entry = [id, date, ...raw];
+      entry.line = row.line;
+      entry.sheet = true;
+      out[i].push(entry);
+    }
+  }
+  return out;
+}
+$("open").onclick = () => showInput($("files").hidden ? "files" : null);
+$("sheetBtn").onclick = () => showInput($("sheet").hidden ? "sheet" : null);
+$("exampleSheet").onclick = () => {
+  $("sheetText").value = sheetSample.replaceAll(",", "\t");
+  $("sLo").value = "-1";
+  $("sHi").value = "1";
+  put("sheetError", "");
+};
+$("clearSheet").onclick = () => {
+  $("sheetText").value = "";
+  put("sheetError", "");
+};
+$("runSheet").onclick = () => {
+  try {
+    const input = parseSheet($("sheetText").value);
+    load(input, num($("sLo").value), num($("sHi").value), true, true);
+    put("sheetError", "");
+  } catch (e) {
+    put("sheetError", e.message + " Previous comparison retained.");
+  }
 };
 $("restore").onclick = () => {
   load(source, -1, 1, false);
   for (const id of controls) $(id).value = "";
+  $("sheetText").value = "";
+  put("sheetError", "");
+  for (const id of ["lo", "sLo"]) $(id).value = "-1";
+  for (const id of ["hi", "sHi"]) $(id).value = "1";
 };
 $("go").onclick = async () => {
   $("go").disabled = true;
@@ -489,7 +561,12 @@ $("go").onclick = async () => {
         }).decode(await f.arrayBuffer()),
       ),
     );
-    load(text.map(csv), num($("lo").value), num($("hi").value), true);
+    load(
+      text.map((body, idx) => csv(body, idx)),
+      num($("lo").value),
+      num($("hi").value),
+      true,
+    );
   } catch (e) {
     put("error", e.message + " Previous comparison retained.");
   } finally {
@@ -531,6 +608,7 @@ $("export").onclick = () =>
       {
         schema: "scenariomark.browser.v1",
         demo: !custom,
+        format: sheetMode ? "table" : "snapshots",
         strict,
         require_same_date: exactDate,
         low_inclusive: lo,
@@ -544,3 +622,4 @@ $("export").onclick = () =>
   );
 setupTemplates();
 load(source, -1, 1, false);
+if (location.hash === "#paste") showInput("sheet");

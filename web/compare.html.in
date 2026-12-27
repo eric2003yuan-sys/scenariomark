@@ -11,6 +11,10 @@
       name="description"
       content="Compare two sets of three-way predictions on the same events. Find unmatched rows, probability rounding and conflicting outcomes. Files stay in this browser."
     />
+    <meta property="og:title" content="Do your forecasts cover the same events?" />
+    <meta property="og:description" content="Compare two versions from a single spreadsheet. Inspect excluded rows in your browser." />
+    <meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/compare.png" />
+    <meta property="og:type" content="website" />
     <title>ScenarioMark · Compare forecasts</title>
     <style>
       /* CSS */
@@ -36,10 +40,54 @@
           <p id="source"></p>
         </div>
         <div class="group">
-          <button id="open" class="primary">Compare my CSVs</button
-          ><button id="restore">Reset example</button>
+          <button id="sheetBtn" class="primary" aria-expanded="false" aria-controls="sheet">
+            Paste a table</button
+          ><button id="open">Compare my CSVs</button><button id="restore">Reset example</button>
         </div>
       </div>
+      <section id="sheet" hidden>
+        <div class="row">
+          <h2>Compare one spreadsheet</h2>
+          <div class="group">
+            <button id="exampleSheet">Load a small example</button>
+            <a
+              download="scenariomark-template.csv"
+              href="https://eric2003yuan-sys.github.io/scenariomark/template.csv"
+              >Download template</a
+            >
+          </div>
+        </div>
+        <p>
+          Copy the header and rows from a spreadsheet, or paste comma-separated values. Use
+          fractions or explicit percentages. Keep a missing forecast's three cells blank. Leave
+          unknown outcomes blank.
+        </p>
+        <p><code id="sheetHeader"></code></p>
+        <textarea
+          aria-label="Forecast table"
+          id="sheetText"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          placeholder="Paste a table here, or try the small example above."
+        ></textarea>
+        <div class="row">
+          <div class="group">
+            <label>Low at or below <input id="sLo" type="number" step="any" value="-1" /></label>
+            <label>High at or above <input id="sHi" type="number" step="any" value="1" /></label>
+          </div>
+          <div class="group">
+            <button id="clearSheet">Clear input</button
+            ><button id="runSheet" class="primary">Compare rows</button>
+          </div>
+        </div>
+        <p id="sheetError" role="alert"></p>
+        <p>
+          Processed only in this tab. Use YYYY-MM-DD dates, unique IDs and one event date per row.
+          For differing dates, use separate CSVs. Reset example clears your data.
+        </p>
+      </section>
       <section id="files" hidden>
         <h2>Load two forecasts, one outcome file and an optional result check</h2>
         <p>
@@ -97,6 +145,15 @@
         </div>
         <p id="method"></p>
       </section>
+      <div id="feedback">
+        <span>What was hard about using your own data?</span>
+        <a
+          href="https://github.com/eric2003yuan-sys/scenariomark/discussions/1"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Share feedback without sharing records ↗</a
+        >
+      </div>
       <section class="strip" id="kpis" aria-live="polite"></section>
       <div class="grid">
         <section>

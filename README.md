@@ -1,12 +1,20 @@
 # ScenarioMark
 
-[**Compare two CSVs in your browser**](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/)
+[**Paste a spreadsheet**](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) · [Compare CSV files](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/)
 
 **Did the forecast improve, or did the sample change?** Compare two sets of low, middle and high probabilities on exactly the same resolved events. Inspect every dropped row, changed date and disputed outcome. Files stay local.
 
 Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Releases](https://github.com/eric2003yuan-sys/scenariomark/releases) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
 
 ## Try it in one minute
+
+| Starting point | First step |
+|---|---|
+| Excel or Google Sheets | [Paste a table](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) with the [nine-column template](https://eric2003yuan-sys.github.io/scenariomark/template.csv). Choose **Load a small example**, then **Compare rows** to see why two of four orders qualify. |
+| Python | [Run a four-order example in Colab](https://colab.research.google.com/github/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb) or [read the executed notebook](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb). Use synthetic data on hosted runtimes. |
+| No installation or cloud | [Download the offline CSV trial](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.3.0/ScenarioMark-trial-0.3.0.zip). The single-table paste option is in the live web app. |
+
+[When a forecasted event moves, should the old prediction count?](https://github.com/eric2003yuan-sys/scenariomark/discussions/1) Share your matching rule or a step you had to do manually. Please use fictional examples only.
 
 Open the [comparison](https://eric2003yuan-sys.github.io/scenariomark/compare.html) and click **ID + date**. The two public snapshots cover 380 matches, but exact dates match for only **245**. Switch back to **Event ID**, then click **Strict**. Just **227** pairs remain because some four-decimal probabilities sum to 0.9999 or 1.0001. Inspect any row to see both original forecasts. [Data and attribution](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/league/README.md)
 
