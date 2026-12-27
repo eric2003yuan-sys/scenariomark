@@ -11,3 +11,4 @@ include CHANGELOG.md
 include docs/review.md docs/build_review.py examples/review.jsonl web/test_review.py
 include docs/build_site.py docs/calibration.md docs/calibration.csv docs/events.csv docs/template.csv web/test_site.py
 include src/scenariomark/review_example.jsonl
+include docs/build_forward.py examples/home-win/README.md examples/home-win/*.csv web/test_forward.py

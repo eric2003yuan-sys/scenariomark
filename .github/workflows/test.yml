@@ -28,5 +28,7 @@ jobs:
           python docs/build_compare.py
           python docs/build_review.py
           python docs/build_site.py
+          python docs/build_forward.py
+          node web/test_forward.js
           python docs/build_demo.py
-          git diff --exit-code -- docs/compare.html docs/case.html docs/review.html docs/index.html docs/calibration.html docs/demo.html
+          git diff --exit-code -- docs/compare.html docs/case.html docs/review.html docs/index.html docs/calibration.html docs/demo.html docs/forward.html

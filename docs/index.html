@@ -347,6 +347,10 @@ pre {
 @media(max-width:940px){.hero{gap:22px;grid-template-columns:1fr 1fr}.demo p{font-size:14px}.hero .button{padding:11px}.grid{gap:10px}.hero h1{font-size:44px}.grid h3{font-size:18px}.reading{grid-template-columns:77px 1fr 61px;gap:7px}}
 @media(max-width:780px){.hero,.install{grid-template-columns:1fr}.hero{padding:32px 0}.hero h1{font-size:clamp(36px,7vw,50px)}.grid{grid-template-columns:1fr}.grid h3{margin:8px 0}.grid p{margin:0 0 10px}.options h2{font-size:25px}.install{padding:18px}.hero .button{font-size:14px}.demo .end{gap:6px}}
 @media(max-width:390px){.demo button{padding:0 6px 8px;font-size:12px}.hero .button{font-size:13px;padding:10px}.hero h1{font-size:34px}.reading{grid-template-columns:71px 1fr 60px}}
+.feature{margin:0 0 24px;display:flex;align-items:center;justify-content:space-between;gap:22px;background:#103d3d;padding:26px 30px;border-radius:18px;color:white}
+.feature p{color:#deebe4;font-size:15px;max-width:710px}.feature h2{font-size:25px;margin:7px 0 10px}.feature .kicker{color:#bbef97}
+.feature .primary{color:#103d3d;background:#c3ef95;white-space:nowrap;border:none}.feature .primary:hover{background:white}
+@media(max-width:720px){.feature{align-items:flex-start;flex-direction:column;padding:19px;gap:12px}.feature h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -360,6 +364,7 @@ pre {
 <h1>Which forecasts need <span>a second look?</span></h1>
 <p class="lede">Catch inconsistent probabilities, see where predictions missed and check whether a revision helped on the same events.</p>
 <div class="actions"><a class="button primary" href="review.html">Try a review →</a><a class="button" href="calibration.html#paste">Check my data</a></div>
+<p class="small"><a href="forward.html">New · Test a probability change →</a></p>
 <p class="small">No sign-up. Your data stays in your browser or on your machine.</p>
 </div>
 <article class="demo" aria-label="Interactive delivery example">
@@ -381,6 +386,10 @@ pre {
 <a href="review.html" class="panel"><div class="row"><span class="number">03 / Three scenarios</span><span class="arrow">→</span></div><h3>Trace a scoring problem</h3><p>Follow one record from its original ranges through revisions and settlement. Save your review decisions locally.</p><b>Explore ten examples</b></a>
 </div>
 </section>
+<section class="feature"><div><span class="kicker">New · One monthly table</span>
+<h2>Would a calibration change have helped?</h2>
+<p>See why the full adjustment overshot in October. Try the replay on 38,241 public home-win forecasts, then check the next batch locally.</p></div>
+<a class="button primary" href="forward.html">Try the replay →</a></section>
 <section id="install" class="install">
 <div><div class="kicker">Python 3.10+ · No runtime dependencies</div><h2>Make an offline report</h2><p>Run the bundled example, then replace the synthetic records with your own JSON Lines file.</p></div>
 <div><pre><code>python -m pip install -U scenariomark

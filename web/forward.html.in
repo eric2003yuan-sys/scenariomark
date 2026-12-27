@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would a forecast correction have helped? · ScenarioMark</title>
+<meta name="description" content="Test a fixed probability change from one monthly CSV. See when an adjustment helped, where it hurt and how many wins it needed to break even.">
+<meta property="og:title" content="Would a calibration change help? An interactive home-win replay">
+<meta property="og:description" content="Recalculate two historical periods from a single public forecast table or check a later month locally.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/forward.png">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/forward.html">
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#124a42"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark <small>Forecast replay</small></a>
+<nav aria-label="Page"><a href="calibration.html">Calibration</a><a href="#replay">Replay</a><a href="#next">Check CSV</a><a href="#method">Method</a></nav>
+</div></header>
+<main class="wrap">
+<noscript>Enable JavaScript to use this offline analysis.</noscript>
+<div class="intro">
+<div class="eyebrow">VAKYR public data · Pre-match 1X2 · 1 Sep – 18 Nov 2026</div>
+<h1>Would a home-win correction help?</h1>
+<p>In October, raising the 50–60% forecasts by <strong>6.44 percentage points</strong> would have made their score worse. A smaller <strong>3.13-point</strong> increase helped in both later periods. Replay the difference from one monthly table.</p>
+<div class="actions"><a class="button primary" href="#next">Check a monthly CSV ↓</a><a href="#replay">Compare the changes</a><a href="forward.html" download="ScenarioMark-forward.html" id="offline">Save offline copy</a></div>
+</div>
+<div class="duo" id="why">
+<section class="panel chart">
+<div class="eyebrow">Observed minus predicted · percentage points</div>
+<h2>A steadier gap across 38,241 matches</h2>
+<div class="key"><span class="dot all">All home forecasts</span><span class="dot focus">50–60% only</span></div>
+<div id="lines"></div>
+<p class="small">Positive gaps mean more home wins than predicted. Bars use a 0–7 percentage point (pp) scale. The 50–60% band includes 50% and excludes 60%. November ends on the 18th.</p>
+</section>
+<section class="panel dark">
+<div class="eyebrow">50–60% band · October 2026</div>
+<h2>21 wins short of breaking even</h2>
+<p>September’s gap in this band was +6.44 pp. Applying it in full to October’s 2,177 matches would have overshot, even though home wins were still underpredicted.</p>
+<div class="numbers"><div><strong>1,227</strong><small>Observed home wins</small></div><div><strong>1,248</strong><small>Needed to improve</small></div></div>
+<p class="hint">The +3.13 pp shift comes from all September home forecasts. It needed just 1,212 wins to improve. Counts are inferred from the published rates.</p>
+<a href="#hurdle">Try the break-even calculator →</a>
+</section>
+</div>
+
+<section id="replay" class="panel">
+<div class="row"><h2>What would have helped?</h2><span class="chip">Retrospective · two later periods</span></div>
+<p>Each change uses September data alone. The table shows mean binary Brier loss saved on the same later matches. Positive values mean less error. These small changes are estimates from rounded rates, with no claim about future performance.</p>
+<div class="buttons" id="views"><button data-id="target" aria-pressed="true">Same 50–60% matches</button><button data-id="all" aria-pressed="false">Whole schedule</button></div>
+<div class="scroll"><table><thead><tr><th>Fixed change</th><th>October</th><th>1–18 November</th><th>Both periods</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note" id="scoreNote"></p>
+<div class="row risk"><p>In November, the smaller uniform shift reduced average loss but hurt four bands covering 48.4% of matches.</p><button id="showNov">See affected bands ↓</button></div>
+<details><summary>Why the overall score changes by less than one thousandth</summary>
+<p>These are changes in mean binary Brier, with smaller loss preferred. Unchanged records contribute zero. The full schedule includes all 23,778 later matches. A local change touches just 3,274, so the scope matters. A gain of 0.00096 is small and has no direct monetary meaning. Look at the individual bands below as well. The average can hide harm to some groups.</p>
+<p>The shifts were reconstructed after seeing the data. The later months were never used to compute the September values, but this is still historical exploration. Only two subsequent periods are available and November is incomplete. No strategy was validated on fresh matches.</p>
+</details>
+</section>
+
+<section class="panel" id="bands">
+<div class="row"><h2>Which forecast bands lost accuracy?</h2><label>Period <select id="period"><option value="all">Full sample</option><option value="sep">September</option><option value="oct">October</option><option value="nov">1–18 November</option><option value="later">October + November</option></select></label></div>
+<p id="mix"></p>
+<div class="scroll"><table><thead><tr><th>Original home band</th><th>Matches</th><th>Forecast</th><th>Observed</th><th>Gap (pp)</th><th>Net wins above expected</th><th>Brier saved · +3.13 pp</th></tr></thead><tbody id="dist"></tbody></table></div>
+<p class="note" id="exposure" aria-live="polite"></p>
+<p class="small">The last column shows the change averaged within each original band. Negative values indicate higher loss in that group. Net wins above expected = count × (observed frequency − mean forecast). A count gap and a Brier improvement measure different things. An asterisk marks fewer than 100 matches. Rounded rates cause small differences from integer counts.</p>
+<details><summary>Control for the mix of forecast bands</summary>
+<p>Using September’s weights for the same nine 10-point bands, the aggregate gap is +3.13 pp in September, +3.11 in October and +3.23 in November. October’s one 90–100% forecast has zero September weight. League mix, match difficulty and forecast timing remain uncontrolled.</p>
+</details>
+</section>
+
+<section class="panel" id="next">
+<div class="row"><div class="eyebrow">Test new outcomes · runs offline</div><span class="chip">No changes to your model</span></div>
+<h2>Run the check with one monthly table</h2>
+<p>Use VAKYR’s <code>calibration_by_month.csv</code> format. Select the original export, an updated file or a single later month. The check uses pre-match probabilities and 90-minute results. Everything runs in your browser without a second model, match IDs or an upload.</p>
+<div class="actions"><button class="primary" id="choose">Choose monthly CSV</button><input type="file" accept=".csv,text/csv" hidden id="files"><button id="published">Replay published rows</button><button id="demo">Try fictional rows</button><button id="reset">Clear import</button></div>
+<details><summary>Paste a spreadsheet or see the required columns</summary>
+<p>The header and column order below are required. Use YYYY-MM, market <code>1X2_home</code>, fixed ten-point bands, positive counts and fractions rounded to four decimal places. Draw and away rows enable a separate three-way check. Other markets are ignored.</p>
+<textarea id="raw" spellcheck="false" autocomplete="off" aria-label="Monthly table" rows="6" placeholder="month,market,bin_low,bin_high,n,mean_predicted,observed_rate"></textarea><div class="actions"><button id="run">Check pasted rows</button><button id="template">Save a synthetic template</button></div>
+</details>
+<p><strong>The number to watch outside 50–60% is +1.565 pp.</strong> For the fixed +3.13 pp shift, covering the rest of the schedule helps more than limiting the shift to this band if the other matches exceed that gap. It was +3.18 pp in October and +2.58 pp in the first 18 days of November. Below the threshold the extra shift hurts unless clipping changes the comparison.</p>
+<div id="status" role="status" class="note">Select “Replay published rows” to try it now. New tests use December 2026 or later, keeping the original periods separate.</div>
+<div id="new" hidden>
+<h3 id="resultTitle">Results by month</h3>
+<div class="scroll"><table><thead><tr><th>Month</th><th>Home n</th><th>All gap</th><th>50–60 n</th><th>50–60 gap</th><th>+3.13 all</th><th>+3.13 band</th><th>+6.44 band</th></tr></thead><tbody id="fresh"></tbody></table></div>
+<div id="call"></div>
+<p class="small">All three savings use the full supplied monthly home denominator. Positive means lower loss. Bounds allow for four-decimal rounding and integer event counts. An unknown sign means a point estimate could mislead. Missing bands are never reconstructed.</p>
+<div class="actions"><button id="export">Save this check as JSON</button><span class="small">Includes local counts and rates. Keep the export private.</span></div>
+</div>
+<details><summary>Rules to agree on before any new results</summary>
+<p>Maintain the existing forecast. In a separate log, fix a shadow probability of min(1, original home probability + 0.0313) for every eligible match. Compare it with unchanged probabilities and the same +0.0313 only on the original 50–60% band. The +0.0644 band rule is a historical stress test. Do not re-bin adjusted forecasts.</p>
+<p>Keep a stable version, eligibility filter, league coverage and settlement rule. Use a complete, new evaluation window for the decision. The calculator cannot verify these conditions from aggregates. A count below 200 or thresholds crossed in different directions calls for more evidence. The results here are descriptive. Do not promote a rule without checking match-level paired losses and uncertainty.</p>
+</details></section>
+
+<section class="panel" id="hurdle">
+<div class="row"><h2>How many wins would justify the shift?</h2><span class="chip">50–60% band · home win only</span></div>
+<p>Use the mean and size of a new batch. A positive shift helps when the observed rate exceeds the original mean plus half the shift. The example starts with October’s 2,177 matches.</p>
+<div class="fields">
+<label>Number of forecasts<input id="n" value="2177" type="number" min="1" step="1"></label>
+<label>Mean forecast (%)<input id="p" value="54.07" type="number" min="50" max="60" step="any"></label>
+<label>Fixed increase (pp)<select id="shift"><option value="6.44">6.44 · September band</option><option value="3.13">3.13 · September overall</option><option value="3.22">3.22 · half the band shift</option></select></label>
+<label>Observed wins (optional)<input id="wins" type="number" min="0" step="1" value="1227"></label>
+</div>
+<div class="actions"><button id="oct">Use October</button><button id="nov">Use 1–18 November</button><button id="blank">Blank inputs</button></div>
+<div id="result" class="note" role="status"></div>
+</section>
+
+<section id="method" class="panel">
+<h2>What the table can and cannot answer</h2>
+<h3>Why one monthly table is enough</h3>
+<p>For a fixed additive shift d, the original binary Brier loss minus the shifted loss averages to <code>2 × d × (observed rate − mean forecast) − d²</code>. The unobserved within-band variation cancels. We cannot recover the original per-match scores. The formula requires the same rows, intact original bands and no clipping. If a future forecast could exceed 100%, the unclipped saving is only a lower bound on the gain after clipping. Displayed replay estimates use rounded rates. Integer counts in the calculator may change the last digit.</p>
+<h3>Keep the three outcomes coherent</h3>
+<p>Changing one probability alone is only a diagnostic. A separate three-way shadow test can add 3.13 pp to home, subtract 1.565 pp each from draw and away, and project the vector to the closest non-negative distribution summing to one. This is conditional on all three summaries covering the same matches. It says nothing about which outcome funds the home bias on a particular match.</p>
+<details><summary>Check the three-way calculation and its limits</summary><div id="joint"></div></details>
+<h3>Keep the next batch separate</h3>
+<p>VAKYR reports an adjustment to expected goals on 18 November. The published pre-match sample stops that day. This file cannot measure subsequent pre-match effects. Live goal probabilities and the most likely outcome on a match have different definitions.</p>
+</section>
+<footer>
+<p>Independent analysis by eric using <a href="https://github.com/vakyr/vakyr-football-calibration/tree/da04f023f8e896b42f516d488de44bd988d8a549">VAKYR (vakyr.com)</a> · Pre-match reliability tables, 1 September–18 November 2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We grouped the published rows, inferred integer counts where unique and recalculated counterfactual score changes. VAKYR has not endorsed this analysis.</p>
+<p><a href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/home-win">Data and calculations</a> · <a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Feedback</a> · Statistical review only. No betting or profit claims.</p>
+</footer>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+"use strict";
+/* SCRIPT */
+</script>
+</body></html>

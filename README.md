@@ -23,6 +23,8 @@ scenariomark review deliveries.jsonl --html inspection.html --json review.json
 
 ## Use a browser without installing anything
 
+[**Would a probability correction help?**](https://eric2003yuan-sys.github.io/scenariomark/forward.html) Replay a change on a single monthly table. Compare the same matches, calculate how many wins would improve the score, and see which groups lose accuracy. [Public data, worked example and assumptions](https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/home-win).
+
 | Starting point | First step |
 |---|---|
 | One set of probabilities and outcomes | [Paste event rows](https://eric2003yuan-sys.github.io/scenariomark/calibration.html#paste) using the [five-column template](https://eric2003yuan-sys.github.io/scenariomark/events.csv). Pick a range and see where the frequency differed by month. |

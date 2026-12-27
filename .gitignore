@@ -37,3 +37,5 @@ AGENT_WORKLOG.md
 !docs/events.csv
 !docs/demo.html
 !docs/calibration.html
+!docs/forward.html
+!examples/home-win/*.csv

@@ -2,6 +2,8 @@
 
 [Open the calibration tool](https://eric2003yuan-sys.github.io/scenariomark/calibration.html#paste) in a browser. Use **Choose files** or paste a spreadsheet with the header. No installation or account is required. The calculation runs locally. The [offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.4.0/ScenarioMark-trial-0.4.0.zip) contains the same calculator and templates.
 
+For home-win forecasts in the monthly format, [test a fixed probability change](https://eric2003yuan-sys.github.io/scenariomark/forward.html) or [read the worked example](https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/home-win).
+
 ## Quick example
 
 In the synthetic late-arrival example, choose the 50–60% band. Four months contain 800 forecasts. Their mean probability is 55.00% and arrivals were late 58.25% of the time. The observed rate minus the mean prediction is **+3.25 percentage points**. Larger months contribute proportionally more.

@@ -62,6 +62,8 @@ summary{font-weight:630}
 @media(max-width:840px){.metrics{grid-template-columns:1fr 1fr;gap:16px 0}.metrics div{padding:0 16px}.metrics div:nth-child(3){border:0}.lead{padding:22px 0 18px}.filters{gap:10px}.panel{overflow-wrap:anywhere}.plot{display:none}table{min-width:440px}th,td{padding:10px 6px}.key{display:none}#headline{font-size:17px}.filters label{justify-content:space-between;flex:1;min-width:200px}select{max-width:min(250px,60vw)}}
 @media(max-width:520px){.metrics{padding:14px 0}.metrics span{font-size:12px}.metrics b{font-size:23px}.filters label{width:100%;flex-basis:100%}.filters select{min-width:168px}.filters{width:100%}.metrics div{padding:0 11px}.metrics b.range{font-size:16px}}
 @media(max-width:520px){table,tbody,tr,td{display:block}table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--fine);padding:14px 0}td{border:0;text-align:left;padding:0}td:first-child{font-weight:650}td:nth-child(2){text-align:right;color:var(--muted)}td:nth-child(2):after{content:' observations'}td:nth-child(4):before{content:'Predicted '}td:nth-child(5):before{content:'Observed '}td:nth-child(6){grid-column:span 2}td:nth-child(6):before{content:'Gap '}td:nth-child(6):after{content:' pp'}td:nth-child(4):before,td:nth-child(5):before{display:block;font-size:12px;color:var(--muted)}}
+.forward-call{border:1px solid #bddbcc;background:#e6f4ea;color:#134339;border-radius:11px;padding:12px 17px;margin:0 0 16px;font-size:14px}
+.forward-call a{font-weight:650;white-space:nowrap;margin-left:6px}
 </style>
 </head><body>
 <!--NAV-->
@@ -71,6 +73,7 @@ summary{font-weight:630}
 <div class="actions"><button class="primary" id="open" aria-controls="load" aria-expanded="false">Use my data</button><button id="reset">Reset example</button></div>
 </div>
 <noscript><p class="nojs">Enable JavaScript to inspect your data on this device.</p></noscript>
+<aside class="forward-call"><strong>Would a correction help?</strong> Replay changes on one monthly home-win table. <a href="forward.html">See the example →</a></aside>
 <section class="panel" id="load" hidden>
 <div class="row"><h2>Paste a table or choose local files</h2><button id="close">Close</button></div>
 <p>Paste the header and data from Excel, Sheets or a CSV. You can also select monthly JSON scorecards together. Processing stays on this device.</p>
