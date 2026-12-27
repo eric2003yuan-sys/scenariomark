@@ -38,6 +38,11 @@ def verify(page, base, directory):
     for month in ("sep", "oct", "nov", "later", "all"):
         s("#period").select_option(month)
         assert s("#dist tr").count() in (10, 11)
+    # Landing from another section can reuse the same document.
+    page.goto(base + "forward.html#november")
+    expect(s("#exposure")).to_contain_text("3,590 of 7,413 matches (48.4%)")
+    assert s("#period").input_value() == "nov"
+    page.goto(base + "forward.html#next")
     s("#shift").select_option("3.13")
     expect(s("#result")).to_contain_text("1,212")
     s("#nov").click()

@@ -1300,16 +1300,17 @@ $("blank").onclick = () => populate(null);
 for (const n of ["n", "p", "shift", "wins"]) $(n).oninput = compute;
 compute();
 const joint = seed.joint.later.equal;
-$("showNov").onclick = () => {
-  $("period").value = "nov";
-  distribution();
-  $("bands").scrollIntoView({ block: "start" });
-};
-if (location.hash === "#november") {
+function showNovember() {
   $("period").value = "nov";
   distribution();
   $("bands").scrollIntoView({ block: "start" });
 }
+$("showNov").onclick = showNovember;
+function followReplayLink() {
+  if (location.hash === "#november") showNovember();
+}
+window.addEventListener("hashchange", followReplayLink);
+followReplayLink();
 $("joint").append(
   el(
     "p",
