@@ -4,25 +4,25 @@
 
 **Did the forecast improve, or did the sample change?** Compare two sets of low, middle and high probabilities on exactly the same resolved events. Inspect every dropped row, changed date and disputed outcome. Files stay local.
 
-Python 3.10+ · No runtime dependencies · [MIT software](LICENSE) · [Releases](https://github.com/eric2003yuan-sys/scenariomark/releases) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
+Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Releases](https://github.com/eric2003yuan-sys/scenariomark/releases) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
 
 ## Try it in one minute
 
-Open the [comparison](https://eric2003yuan-sys.github.io/scenariomark/compare.html) and click **ID + date**. The two public snapshots cover 380 matches, but exact dates match for only **245**. Switch back to **Event ID**, then click **Strict**. Just **227** pairs remain because some four-decimal probabilities sum to 0.9999 or 1.0001. Inspect any row to see both original forecasts. [Data and attribution](examples/league/README.md)
+Open the [comparison](https://eric2003yuan-sys.github.io/scenariomark/compare.html) and click **ID + date**. The two public snapshots cover 380 matches, but exact dates match for only **245**. Switch back to **Event ID**, then click **Strict**. Just **227** pairs remain because some four-decimal probabilities sum to 0.9999 or 1.0001. Inspect any row to see both original forecasts. [Data and attribution](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/league/README.md)
 
-![ScenarioMark comparing two snapshots of Premier League forecasts](docs/compare.png)
+![ScenarioMark comparing two snapshots of Premier League forecasts](https://raw.githubusercontent.com/eric2003yuan-sys/scenariomark/main/docs/compare.png)
 
 With your own data, choose **Compare my CSVs**. Download the three templates, replace the example rows, enter the two inclusive cutoffs and run. If two sources disagree on the outcome, supply a fourth file to surface conflicts. Browser exports contain your input values. Keep them private.
 
 ## Compare from Python or CI
 
-Install the [GitHub release](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.3.0) in a Python 3.10+ virtual environment. A source checkout also supports `python -m pip install .`.
+Install from [PyPI](https://pypi.org/project/scenariomark/) in a Python 3.10+ virtual environment. For a local source checkout, use `python -m pip install .`.
 
 ```sh
-python -m pip install https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.3.0/scenariomark-0.3.0-py3-none-any.whl
+python -m pip install scenariomark
 ```
 
-With the [sample CSVs](examples/league/) from this repository, run
+With the [sample CSVs](https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/league/) from this repository, run
 
 ```sh
 scenariomark compare examples/league/A.csv examples/league/B.csv examples/league/outcomes.csv --low -1 --high 1 --allow-rounding --json pairs.json
@@ -38,9 +38,9 @@ result = compare_csv(folder / "A.csv", folder / "B.csv", folder / "outcomes.csv"
 print(result["summary"]["paired"])  # 380
 ```
 
-Use `--as-of` with timestamped revisions, `--check-outcomes` with an independent result source or `--require-complete` to fail a CI check when a pair is excluded. [CSV format, policies and exit codes](docs/compare.md)
+Use `--as-of` with timestamped revisions, `--check-outcomes` with an independent result source or `--require-complete` to fail a CI check when a pair is excluded. [CSV format, policies and exit codes](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/compare.md)
 
-[**Why coverage matters**](examples/coverage/README.md) · We reproduced two archives’ published Brier scores. The ordering reversed when we aligned the time window and stayed reversed on 215 shared matches with matching results. The example includes code, original sources and sensitivity checks. Different lead times prevent a claim about long-run superiority.
+[**Why coverage matters**](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/coverage/README.md) · We reproduced two archives’ published Brier scores. The ordering reversed when we aligned the time window and stayed reversed on 215 shared matches with matching results. The example includes code, original sources and sensitivity checks. Different lead times prevent a claim about long-run superiority.
 
 ## Try the offline report
 
@@ -73,7 +73,7 @@ The lowest and highest targets must be **inclusive event boundaries**. The middl
 
 ## Replay a series
 
-The first command below uses [sample.jsonl](examples/sample.jsonl) from the repository. From a source checkout you can also install with `python -m pip install .`. The second command uses the demo file generated above.
+The first command below uses [sample.jsonl](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/sample.jsonl) from the repository. From a source checkout you can also install with `python -m pip install .`. The second command uses the demo file generated above.
 
 ```sh
 scenariomark audit examples/sample.jsonl --json scores.json --html scores.html
@@ -105,6 +105,6 @@ Supply one JSON object per line. Use one unit, one outcome definition and a comp
 
 Invalid rows stop the run. The report embeds every included record and runs locally without a server or API key. Check both HTML and JSON before sharing them.
 
-- [Format, formulas, references and limitations](docs/method.md)
-- [Small JSONL fixture](examples/sample.jsonl) and [percentage target example](examples/percent_targets.py)
-- [Contributing and local checks](CONTRIBUTING.md)
+- [Format, formulas, references and limitations](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/method.md)
+- [Small JSONL fixture](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/sample.jsonl) and [percentage target example](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/percent_targets.py)
+- [Contributing and local checks](https://github.com/eric2003yuan-sys/scenariomark/blob/main/CONTRIBUTING.md)
