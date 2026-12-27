@@ -8,3 +8,6 @@ include docs/compare.png docs/build_compare.py docs/build_demo.py
 include web/*.js web/*.css web/*.in web/test_browser.py
 include examples/coverage/*.csv examples/coverage/*.md examples/coverage/*.json examples/coverage/*.py
 include CHANGELOG.md
+include docs/review.md docs/build_review.py examples/review.jsonl web/test_review.py
+include docs/build_site.py docs/calibration.md docs/calibration.csv docs/events.csv docs/template.csv web/test_site.py
+include src/scenariomark/review_example.jsonl

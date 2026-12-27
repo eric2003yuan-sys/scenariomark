@@ -16,6 +16,8 @@ html = html.replace(
     '<main class="wrap">',
     '<main class="wrap"><nav style="margin:16px 0 -8px;display:flex;flex-wrap:wrap;gap:18px;'
     'font-size:14px;font-weight:600">'
+    '<a style="color:#087567" href="index.html">ScenarioMark</a>'
+    '<a style="color:#087567" href="review.html">Review</a>'
     '<a id="pair" style="color:#087567" href="compare.html">Compare CSVs</a>'
     '<a id="study" style="color:#087567" href="case.html">Case study</a>'
     f'<a style="color:#087567" href="{REPO}">GitHub ↗</a>'
@@ -23,4 +25,4 @@ html = html.replace(
     f'<a style="color:#087567" href="{REPO}/issues/new/choose">Feedback</a>'
     "</nav>",
 )
-Path(__file__).with_name("index.html").write_text(html, encoding="utf-8", newline="\n")
+Path(__file__).with_name("demo.html").write_text(html, encoding="utf-8", newline="\n")

@@ -1,0 +1,7 @@
+event_id,month,market,probability,outcome
+eta-1,2026-01,Late arrival,53%,1
+eta-2,2026-01,Late arrival,59%,0
+eta-3,2026-01,Late arrival,50%,1
+eta-4,2026-02,Late arrival,52%,0
+eta-5,2026-02,Late arrival,55%,1
+eta-6,2026-02,Late arrival,60%,0

@@ -18,7 +18,12 @@ if not all([line[0] for line in block] == [line[0] for line in public[0]] for bl
 payload = json.dumps(public, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
 page = (WEB / "compare.html.in").read_text(encoding="utf-8")
 page = page.replace("/* CSS */", (WEB / "compare.css").read_text(encoding="utf-8"))
-page = page.replace("/* JS */", (WEB / "compare.js").read_text(encoding="utf-8"))
+page = page.replace(
+    "/* JS */",
+    (WEB / "compare.js").read_text(encoding="utf-8")
+    + "\n"
+    + (WEB / "delimited.js").read_text(encoding="utf-8"),
+)
 (ROOT / "docs/compare.html").write_text(
     page.replace("<!--DATA-->", payload), encoding="utf-8", newline="\n"
 )

@@ -34,3 +34,7 @@ The public demo is a static HTML file. If you change the report, run `python doc
 For comparison changes, run `python docs/build_compare.py` to regenerate the two static pages. Their inputs are named explicitly under `examples/`. Use the supplied public samples for these builds. Never substitute a private export.
 
 The optional `python web/test_browser.py` smoke test needs Playwright with Chromium. It compares browser results to the installed package for all 380 events under four policies. The HTML is self-contained and no data should leave the test page. See the [comparison rules](docs/compare.md) for timestamp handling and the browser subset.
+
+For review changes, run `scenariomark review examples/review.jsonl --html local-review.html` with a fresh output path. Run `python docs/build_review.py` to rebuild the ten-row synthetic example. Verify the decision export and import, revision deltas and empty cutoff with `python web/test_review.py` using Playwright and Chromium. Keep reports generated from other inputs out of the public site.
+
+Rebuild the landing page and calibration tool with `python docs/build_site.py`. Keep both CSV templates synthetic. Run `python web/test_site.py` for local file handling, incomplete summaries, duplicate events, responsive layouts and direct example links.

@@ -1,12 +1,12 @@
 ---
-name: Try a forecast comparison
+name: Report a trial or import problem
 about: Share an import problem or a real use case with synthetic rows
 title: ""
 ---
 
 **What did you try?**
 
-Browser, CLI or Python? Which file format did you start with?
+Which tool and file format did you try? Did you finish a check with the example or with your own records? No need to share your data.
 
 **Where did you get stuck or save time?**
 

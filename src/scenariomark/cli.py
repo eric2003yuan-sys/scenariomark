@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,8 @@ from .comparison import compare_csv
 from .demo import demo_records
 from .records import read_jsonl
 from .report import render_html
+from .review import review
+from .review_report import render_review
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -58,6 +61,38 @@ def _parser() -> argparse.ArgumentParser:
         "--require-complete", action="store_true", help="exit 1 for any excluded event or no pairs"
     )
     comp.add_argument("--json", type=Path, help="save complete audit, including source rows")
+    check = commands.add_parser(
+        "review", help="prioritize anomalies from three-scenario JSONL records"
+    )
+    source = check.add_mutually_exclusive_group(required=True)
+    source.add_argument("input", type=Path, nargs="?", help="UTF-8 JSON Lines file")
+    source.add_argument(
+        "--example",
+        action="store_true",
+        help="review ten synthetic deliveries included with the package",
+    )
+    check.add_argument("--save-input", type=Path, help="save the --example records as JSONL")
+    check.add_argument("--as-of", help="cutoff with explicit UTC offset")
+    check.add_argument(
+        "--gap",
+        type=float,
+        default=0.10,
+        help="largest absolute class probability gap (default 0.10)",
+    )
+    check.add_argument(
+        "--direction-tolerance",
+        type=float,
+        default=0.5,
+        help="minimum opposing weighted target in input units (default 0.5)",
+    )
+    check.add_argument(
+        "--inputs-only",
+        action="store_true",
+        help="discard results, stored scores, checkpoints and availability flags before screening",
+    )
+    check.add_argument("--require-valid", action="store_true", help="exit 1 on any excluded row")
+    check.add_argument("--html", type=Path, help="offline interactive review")
+    check.add_argument("--json", type=Path, help="complete diagnostics")
     return parser
 
 
@@ -81,6 +116,43 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     demo = args.command == "demo"
     try:
+        if args.command == "review":
+            if args.save_input and not args.example:
+                raise ValueError("--save-input requires --example")
+            source = (
+                files("scenariomark").joinpath("review_example.jsonl")
+                if args.example
+                else args.input
+            )
+            with source.open(encoding="utf-8-sig") as stream:
+                result = review(
+                    read_jsonl(stream),
+                    as_of=args.as_of,
+                    gap=args.gap,
+                    direction_tolerance=args.direction_tolerance,
+                    inputs_only=args.inputs_only,
+                )
+            _save(
+                {
+                    "json": (
+                        args.json,
+                        json.dumps(result, allow_nan=False, ensure_ascii=False, indent=2) + "\n"
+                        if args.json
+                        else "",
+                    ),
+                    "html": (args.html, render_review(result) if args.html else ""),
+                    "example": (
+                        args.save_input,
+                        source.read_text(encoding="utf-8") if args.save_input else "",
+                    ),
+                }
+            )
+            print(json.dumps(result["summary"], ensure_ascii=False, indent=2, allow_nan=False))
+            if args.require_valid and result["summary"]["excluded"]:
+                return 1
+            return (
+                0 if result["rows"] and result["summary"]["excluded"] < len(result["rows"]) else 1
+            )
         if args.command == "compare":
             result = compare_csv(
                 args.a,

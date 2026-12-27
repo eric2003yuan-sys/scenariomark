@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#103d3d">
+<title>Forecast calibration by month · ScenarioMark</title>
+<meta name="description" content="Paste event probabilities and outcomes, monthly bins, or JSON scorecards. Check one probability band over time. No login or upload.">
+<meta property="og:title" content="Were your 50–60% forecasts right that often?">
+<meta property="og:description" content="Follow a single probability band month by month. Run on a spreadsheet or summary file. Your data stays in your browser.">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/calibration.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/calibration.html">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #102f31;
+  --muted: #496461;
+  --jade: #0b715d;
+  --green: #164940;
+  --fine: #d6e1db;
+  --soft: #eaf3ec;
+  --paper: #f7f8f4;
+  --light: #fff;
+  --accent: #bf502c;
+  --lime: #bcf290;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  width: 91%;
+}
+a {
+  color: var(--jade);
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--accent);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.button,
+.file {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  background: white;
+  color: var(--ink);
+  padding: 11px 16px;
+  border: 1px solid #bccfc5;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.14s;
+}
+button:hover,
+.button:hover,
+.file:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--jade);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid #d27834;
+  outline-offset: 3px;
+}
+.primary {
+  color: white;
+  background: var(--jade);
+  border-color: var(--jade);
+}
+.primary:hover {
+  background: var(--green);
+  color: white;
+}
+.header {
+  border-bottom: 1px solid var(--fine);
+}
+.header .wrap,
+.row,
+.actions,
+.nav,
+.brand,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.row,
+.header .wrap,
+.foot {
+  justify-content: space-between;
+}
+.header .wrap {
+  min-height: 78px;
+  padding: 15px 0;
+}
+.nav {
+  gap: 26px;
+}
+.nav a,
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 580;
+  font-size: 14px;
+}
+.nav a:hover,
+.nav [aria-current="page"] {
+  color: var(--jade);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 22px;
+  gap: 10px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+}
+.brand .ver,
+.pill {
+  background: #ddf0e3;
+  color: #14624f;
+  border-radius: 6px;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0;
+  padding: 4px 7px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(34px, 4.55vw, 66px);
+  font-weight: 730;
+}
+h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+h3 {
+  font-size: 22px;
+}
+p {
+  color: var(--muted);
+}
+.kicker {
+  font: 600 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--jade);
+}
+.lede {
+  font-size: clamp(16px, 1.55vw, 19px);
+  line-height: 1.58;
+  max-width: 62ch;
+}
+.small,
+small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mono,
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--fine);
+  border-radius: 17px;
+  padding: 24px;
+  min-width: 0;
+}
+.foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--fine);
+  padding: 25px 0 36px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot .actions {
+  gap: 18px;
+}
+.nojs {
+  padding: 12px;
+  background: #fff4db;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .nav {
+    gap: 14px;
+  }
+  .header .wrap {
+    min-height: 70px;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 610px) {
+  .header .wrap {
+    gap: 12px;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .panel {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  .nav a {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .button,
+  button,
+  .file {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .foot {
+    margin-top: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 365px) {
+  .nav a[href="case.html"] {
+    display: none;
+  }
+}
+
+.lead{padding:32px 0 22px;gap:18px}
+.lead h1{font-size:clamp(30px,3.6vw,47px);margin:8px 0 9px}
+.lead p {max-width:690px}
+.filters,.key{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.filters label{font-size:13px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:9px;max-width:100%}
+select{background:white;border:1px solid #b5c7bc;font-size:14px;border-radius:8px;padding:8px;min-width:0;max-width:280px}
+#load{margin-bottom:20px;scroll-margin:14px}
+#load h2{font-size:22px}
+#pasteText{display:block;width:100%;font:13px/1.5 var(--mono);margin:10px 0;padding:12px;border:1px solid #afc9c0;border-radius:9px;resize:vertical;white-space:pre}
+#load p,#load summary,#methods p{font-size:14px;margin:10px 0}
+#load code{display:block;overflow-wrap:anywhere;font-size:13px}
+#load .docs{border-top:1px solid var(--fine);margin-top:14px;padding-top:5px}
+#err{color:#9d381b;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0;margin:18px 0 14px;border-radius:14px;background:#133d3d;color:white}
+.metrics div{padding:0 24px}
+.metrics div+div{border-left:1px solid #42716a}
+.metrics b{display:block;font-size:clamp(24px,2.2vw,32px);letter-spacing:-.04em;line-height:1.35;overflow-wrap:anywhere}
+.metrics span{color:#d1e5df;font-size:14px}
+.metrics b.range{font-size:clamp(17px,1.6vw,24px);margin-top:5px}
+.metrics div:last-child b{color:var(--lime)}
+#headline{font-size:19px;font-weight:630;letter-spacing:-.02em}
+#caption{margin:5px 0 15px}
+#monthly h2{font-size:22px}
+.key{font-size:13px;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.bubble{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.mark{width:4px;height:16px;background:var(--jade)}
+.band{width:20px;height:13px;background:#ceeadb}
+.scroll{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;min-width:700px;width:100%;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #e3ebe2;padding:10px 11px;white-space:nowrap}
+th{font-size:12px;font-weight:550;color:var(--muted)}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+th:last-child,td:last-child{padding-right:0}
+tbody tr:last-child td{border-bottom:none}
+.gap{color:var(--jade);font-weight:640}
+.plot{width:40%;min-width:170px}
+.axis{display:flex;justify-content:space-between;gap:6px}
+.rail{height:20px;position:relative;background:repeating-linear-gradient(90deg,#e3ede5 0 1px,transparent 1px 25%);border-right:1px solid #e3ede5}
+.rail:before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:#c2d1c9}
+.rail i{position:absolute;top:2px;height:16px}
+.rail .mark{transform:translateX(-50%);height:20px;top:0}
+.rail .bubble{height:12px;top:4px;transform:translateX(-50%);box-shadow:0 0 0 1px #fff}
+.rail .band{border:1px solid #a2d4c0;border-radius:3px}
+#methods{margin:16px 0}
+summary{font-weight:630}
+#message{background:var(--soft);border-radius:10px;padding:13px 16px;margin-top:14px;color:var(--ink);font-size:14px}
+.feedback{padding:15px 0;gap:10px}
+.foot{margin-top:30px}
+@media(max-width:840px){.metrics{grid-template-columns:1fr 1fr;gap:16px 0}.metrics div{padding:0 16px}.metrics div:nth-child(3){border:0}.lead{padding:22px 0 18px}.filters{gap:10px}.panel{overflow-wrap:anywhere}.plot{display:none}table{min-width:440px}th,td{padding:10px 6px}.key{display:none}#headline{font-size:17px}.filters label{justify-content:space-between;flex:1;min-width:200px}select{max-width:min(250px,60vw)}}
+@media(max-width:520px){.metrics{padding:14px 0}.metrics span{font-size:12px}.metrics b{font-size:23px}.filters label{width:100%;flex-basis:100%}.filters select{min-width:168px}.filters{width:100%}.metrics div{padding:0 11px}.metrics b.range{font-size:16px}}
+@media(max-width:520px){table,tbody,tr,td{display:block}table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--fine);padding:14px 0}td{border:0;text-align:left;padding:0}td:first-child{font-weight:650}td:nth-child(2){text-align:right;color:var(--muted)}td:nth-child(2):after{content:' observations'}td:nth-child(4):before{content:'Predicted '}td:nth-child(5):before{content:'Observed '}td:nth-child(6){grid-column:span 2}td:nth-child(6):before{content:'Gap '}td:nth-child(6):after{content:' pp'}td:nth-child(4):before,td:nth-child(5):before{display:block;font-size:12px;color:var(--muted)}}
+</style>
+</head><body>
+<header class="header"><div class="wrap">
+<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><rect fill="#124a42" width="32" height="32" rx="8"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark<span class="ver">v0.4</span></a>
+<nav class="nav" aria-label="Main"><a href="review.html">Review</a><a href="calibration.html" aria-current="page">Calibration</a><a href="compare.html">Compare</a><a href="case.html">Case study</a><a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div class="row lead">
+<div><span class="kicker">Calibration by month</span><h1>Do your probabilities hold up?</h1><p>Pick a forecast range. Compare how often the event was expected with how often it actually happened.</p></div>
+<div class="actions"><button class="primary" id="open" aria-controls="load" aria-expanded="false">Use my data</button><button id="reset">Reset example</button></div>
+</div>
+<noscript><p class="nojs">Enable JavaScript to inspect your data on this device.</p></noscript>
+<section class="panel" id="load" hidden>
+<div class="row"><h2>Paste a table or choose local files</h2><button id="close">Close</button></div>
+<p>Paste the header and data from Excel, Sheets or a CSV. You can also select monthly JSON scorecards together. Processing stays on this device.</p>
+<div class="actions"><button id="useFiles">Choose files…</button><input type="file" id="files" accept=".csv,.tsv,.json,.txt" multiple hidden><button id="fillBins">Try monthly totals</button><button id="fillEvents">Try individual events</button></div>
+<textarea aria-label="CSV, spreadsheet or scorecard JSON" spellcheck="false" autocomplete="off" rows="5" id="pasteText" placeholder="month,market,bin_low,bin_high,n,mean_predicted,observed_rate"></textarea>
+<div class="row"><div class="actions"><button class="primary" id="run">Check pasted data</button><button id="clear">Clear data</button></div><div class="actions small"><a href="calibration.csv" download>Monthly template ↓</a><a href="events.csv" download>Event template ↓</a></div></div>
+<p id="err" role="alert" hidden></p>
+<details class="docs"><summary>Accepted columns, percentages and scorecards</summary>
+<p>Use the exact header and column order in a template. Use YYYY-MM for month. Enter probabilities as 0.54 or 54%. Use one series name per market. Choose a consistent horizon and outcome definition.</p>
+<code>month,market,bin_low,bin_high,n,mean_predicted,observed_rate</code>
+<p>Each row is one non-overlapping band in a market and month. If the mean is unknown, leave its cell blank. Keep the column. A row with zero observations must have a blank observed rate.</p>
+<code>event_id,month,market,probability,outcome</code>
+<p>Use one resolved observation per event and market, with 1 for yes and 0 for no. A probability of 60% goes in 60–70%. The final band includes 100%.</p>
+<p>JSON accepts a monthly object or list of objects with month and calibration_buckets. Each bucket needs bucket_lo, bucket_hi, count and actual_rate. The mean_predicted field is optional. Keep monthly releases from a single series together. Do not mix cumulative snapshots.</p>
+</details>
+</section>
+<section id="results" class="panel" hidden aria-label="Calibration results">
+<div class="row"><div class="filters">
+<label>Series <select id="series"></select></label>
+<label>Band <select id="range"></select></label>
+</div><span class="pill" id="origin"></span></div>
+<div class="metrics">
+<div><span>Observations</span><b id="count"></b></div>
+<div><span>Predicted</span><b id="forecast"></b></div>
+<div><span>Observed</span><b id="actual"></b></div>
+<div><span>Gap · percentage points</span><b id="gap"></b></div>
+</div>
+<div aria-live="polite"><div id="headline"></div><p id="caption" class="small"></p></div>
+<div id="monthly"><div class="row"><h2>Month by month</h2>
+<div class="key"><span><i class="band"></i>Selected band</span><span><i class="mark"></i>Mean forecast</span><span><i class="bubble"></i>Observed</span></div></div>
+<div class="scroll"><table><thead><tr><th>Month</th><th>Count</th><th class="plot"><div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></th><th>Predicted</th><th>Observed</th><th>Gap (pp)</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div id="message"></div>
+<details id="methods"><summary>How to interpret the gap</summary>
+<p>Gap equals observed frequency minus mean forecast. Positive values mean the event happened more often than predicted. Each observation gets equal weight. Monthly rates are weighted by their counts and may already be rounded.</p>
+<p>If a monthly mean is missing, the calculation uses both endpoints as bounds for that month. The displayed range is the set of possible gaps given those bounds. It does not measure statistical uncertainty. Rounded observed rates can widen it slightly.</p>
+<p>Only identical band boundaries are pooled, and only months with observations in the chosen band are shown. Check for changing samples, horizons and bin rules. A gap alone cannot establish that the model changed. Aggregate rows cannot recover individual forecasts, paired comparisons or event-level scores.</p></details>
+<div class="row"><p id="provenance" class="small"></p><button id="save">Export selected summary ↓</button></div>
+</section>
+<div class="row feedback"><p>Did the import work? Describe the format and any blocker. Please omit private data.</p><a id="feedback" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Share feedback ↗</a></div>
+</main>
+<footer class="wrap foot"><span>ScenarioMark 0.4.0 · MIT software · Built by eric</span><div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md">Docs</a><a href="https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.4.0">Release</a><a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Give feedback</a><a href="https://pypi.org/project/scenariomark/">PyPI</a></div></footer>
+<script id="sample" type="application/json">{"monthly": "month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2026-01,Late arrival,0.2,0.3,250,0.24,0.212\n2026-02,Late arrival,0.2,0.3,200,0.26,0.23\n2026-03,Late arrival,0.2,0.3,260,0.25,0.25\n2026-04,Late arrival,0.2,0.3,200,0.26,0.275\n2026-01,Late arrival,0.5,0.6,200,0.55,0.61\n2026-02,Late arrival,0.5,0.6,100,0.57,0.59\n2026-03,Late arrival,0.5,0.6,200,0.54,0.585\n2026-04,Late arrival,0.5,0.6,300,0.55,0.56\n2026-01,Late arrival,0.7,0.8,100,0.74,0.72\n2026-02,Late arrival,0.7,0.8,150,0.73,0.72\n2026-03,Late arrival,0.7,0.8,200,0.75,0.76\n2026-04,Late arrival,0.7,0.8,160,0.74,0.725\n", "events": "event_id,month,market,probability,outcome\neta-1,2026-01,Late arrival,53%,1\neta-2,2026-01,Late arrival,59%,0\neta-3,2026-01,Late arrival,50%,1\neta-4,2026-02,Late arrival,52%,0\neta-5,2026-02,Late arrival,55%,1\neta-6,2026-02,Late arrival,60%,0\n"}</script>
+<script>
+"use strict";
+function parseDelimited(text, header, separator, tableName) {
+  const fail = (msg) => {
+    throw Error(tableName + ": " + msg);
+  };
+  const raw = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
+  const records = [];
+  for (let j = 0; j < raw.length; j++) {
+    if (!raw[j].length) continue;
+    const cells = [];
+    let v = "",
+      quoted = false,
+      ended = false;
+    for (let i = 0; i < raw[j].length; i++) {
+      const c = raw[j][i];
+      if (quoted) {
+        if (c !== '"') v += c;
+        else if (raw[j][i + 1] === '"') {
+          i++;
+          v += '"';
+        } else {
+          quoted = false;
+          ended = true;
+        }
+      } else if (c === separator) {
+        cells.push(v);
+        v = "";
+        ended = false;
+      } else if (c === '"' && !v && !ended) {
+        quoted = true;
+      } else if (c === '"' || ended)
+        fail("Malformed quotes on line " + (j + 1));
+      else v += c;
+    }
+    if (quoted) fail("Multiline fields are not supported. Line " + (j + 1));
+    cells.push(v);
+    if (
+      !records.length &&
+      (cells.join(",") !== header || cells.length !== header.split(",").length)
+    )
+      fail("Expected header " + header);
+    cells.line = j + 1;
+    records.push(cells);
+  }
+  if (!records.length) fail("Missing header");
+  return records.slice(1);
+}
+
+"use strict";
+const headerBands =
+  "month,market,bin_low,bin_high,n,mean_predicted,observed_rate";
+const headerEvents = "event_id,month,market,probability,outcome";
+function summarizeBands(sources) {
+  const unique = new Set(),
+    months = new Map(),
+    buckets = new Map(),
+    types = new Set();
+  let empty = 0,
+    events = 0,
+    total = 0;
+  const fail = (where, message) => {
+    throw Error(where + " · " + message);
+  };
+  function number(value, where) {
+    if (
+      typeof value !== "number" &&
+      (typeof value !== "string" || !/^(?:\d+(?:\.\d*)?|\.\d+)%?$/.test(value))
+    )
+      fail(where, "Use a decimal between 0 and 1 or a percentage such as 55%.");
+    const v =
+      typeof value === "string" && value.endsWith("%")
+        ? Number(value.slice(0, -1)) / 100
+        : Number(value);
+    if (!(v >= 0 && v <= 1))
+      fail(where, "Probability outside 0–1. Use 55% or 0.55.");
+    return Math.round(v * 1e12) / 1e12;
+  }
+  function label(s, where) {
+    if (
+      typeof s !== "string" ||
+      !s.trim() ||
+      s.trim() !== s ||
+      s.length > 120 ||
+      /[\p{C}\p{Zl}\p{Zp}]/u.test(s)
+    )
+      fail(where, "Expected a non-empty name or ID of at most 120 characters.");
+    return s;
+  }
+  function row(month, market, lo, hi, n, p, y, where, allowRepeat = false) {
+    if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+      fail(where, "Use YYYY-MM for month.");
+    label(market, where);
+    lo = number(lo, where);
+    hi = number(hi, where);
+    if (lo >= hi) fail(where, "A band needs two increasing endpoints.");
+    if (typeof n === "string" && /^\d+$/.test(n)) n = Number(n);
+    if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(total + n))
+      fail(
+        where,
+        "Count must be a non-negative whole number within the safe integer range.",
+      );
+    total += n;
+    const key = JSON.stringify([market, month, lo, hi]),
+      period = JSON.stringify([market, month]);
+    let item = buckets.get(key);
+    if (item && !allowRepeat)
+      fail(
+        where,
+        "Duplicate market, month and band. Keep only one summary for each.",
+      );
+    if (!item) {
+      const items = months.get(period) || [];
+      if (items.some((r) => lo < r.hi && hi > r.lo))
+        fail(where, "Overlapping bands in a single market and month.");
+      item = { market, month, lo, hi, n: 0, sum: 0, observed: 0 };
+      items.push(item);
+      months.set(period, items);
+      buckets.set(key, item);
+    }
+    if (!n) {
+      if (y !== null && y !== "" && y !== undefined)
+        fail(where, "Leave the observed rate blank when there are no events.");
+      empty++;
+      return;
+    }
+    p = p == null || p === "" ? null : number(p, where);
+    y = number(y, where);
+    if (p !== null && (p < lo || p > hi))
+      fail(where, "The mean forecast falls outside its probability band.");
+    item.n += n;
+    item.observed += y * n;
+    item.sum = p === null || item.sum === null ? null : item.sum + p * n;
+  }
+  for (const [file, raw] of sources.entries()) {
+    const text = raw.replace(/^\uFEFF/, "").replace(/^(?:[ \t]*\r?\n)+/, ""),
+      part = "Input " + (file + 1);
+    if (/^\s*[\[{]/.test(text)) {
+      types.add("scorecard");
+      let decoded;
+      try {
+        decoded = JSON.parse(text);
+      } catch {
+        fail(
+          part,
+          "Invalid JSON. Select a monthly scorecard or a list of scorecards.",
+        );
+      }
+      for (const doc of Array.isArray(decoded) ? decoded : [decoded]) {
+        if (
+          !Array.isArray(doc?.calibration_buckets) ||
+          !doc.calibration_buckets.length
+        )
+          fail(part, "Expected month and calibration_buckets.");
+        let count = 0;
+        doc.calibration_buckets.forEach((b, i) => {
+          const where = part + " / bucket " + (i + 1);
+          if (!b || !Number.isSafeInteger(b.count))
+            fail(where, "Expected an integer count.");
+          row(
+            doc.month,
+            doc.market ?? "All events",
+            b.bucket_lo,
+            b.bucket_hi,
+            b.count,
+            b.mean_predicted,
+            b.actual_rate,
+            where,
+          );
+          count += b.count;
+        });
+        if (doc.count != null && doc.count !== count)
+          fail(
+            part,
+            "The monthly count differs from the sum of bucket counts.",
+          );
+      }
+    } else {
+      const first = text.split(/\r\n?|\n/, 1)[0],
+        sep = first.includes("\t") ? "\t" : ",";
+      const header = first.split(sep).join(",");
+      if (header !== headerBands && header !== headerEvents)
+        fail(
+          part,
+          "Use the header from either CSV template, including all columns in order.",
+        );
+      types.add(header === headerEvents ? "events" : "bins");
+      const records = parseDelimited(text, header, sep, part);
+      if (!records.length) fail(part, "Add a data row below the header.");
+      for (const fields of records) {
+        const where = part + " / line " + fields.line;
+        if (fields.length !== header.split(",").length)
+          fail(where, "Wrong column count.");
+        if (header === headerEvents) {
+          const [id, month, market, value, result] = fields;
+          const key = JSON.stringify([market, label(id, where)]);
+          if (unique.has(key))
+            fail(
+              where,
+              "Repeated event ID in the same market. Keep one forecast per event.",
+            );
+          unique.add(key);
+          if (!["0", "1"].includes(result))
+            fail(
+              where,
+              "Resolved outcomes must be 0 or 1. Remove pending events.",
+            );
+          const p = number(value, where),
+            low = Math.min(9, Math.floor(p * 10));
+          row(
+            month,
+            market,
+            low / 10,
+            (low + 1) / 10,
+            1,
+            p,
+            Number(result),
+            where,
+            true,
+          );
+          events++;
+        } else row(...fields, where);
+      }
+    }
+  }
+  if (types.size > 1)
+    throw Error(
+      "Use only one input format at a time to avoid double-counting.",
+    );
+  if (!total) throw Error("No non-empty probability bands to inspect.");
+  const data = [...buckets.values()]
+    .filter((r) => r.n)
+    .map(({ month, market, lo, hi, n, sum, observed }) => ({
+      month,
+      market,
+      lo,
+      hi,
+      n,
+      predicted: sum === null ? null : sum / n,
+      observed: observed / n,
+    }))
+    .sort((a, b) => a.month.localeCompare(b.month) || a.lo - b.lo);
+  return { data, empty, events, format: [...types][0] };
+}
+function groupBands(rows) {
+  const n = rows.reduce((s, r) => s + r.n, 0);
+  if (!n) throw Error("Select a nonempty band.");
+  const avg = (f) => rows.reduce((s, x) => s + f(x) * x.n, 0) / n;
+  const mean = rows.every((x) => x.predicted !== null)
+    ? avg((x) => x.predicted)
+    : null;
+  const rate = avg((x) => x.observed);
+  return {
+    n,
+    mean,
+    rate,
+    gapLow: rate - avg((x) => x.predicted ?? x.hi),
+    gapHigh: rate - avg((x) => x.predicted ?? x.lo),
+    months: rows.length,
+  };
+}
+
+const $ = (id) => document.getElementById(id);
+const sample = JSON.parse($("sample").textContent);
+const countFormat = new Intl.NumberFormat("en-US");
+const rateFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: false,
+});
+const numberValue = (x) => rateFormat.format(Math.round(x * 1e12) / 1e10);
+const pct = (x) => numberValue(x) + "%";
+const delta = (x) =>
+  (x > 0.00005 ? "+" : "") + numberValue(Math.abs(x) < 0.00005 ? 0 : x);
+const gapText = (low, high) =>
+  Math.abs(low - high) < 1e-12 ? delta(low) : delta(low) + " to " + delta(high);
+const edge = (x) => Number((100 * x).toFixed(10)) + "%";
+const bandKey = (x) => JSON.stringify([x.lo, x.hi]);
+const bandLabel = (x) => edge(x.lo) + "–" + edge(x.hi);
+function put(id, value) {
+  $(id).textContent = value;
+}
+function cell(row, value, style = "") {
+  const td = document.createElement("td");
+  td.append(value);
+  td.className = style;
+  row.append(td);
+}
+function plot(x) {
+  const bar = document.createElement("div");
+  bar.className = "rail";
+  bar.setAttribute("aria-hidden", "true");
+  const mark = (name, left, width) => {
+    const i = document.createElement("i");
+    i.className = name;
+    i.style.left = left * 100 + "%";
+    if (width != null) i.style.width = width * 100 + "%";
+    bar.append(i);
+  };
+  mark("band", x.lo, x.hi - x.lo);
+  if (x.predicted !== null) mark("mark", x.predicted);
+  mark("bubble", x.observed);
+  return bar;
+}
+let batch = null,
+  summary = null,
+  isDemo = true,
+  loadId = 0;
+function render() {
+  const market = $("series").value,
+    band = $("range").value;
+  const all = batch.data.filter((x) => x.market === market);
+  const rows = all.filter((x) => bandKey(x) === band);
+  const stats = groupBands(rows),
+    hasBounds = stats.mean === null;
+  const { n, mean, rate, gapLow, gapHigh } = stats;
+  const [lo, hi] = JSON.parse(band);
+  const missingCount = rows.filter((row) => row.predicted === null).length;
+  put("origin", isDemo ? "Synthetic example" : "Local data");
+  put("count", countFormat.format(n));
+  put("forecast", hasBounds ? bandLabel(rows[0]) : pct(mean));
+  put("actual", pct(rate));
+  put("gap", gapText(gapLow, gapHigh));
+  $("gap").classList.toggle("range", hasBounds);
+  $("forecast").classList.toggle("range", hasBounds);
+  const above = rows.filter(
+    (x) => x.observed > (x.predicted ?? x.hi) + 1e-12,
+  ).length;
+  const below = rows.filter(
+    (x) => x.observed < (x.predicted ?? x.lo) - 1e-12,
+  ).length;
+  const months = new Set(all.map((x) => x.month)).size;
+  const phrase =
+    gapLow > 1e-12 ? "above" : gapHigh < -1e-12 ? "below" : "within";
+  const gapTitle = hasBounds
+    ? "Observed frequency is " +
+      phrase +
+      " the possible range of mean forecasts."
+    : "Observed frequency is " +
+      (phrase === "within" ? "in line with" : phrase) +
+      " the mean forecast.";
+  put("headline", gapTitle);
+  put(
+    "caption",
+    bandLabel(rows[0]) +
+      " · " +
+      rows.length +
+      " of " +
+      months +
+      " reported months represented. " +
+      above +
+      " above, " +
+      below +
+      " below, " +
+      (rows.length - above - below) +
+      " tied or inside the range. Larger samples carry more weight.",
+  );
+  const body = $("rows");
+  body.replaceChildren();
+  for (const item of rows) {
+    const tr = document.createElement("tr"),
+      one = groupBands([item]);
+    cell(tr, item.month);
+    cell(tr, countFormat.format(item.n));
+    cell(tr, plot(item), "plot");
+    cell(tr, item.predicted === null ? "Unknown" : pct(item.predicted));
+    cell(tr, pct(item.observed));
+    cell(tr, gapText(one.gapLow, one.gapHigh), "gap");
+    body.append(tr);
+  }
+  const note = hasBounds
+    ? "The mean is missing in " +
+      missingCount +
+      " of " +
+      rows.length +
+      " rows. The predicted card shows the band. The gap uses bounds, without assuming the midpoint."
+    : "A positive gap means the event happened more often than forecast. Compare this same band on fresh outcomes before changing forecasts.";
+  put(
+    "message",
+    note +
+      (n < 100 ? " Small sample. Interpret cautiously." : "") +
+      (batch.empty
+        ? " Empty bands skipped across this input: " + batch.empty + "."
+        : ""),
+  );
+  put(
+    "provenance",
+    "Export includes the series, selected monthly totals and rates. Keep it private.",
+  );
+  summary = {
+    schema: "scenariomark.calibration.v1",
+    source: isDemo ? "synthetic" : "local",
+    format: batch.format,
+    market,
+    band: [lo, hi],
+    gap_definition: "observed minus predicted, in probability units",
+    stats,
+    monthly: rows,
+  };
+}
+function chooseRange(preferred) {
+  const keys = new Map();
+  for (const r of batch.data)
+    if (r.market === $("series").value) keys.set(bandKey(r), r);
+  $("range").replaceChildren();
+  for (const [key, row] of [...keys].sort(
+    (a, b) => a[1].lo - b[1].lo || a[1].hi - b[1].hi,
+  ))
+    $("range").add(new Option(bandLabel(row), key));
+  if (keys.has(preferred)) $("range").value = preferred;
+  else if (keys.has("[0.5,0.6]")) $("range").value = "[0.5,0.6]";
+  render();
+}
+function showInput(open) {
+  $("load").hidden = !open;
+  $("open").setAttribute("aria-expanded", String(open));
+  if (open) $("pasteText").focus({ preventScroll: true });
+}
+function clear() {
+  loadId++;
+  batch = summary = null;
+  $("files").value = $("pasteText").value = "";
+  $("err").hidden = true;
+  $("results").hidden = true;
+  put("err", "");
+  for (const id of [
+    "series",
+    "range",
+    "rows",
+    "count",
+    "forecast",
+    "actual",
+    "gap",
+    "headline",
+    "caption",
+    "message",
+    "origin",
+    "provenance",
+  ])
+    $(id).replaceChildren();
+}
+function error(e) {
+  const original = $("pasteText").value;
+  clear();
+  $("pasteText").value = original;
+  showInput(true);
+  put("err", e.message);
+  $("err").hidden = false;
+}
+function use(sources, demo = false) {
+  try {
+    if (sources.reduce((n, s) => n + s.length, 0) > 12000000)
+      throw Error("Please use a smaller sample (12 MB or less).");
+    const previous = demo ? null : $("series").value,
+      priorRange = demo ? null : $("range").value;
+    const result = summarizeBands(sources);
+    clear();
+    isDemo = demo;
+    batch = result;
+    const bySeries = new Set(batch.data.map((x) => x.market));
+    for (const key of bySeries) $("series").add(new Option(key, key));
+    if (bySeries.has(previous)) $("series").value = previous;
+    chooseRange(priorRange);
+    showInput(false);
+    $("results").hidden = false;
+    if (!demo) $("results").scrollIntoView({ block: "nearest" });
+  } catch (e) {
+    error(e);
+  }
+}
+$("open").onclick = () => {
+  showInput(true);
+  $("load").scrollIntoView({ block: "nearest" });
+};
+$("close").onclick = () => {
+  showInput(false);
+  $("open").focus({ preventScroll: true });
+};
+$("clear").onclick = () => {
+  clear();
+  showInput(true);
+};
+$("reset").onclick = () => {
+  clear();
+  use([sample.monthly], true);
+};
+$("run").onclick = () => {
+  loadId++;
+  use([$("pasteText").value]);
+};
+$("fillBins").onclick = () => {
+  $("pasteText").value = sample.monthly;
+  $("err").hidden = true;
+};
+$("fillEvents").onclick = () => {
+  $("pasteText").value = sample.events;
+  $("err").hidden = true;
+};
+$("useFiles").onclick = () => $("files").click();
+$("files").onchange = async () => {
+  const files = Array.from($("files").files);
+  if (!files.length) return;
+  const id = ++loadId;
+  try {
+    if (files.reduce((n, f) => n + f.size, 0) > 12000000)
+      throw Error("Please use a smaller sample (12 MB or less).");
+    const inputs = await Promise.all(files.map((f) => f.text()));
+    if (loadId === id) use(inputs);
+  } catch (e) {
+    if (loadId === id) error(e);
+  }
+};
+$("series").onchange = () => chooseRange($("range").value);
+$("range").onchange = render;
+$("save").onclick = () => {
+  if (!summary) return;
+  const blob = new Blob([JSON.stringify(summary, null, 2) + "\n"], {
+    type: "application/json",
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "calibration-summary.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+use([sample.monthly], true);
+if (location.hash === "#paste") showInput(true);
+
+</script></body></html>

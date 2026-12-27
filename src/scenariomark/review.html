@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ScenarioMark · Review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f6f4;
+        color: #153a39;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1160px;
+        margin: auto;
+        padding: 24px 3%;
+      }
+      header,
+      .row,
+      nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.3;
+        margin: 24px 0 6px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p,
+      small {
+        font-size: 13px;
+        color: #48675f;
+        margin: 7px 0;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #dbe6df;
+        border-radius: 13px;
+        padding: 22px;
+        margin: 15px 0;
+        min-width: 0;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        background: #153d3a;
+        color: white;
+      }
+      #tiles b {
+        display: block;
+        font-size: 30px;
+        color: #a6eccb;
+      }
+      button,
+      select,
+      input {
+        min-width: 0;
+        max-width: 100%;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        border: 1px solid #c9d8d0;
+        border-radius: 7px;
+        padding: 8px;
+        cursor: pointer;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: #106955;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      nav {
+        justify-content: flex-start;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 7px;
+        border-bottom: 1px solid #e0ebe6;
+      }
+      th {
+        background: #f2f6f4;
+        white-space: nowrap;
+      }
+      td:first-child {
+        min-width: 145px;
+        overflow-wrap: anywhere;
+      }
+      td button {
+        overflow-wrap: anywhere;
+        text-align: left;
+        max-width: 250px;
+      }
+      #details {
+        border-left: 4px solid #137560;
+        background: #eef7f2;
+        padding: 16px;
+        margin: 14px 0;
+        overflow-wrap: anywhere;
+      }
+      #details strong {
+        display: block;
+      }
+      #details div {
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      .annotation,
+      .annotationFields:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      #note {
+        min-width: min(220px, 100%);
+        flex: 1;
+        cursor: text;
+      }
+      #noteMessage {
+        color: #106955;
+      }
+      #notes {
+        margin: 0 0 16px;
+      }
+      #search {
+        cursor: text;
+        flex: 1;
+      }
+      #context {
+        font-weight: 550;
+      }
+      #priorities {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+        gap: 12px;
+        margin-top: 15px;
+      }
+      #priorities button {
+        text-align: left;
+        display: grid;
+        gap: 4px;
+        padding: 14px;
+        font-size: 14px;
+        align-content: start;
+      }
+      #priorities button strong {
+        font-size: 15px;
+      }
+      @media (max-width: 650px) {
+        #tiles {
+          grid-template-columns: 1fr 1fr;
+        }
+        section {
+          padding: 13px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>ScenarioMark</strong><small>Forecast review · Offline</small
+        ><select id="group" aria-label="Group">
+          <option value="">All groups</option>
+        </select>
+      </header>
+      <h1>Which forecasts need a closer look?</h1>
+      <p id="about">
+        Input checks use visible forecast information. Outcome checks require
+        resolution. Flags can overlap. Check flagged rows against the original
+        evidence.
+      </p>
+      <section id="tiles"></section>
+      <div id="priorities" aria-label="First checks"></div>
+      <section>
+        <h2>Where do probabilities differ from outcomes?</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Mean prediction</th>
+                <th>Observed frequency</th>
+                <th>Forecast minus observed</th>
+              </tr>
+            </thead>
+            <tbody id="calibration"></tbody>
+          </table>
+        </div>
+        <p id="support"></p>
+      </section>
+      <section id="comparison">
+        <h2>Does a simple adjustment help?</h2>
+        <p id="explain"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Same events</th>
+                <th>Mean Brier</th>
+                <th>Normalized RPS</th>
+              </tr>
+            </thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+        <p id="context"></p>
+      </section>
+      <section id="records">
+        <div class="row">
+          <nav>
+            <button id="input">Input checks</button
+            ><button id="outcome">Outcome checks</button
+            ><button id="all">All records</button>
+          </nav>
+          <select id="filter" aria-label="Flag"></select>
+        </div>
+        <input
+          id="search"
+          aria-label="Find record or event"
+          placeholder="Find record or event"
+          type="search"
+        />
+        <div id="details"></div>
+        <div id="notes"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Select a record</th>
+                <th>Group</th>
+                <th>Status</th>
+                <th>Max gap</th>
+                <th>Brier</th>
+                <th>Review reasons</th>
+              </tr>
+            </thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <small id="count"></small>
+          <nav>
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </nav>
+        </div>
+      </section>
+      <p>
+        Reconcile event definitions and time horizons before acting. Shared
+        events may be dependent. Review the raw input file for excluded rows.
+        This report includes confidential input values if you used them.
+      </p>
+    </main>
+    <script type="application/json" id="data">
+      <!--DATA-->
+    </script>
+    <script>
+      "use strict";
+      /*ANNOTATIONS*/
+      const $ = (id) => document.getElementById(id),
+        d = JSON.parse($("data").textContent),
+        byID = new Map(d.rows.map((r) => [r.id, r]));
+      const fmt = (x) => (x == null ? "—" : x.toFixed(4)),
+        pct = (x) => (x == null ? "—" : (100 * x).toFixed(1) + "%"),
+        name = (x) => x.replaceAll("_", " ");
+      function element(tag, text) {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        return e;
+      }
+      function cells(t, a) {
+        const tr = element("tr", "");
+        for (const v of a) {
+          const td = element("td", "");
+          td.append(v);
+          tr.append(td);
+        }
+        $(t).append(tr);
+      }
+      for (const key of Object.keys(d.groups))
+        $("group").add(new Option(key, key));
+      if (d.inputs_only) {
+        $("about").textContent =
+          "Input-only review. Outcomes, saved scores, availability flags and checkpoints were withheld. Warnings can be legitimate. No forecast has been changed.";
+        $("outcome").hidden = true;
+        $("calibration").closest("section").hidden = true;
+      }
+      if (d.as_of) $("about").append(" Cutoff: " + d.as_of);
+      const allNotes = new Map(
+        d.rows.map((r) => [r.id, [...r.checks, ...r.observations]]),
+      );
+      const annotate = makeNotes($("notes"), "REPORT_DIGEST", allNotes);
+      let mode = "input",
+        page = 0,
+        filtered = [];
+      function reasons(row) {
+        return mode === "input"
+          ? row.checks
+          : mode === "outcome"
+            ? row.observations
+            : [...row.checks, ...row.observations];
+      }
+      function select(r) {
+        const t = $("details");
+        t.replaceChildren();
+        annotate(r?.id, r ? reasons(r) : [], $("filter").value);
+        if (!r) {
+          t.textContent = "No matching records.";
+          return;
+        }
+        t.append(element("strong", r.id + " · " + r.issued_at));
+        if (r.event_id !== r.id)
+          t.append(element("div", "Event: " + r.event_id));
+        if (r.unavailable)
+          t.append(element("div", "Unavailable: " + r.unavailable));
+        if (r.direction)
+          t.append(
+            element(
+              "div",
+              "Direction: " +
+                r.direction +
+                " · Weighted target: " +
+                fmt(r.expected_target),
+            ),
+          );
+        if (r.earlier) {
+          t.append(
+            element(
+              "div",
+              "Earlier issue " +
+                r.earlier.id +
+                " · " +
+                r.earlier.issued_at +
+                " · cutoffs " +
+                r.earlier.cutoffs.join(", "),
+            ),
+          );
+          if (r.earlier.probability_delta)
+            t.append(
+              element(
+                "div",
+                "Probability change, low to high (percentage points): " +
+                  r.earlier.probability_delta
+                    .map((x) => (x > 0 ? "+" : "") + (x * 100).toFixed(1))
+                    .join(" / "),
+              ),
+            );
+          if (mode !== "input" && r.score_delta)
+            t.append(
+              element(
+                "div",
+                "Current minus earlier loss: Brier " +
+                  fmt(r.score_delta.brier) +
+                  " · RPS " +
+                  fmt(r.score_delta.rps) +
+                  ". Negative means lower loss.",
+              ),
+            );
+        }
+        if (r.middle_label)
+          t.append(element("div", "Declared middle: " + r.middle_label));
+        if (r.prior_median != null)
+          t.append(
+            element(
+              "div",
+              "Maximum absolute target: " +
+                r.target_magnitude +
+                " · Previous median: " +
+                r.prior_median +
+                " across " +
+                r.past_events +
+                " events",
+            ),
+          );
+        if (r.probability_ranges) {
+          t.append(
+            element(
+              "div",
+              "Source probabilities: " +
+                Object.entries(r.probability_ranges)
+                  .map(([k, v]) => k + " [" + v.map(pct).join(", ") + "]")
+                  .join(" / "),
+            ),
+          );
+          if (r.outside_probabilities)
+            t.append(
+              element(
+                "div",
+                "Outside interval: " + r.outside_probabilities.join(", "),
+              ),
+            );
+        }
+        if (r.checks.includes("probability_sum") && r.supplied)
+          t.append(
+            element(
+              "div",
+              "Supplied probability sum: " +
+                pct(r.supplied.reduce((v, x) => v + x.probability, 0)),
+            ),
+          );
+        if (r.midpoint_candidate)
+          t.append(
+            element(
+              "div",
+              "Feasible example for review: " +
+                Object.entries(r.midpoint_candidate)
+                  .map(([k, v]) => k + " " + (100 * v).toFixed(3) + "%")
+                  .join(" / ") +
+                ". Equal shifts within the bounds, rounded for display. This row stays excluded.",
+            ),
+          );
+        if (r.candidate_factor)
+          t.append(
+            element(
+              "div",
+              "Candidate multiplier: " +
+                r.candidate_factor +
+                " · Original targets retained.",
+            ),
+          );
+        if (r.source_ranges)
+          t.append(
+            element(
+              "div",
+              "Source ranges: " +
+                Object.entries(r.source_ranges)
+                  .map(([k, v]) => k + " [" + v.join(", ") + "]")
+                  .join(" / "),
+            ),
+          );
+        if (r.scenarios || r.supplied)
+          t.append(
+            element(
+              "div",
+              (r.scenarios || r.supplied)
+                .map(
+                  (s) => s.label + " (" + s.target + ") " + pct(s.probability),
+                )
+                .join("   /   "),
+            ),
+          );
+        if (r.reference)
+          t.append(
+            element(
+              "div",
+              "Reference, low to high: " +
+                r.reference.map(pct).join(" / ") +
+                " · " +
+                r.reference_at,
+            ),
+          );
+        if (mode !== "input" && r.status === "scored")
+          t.append(
+            element(
+              "div",
+              "Outcome " +
+                r.actual +
+                " → " +
+                r.winner +
+                " · original probability " +
+                pct(r.realized_probability),
+            ),
+          );
+        if (mode !== "input" && r.status === "scored") {
+          if (r.matching_ranges)
+            t.append(
+              element(
+                "div",
+                "Ranges containing the outcome: " +
+                  (r.matching_ranges.join(", ") || "none"),
+              ),
+            );
+          if (r.checkpoint)
+            t.append(
+              element(
+                "div",
+                "Earlier observation: " +
+                  r.checkpoint.value +
+                  " · " +
+                  r.checkpoint.at,
+              ),
+            );
+          if (r.stored)
+            t.append(
+              element(
+                "div",
+                "Recorded: " +
+                  JSON.stringify(r.stored) +
+                  " · Recomputed Brier " +
+                  fmt(r.brier) +
+                  " · RPS " +
+                  fmt(r.rps),
+              ),
+            );
+          if (r.reference)
+            t.append(
+              element(
+                "div",
+                "Brier: original " +
+                  fmt(r.brier) +
+                  " · trial " +
+                  fmt(r.review_brier) +
+                  " · reference " +
+                  fmt(r.reference_brier),
+              ),
+            );
+        }
+        for (const code of reasons(r))
+          t.append(element("div", d.explanations[code]));
+      }
+      function draw() {
+        const start = page * 10;
+        $("events").replaceChildren();
+        select(filtered[start]);
+        for (const r of filtered.slice(start, start + 10)) {
+          const b = element("button", r.id);
+          b.onclick = () => select(r);
+          cells("events", [
+            b,
+            r.group,
+            d.inputs_only && r.status === "pending" ? "unblocked" : r.status,
+            pct(r.gap),
+            mode === "input" ? "—" : fmt(r.brier),
+            reasons(r).map(name).join(", ") || "—",
+          ]);
+        }
+        $("count").textContent = filtered.length
+          ? start +
+            1 +
+            "–" +
+            Math.min(start + 10, filtered.length) +
+            " of " +
+            filtered.length
+          : "0 records";
+        $("prev").disabled = page === 0;
+        $("next").disabled = start + 10 >= filtered.length;
+      }
+      function refresh(reset = true) {
+        const group = $("group").value,
+          s = group ? d.groups[group] : d.summary,
+          p = s.paired;
+        $("tiles").replaceChildren();
+        for (const [key, value] of [
+          ["Records", s.total],
+          d.inputs_only ? ["Flagged", s.flagged_inputs] : ["Scored", s.scored],
+          d.inputs_only ? ["Unblocked", s.pending] : ["Pending", s.pending],
+          ["Excluded", s.excluded],
+        ]) {
+          const tile = element("div", key);
+          tile.append(element("b", value));
+          $("tiles").append(tile);
+        }
+        $("priorities").replaceChildren();
+        const seen = new Set();
+        for (const id of d.input_queue) {
+          const x = byID.get(id);
+          if (group && x.group !== group) continue;
+          const first =
+            [
+              "scale_candidate",
+              "midpoint_sum",
+              "source_range",
+              "overlap",
+              "scale_jump",
+              "probability_infeasible",
+              "middle_mismatch",
+              "opposing_calls",
+              "probability_outside",
+              "tied_targets",
+              "probability_sum",
+              "invalid_scenarios",
+              "direction_conflict",
+              "reference_gap",
+            ].find((c) => x.checks.includes(c)) || x.checks[0];
+          if (seen.has(first)) continue;
+          seen.add(first);
+          const b = element("button", "");
+          b.append(
+            element("strong", name(first) + " · " + s.checks[first]),
+            element("span", d.explanations[first]),
+          );
+          b.onclick = () => {
+            mode = "input";
+            $("search").value = "";
+            refresh();
+            $("filter").value = first;
+            refresh(false);
+            $("records").scrollIntoView();
+          };
+          $("priorities").append(b);
+          if (seen.size === 3) break;
+        }
+        $("calibration").replaceChildren();
+        for (const [k, m] of Object.entries(s.calibration)) {
+          cells("calibration", [
+            k,
+            pct(m.predicted),
+            pct(m.realized),
+            m.n ? ((m.predicted - m.realized) * 100).toFixed(1) + " pp" : "—",
+          ]);
+        }
+        $("support").textContent =
+          s.sample_status +
+          " · " +
+          s.scored +
+          " scored records · Mean Brier " +
+          fmt(s.scores.brier) +
+          " · RPS " +
+          fmt(s.scores.rps) +
+          ". Positive gaps indicate assigned probability above the observed frequency. " +
+          s.scored_events +
+          " distinct group/event pairs. With equal weight per pair, mean Brier " +
+          fmt(s.equal_event_scores.brier) +
+          " and RPS " +
+          fmt(s.equal_event_scores.rps) +
+          ".";
+        $("comparison").hidden = !p.n;
+        $("scores").replaceChildren();
+        $("explain").textContent =
+          p.n +
+          " comparable records across " +
+          p.events +
+          " group/event pairs. " +
+          p.flagged +
+          " have a gap of at least " +
+          (d.gap * 100).toFixed(1) +
+          " percentage points in one or more categories. The trial averages both estimates on those rows only.";
+        for (const [label, x] of [
+          ["Original", p.original],
+          ["Reference", p.reference],
+          ["Trial", p.trial],
+        ])
+          cells("scores", [label, fmt(x.brier), fmt(x.rps)]);
+        $("context").textContent =
+          p.sample_status +
+          " · Trial Brier lower on " +
+          p.helped +
+          ", higher on " +
+          p.hurt +
+          ". " +
+          p.assessment;
+        const visible = (
+          mode === "all" ? d.rows : d[mode + "_queue"].map((id) => byID.get(id))
+        ).filter((r) => !group || r.group === group);
+        for (const key of ["input", "outcome", "all"])
+          $(key).setAttribute("aria-pressed", mode === key);
+        if (reset) {
+          $("filter").replaceChildren(new Option("All reasons", ""));
+          for (const k of new Set(visible.flatMap(reasons)))
+            $("filter").add(
+              new Option(
+                name(k) +
+                  " (" +
+                  visible.filter((x) => reasons(x).includes(k)).length +
+                  ")",
+                k,
+              ),
+            );
+        }
+        filtered = visible.filter(
+          (r) =>
+            (!$("filter").value || reasons(r).includes($("filter").value)) &&
+            [r.id, r.event_id].some((k) =>
+              k.toLowerCase().includes($("search").value.trim().toLowerCase()),
+            ),
+        );
+        page = 0;
+        draw();
+      }
+      for (const key of ["input", "outcome", "all"])
+        $(key).onclick = () => {
+          mode = key;
+          refresh();
+        };
+      $("filter").onchange = () => refresh(false);
+      $("search").oninput = () => refresh(false);
+      $("group").onchange = () => refresh();
+      $("prev").onclick = () => {
+        page--;
+        draw();
+      };
+      $("next").onclick = () => {
+        page++;
+        draw();
+      };
+      refresh();
+    </script>
+  </body>
+</html>

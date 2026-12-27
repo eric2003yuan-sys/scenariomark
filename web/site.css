@@ -1,0 +1,290 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #102f31;
+  --muted: #496461;
+  --jade: #0b715d;
+  --green: #164940;
+  --fine: #d6e1db;
+  --soft: #eaf3ec;
+  --paper: #f7f8f4;
+  --light: #fff;
+  --accent: #bf502c;
+  --lime: #bcf290;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  width: 91%;
+}
+a {
+  color: var(--jade);
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--accent);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.button,
+.file {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  background: white;
+  color: var(--ink);
+  padding: 11px 16px;
+  border: 1px solid #bccfc5;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.14s;
+}
+button:hover,
+.button:hover,
+.file:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--jade);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid #d27834;
+  outline-offset: 3px;
+}
+.primary {
+  color: white;
+  background: var(--jade);
+  border-color: var(--jade);
+}
+.primary:hover {
+  background: var(--green);
+  color: white;
+}
+.header {
+  border-bottom: 1px solid var(--fine);
+}
+.header .wrap,
+.row,
+.actions,
+.nav,
+.brand,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.row,
+.header .wrap,
+.foot {
+  justify-content: space-between;
+}
+.header .wrap {
+  min-height: 78px;
+  padding: 15px 0;
+}
+.nav {
+  gap: 26px;
+}
+.nav a,
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 580;
+  font-size: 14px;
+}
+.nav a:hover,
+.nav [aria-current="page"] {
+  color: var(--jade);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 22px;
+  gap: 10px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+}
+.brand .ver,
+.pill {
+  background: #ddf0e3;
+  color: #14624f;
+  border-radius: 6px;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0;
+  padding: 4px 7px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(34px, 4.55vw, 66px);
+  font-weight: 730;
+}
+h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+h3 {
+  font-size: 22px;
+}
+p {
+  color: var(--muted);
+}
+.kicker {
+  font: 600 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--jade);
+}
+.lede {
+  font-size: clamp(16px, 1.55vw, 19px);
+  line-height: 1.58;
+  max-width: 62ch;
+}
+.small,
+small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mono,
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--fine);
+  border-radius: 17px;
+  padding: 24px;
+  min-width: 0;
+}
+.foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--fine);
+  padding: 25px 0 36px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot .actions {
+  gap: 18px;
+}
+.nojs {
+  padding: 12px;
+  background: #fff4db;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .nav {
+    gap: 14px;
+  }
+  .header .wrap {
+    min-height: 70px;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 610px) {
+  .header .wrap {
+    gap: 12px;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .panel {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  .nav a {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .button,
+  button,
+  .file {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .foot {
+    margin-top: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 365px) {
+  .nav a[href="case.html"] {
+    display: none;
+  }
+}

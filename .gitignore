@@ -29,3 +29,11 @@ AGENT_WORKLOG.md
 !docs/compare.html
 !docs/case.html
 !docs/template.csv
+!src/scenariomark/review.html
+!examples/review.jsonl
+!docs/review.html
+!src/scenariomark/review_example.jsonl
+!docs/calibration.csv
+!docs/events.csv
+!docs/demo.html
+!docs/calibration.html

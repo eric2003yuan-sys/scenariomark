@@ -1,18 +1,41 @@
 # ScenarioMark
 
-[**Paste a spreadsheet**](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) · [Compare CSV files](https://eric2003yuan-sys.github.io/scenariomark/compare.html) · [Real-data case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Single forecast demo](https://eric2003yuan-sys.github.io/scenariomark/)
+[**Try a review**](https://eric2003yuan-sys.github.io/scenariomark/review.html) · [Check calibration](https://eric2003yuan-sys.github.io/scenariomark/calibration.html) · [Compare two versions](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) · [Case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Documentation](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md)
 
-**Did the forecast improve, or did the sample change?** Compare two sets of low, middle and high probabilities on exactly the same resolved events. Inspect every dropped row, changed date and disputed outcome. Files stay local.
+**Which forecasts need a second look?** Find probabilities that do not add up, targets in different units and revisions scored against different outcomes. Run a check before results arrive, then reconcile the scores when they do.
 
-Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Releases](https://github.com/eric2003yuan-sys/scenariomark/releases) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new/choose)
+Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Release notes](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.4.0) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md)
 
-## Try it in one minute
+## Try v0.4 in one minute
+
+```sh
+python -m pip install -U scenariomark
+scenariomark review --example --html review.html --save-input deliveries.jsonl
+```
+
+Open `review.html`. The [synthetic example](https://eric2003yuan-sys.github.io/scenariomark/review.html#midpoint_sum) has ten delivery forecasts. For ETA-07, the probability midpoints are 20%, 51% and 32%. Each is inside its source interval, yet together they add to 103%. Inspect a feasible alternative, mark a decision and export your notes. The original row stays excluded.
+
+To inspect your own batch, follow the [JSON Lines example](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/review.jsonl). Use `--inputs-only --require-valid` to hide outcome fields and fail a check when a record is excluded. Remove those flags to inspect resolved outcomes, earlier issues and paired reference scores.
+
+```sh
+scenariomark review deliveries.jsonl --html inspection.html --json review.json
+```
+
+## Use a browser without installing anything
 
 | Starting point | First step |
 |---|---|
-| Excel or Google Sheets | [Paste a table](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) with the [nine-column template](https://eric2003yuan-sys.github.io/scenariomark/template.csv). Choose **Load a small example**, then **Compare rows** to see why two of four orders qualify. |
-| Python | [Run a four-order example in Colab](https://colab.research.google.com/github/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb) or [read the executed notebook](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb). Use synthetic data on hosted runtimes. |
-| No installation or cloud | [Download the offline CSV trial](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.3.0/ScenarioMark-trial-0.3.0.zip). The single-table paste option is in the live web app. |
+| One set of probabilities and outcomes | [Paste event rows](https://eric2003yuan-sys.github.io/scenariomark/calibration.html#paste) using the [five-column template](https://eric2003yuan-sys.github.io/scenariomark/events.csv). Pick a range and see where the frequency differed by month. |
+| Monthly calibration summaries | [Inspect a band](https://eric2003yuan-sys.github.io/scenariomark/calibration.html) in a [summary CSV](https://eric2003yuan-sys.github.io/scenariomark/calibration.csv) or load several monthly JSON scorecards. Missing mean forecasts produce a range of possible gaps. [Formats and limits](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/calibration.md) |
+| Two three-way forecast snapshots | [Paste a table](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) with the [nine-column template](https://eric2003yuan-sys.github.io/scenariomark/template.csv). Choose **Load a small example**, then **Compare rows** to see why two of four orders qualify. |
+| Python notebook | [Run four orders in Colab](https://colab.research.google.com/github/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb) or [read the notebook](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb). Use synthetic data on hosted runtimes. |
+| Offline work | [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.4.0/ScenarioMark-trial-0.4.0.zip), extract it and open `index.html`. |
+
+The browser tools run locally. No account, upload or analytics scripts. Your reports and exports can contain sensitive information. Keep them private. To share feedback, tell us which input format you tried and what you would use again. Please use fictional rows.
+
+[![Forecast checks for probability totals, units and settlement rules](https://raw.githubusercontent.com/eric2003yuan-sys/scenariomark/main/docs/preview.png)](https://eric2003yuan-sys.github.io/scenariomark/)
+
+## Compare a public example
 
 [When a forecasted event moves, should the old prediction count?](https://github.com/eric2003yuan-sys/scenariomark/discussions/1) Share your matching rule or a step you had to do manually. Please use fictional examples only.
 
@@ -58,7 +81,7 @@ After installing the wheel, run
 scenariomark demo --html demo.html --save-input demo.jsonl
 ```
 
-Open `demo.html` in a browser. Move the slider on `ETA-240` from three hours early to six hours late. The outcome changes from A to C. The normalized ranked probability score (RPS) rises from **0.085 to 0.585** because the forecast placed only 10% on C and 60% on the opposite end. The aggregate scores stay fixed.
+Open `demo.html` in a browser or [try the interactive demo](https://eric2003yuan-sys.github.io/scenariomark/demo.html). Move the slider on `ETA-240` from three hours early to six hours late. The outcome changes from A to C. The normalized ranked probability score (RPS) rises from **0.085 to 0.585** because the forecast placed only 10% on C and 60% on the opposite end. The aggregate scores stay fixed.
 
 The demo contains 240 synthetic resolutions and four pending records. The generator deliberately makes recent forecasts less informative. These numbers illustrate the software.
 

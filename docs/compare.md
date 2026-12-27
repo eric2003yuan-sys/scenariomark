@@ -27,8 +27,9 @@ from pathlib import Path
 from scenariomark import compare_csv
 
 root = Path("examples/league")
-result = compare_csv(root / "A.csv", root / "B.csv", root / "outcomes.csv",
-                     low=-1, high=1, allow_rounding=True)
+result = compare_csv(
+    root / "A.csv", root / "B.csv", root / "outcomes.csv", low=-1, high=1, allow_rounding=True
+)
 assert result["summary"]["paired"] == 380
 assert result["summary"]["flags"]["date_mismatch"] == 135
 ```

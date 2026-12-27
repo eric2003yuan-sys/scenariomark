@@ -1,0 +1,13 @@
+month,market,bin_low,bin_high,n,mean_predicted,observed_rate
+2026-01,Late arrival,0.2,0.3,250,0.24,0.212
+2026-02,Late arrival,0.2,0.3,200,0.26,0.23
+2026-03,Late arrival,0.2,0.3,260,0.25,0.25
+2026-04,Late arrival,0.2,0.3,200,0.26,0.275
+2026-01,Late arrival,0.5,0.6,200,0.55,0.61
+2026-02,Late arrival,0.5,0.6,100,0.57,0.59
+2026-03,Late arrival,0.5,0.6,200,0.54,0.585
+2026-04,Late arrival,0.5,0.6,300,0.55,0.56
+2026-01,Late arrival,0.7,0.8,100,0.74,0.72
+2026-02,Late arrival,0.7,0.8,150,0.73,0.72
+2026-03,Late arrival,0.7,0.8,200,0.75,0.76
+2026-04,Late arrival,0.7,0.8,160,0.74,0.725

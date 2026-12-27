@@ -23,9 +23,11 @@
   <body>
     <header>
       <div>
-        <strong>ScenarioMark</strong><small>Paired comparison · Local processing</small>
+        <strong><a style="color:inherit;font:inherit;text-decoration:none" href="index.html">ScenarioMark</a></strong><small>Paired comparison · Local processing</small>
         <div class="group">
-          <a id="caseLink" href="https://eric2003yuan-sys.github.io/scenariomark/case.html"
+          <a href="calibration.html">Calibration</a>
+          <a href="review.html">Review</a>
+          <a id="caseLink" href="case.html"
             >Case study</a
           >
           <a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a>
@@ -52,7 +54,7 @@
             <button id="exampleSheet">Load a small example</button>
             <a
               download="scenariomark-template.csv"
-              href="https://eric2003yuan-sys.github.io/scenariomark/template.csv"
+              href="template.csv"
               >Download template</a
             >
           </div>

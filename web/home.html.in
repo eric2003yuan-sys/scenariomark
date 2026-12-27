@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-->
+<title>ScenarioMark · Review forecasts and check calibration</title>
+<meta name="description" content="Check probabilities against outcomes, review inconsistent forecasts and compare revisions on the same events. Free local tools for CSV, spreadsheets and Python.">
+<meta property="og:title" content="ScenarioMark · Which forecasts need a second look?">
+<meta property="og:description" content="Try a forecast review, check a probability band or compare two sets of predictions. Free and open source.">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/preview.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/">
+<style>/* THEME */
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:5%;align-items:center;padding:clamp(36px,5vw,75px) 0}
+.hero h1{margin:17px 0 21px;line-height:1.05;letter-spacing:-.052em}
+.hero h1 span{color:var(--jade);white-space:nowrap}
+.hero .actions{margin:25px 0 12px}
+.hero .button{padding:13px 20px}
+.demo{background:#123d3d;color:#fff;border-radius:20px;box-shadow:0 10px 28px #204a3e15;position:relative;overflow:hidden}
+.demo>div,.demo>nav{padding:0 6%}
+.demo>div:first-child{padding-top:22px;color:#c4dfd9;font-size:12px}
+.demo .kicker{color:var(--lime)}
+.demo nav{margin:20px 0 17px;gap:3px;display:flex;border-bottom:1px solid #38605f}
+.demo button{border:0;border-bottom:3px solid transparent;border-radius:0;line-height:1.55;padding:0 12px 9px;background:none;color:#c4dfd9}
+.demo button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+.demo button:hover{color:#fff}
+.demo h3{font-size:clamp(21px,1.85vw,27px);letter-spacing:-.025em;line-height:1.28}
+.demo p{color:#d2e6df;font-size:15px;min-height:3.4em}
+#plot{padding:19px 0;display:grid;gap:10px}
+.reading{display:grid;grid-template-columns:86px 1fr 66px;align-items:center;gap:12px;color:#d6e9e7;font-size:13px}
+.reading b{text-align:right;color:#fff;font:600 14px var(--mono)}
+.track{background:#315856;border-radius:5px;position:relative}
+.track i{display:block;background:#a9e789;height:10px;border-radius:5px}
+.hot i{background:#ffac7f}
+.hot b{color:#ffc8aa}
+.demo .end{margin-top:18px;border-top:1px solid #38605f;padding-top:15px;padding-bottom:18px;font-size:13px;color:#c4dfd9}
+.demo a{color:#c3ef95;font-weight:600}
+.options{border-top:1px solid var(--fine);padding:34px 0 40px}
+.options h2{font-size:30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.grid a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:#68a893;background:#fefffd}
+.grid h3{font-size:21px;margin:18px 0 10px}
+.grid p{font-size:15px;flex:1;margin:0 0 20px}
+.grid b{font-size:14px;color:var(--jade)}
+.number{font:600 12px/1.2 var(--mono);color:var(--jade)}
+.grid .arrow{font-size:22px;line-height:1;color:var(--jade)}
+.install{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;background:#e6efe7;border-radius:18px;padding:30px;align-items:center}
+.install h2{font-size:26px;margin:9px 0}
+.install pre{font-size:13px;border-radius:10px;background:#123d3d;color:#edf7ea;line-height:1.9;padding:16px;overflow:auto;margin:0 0 10px}
+.install .actions{justify-content:space-between;font-size:14px}
+.install div{min-width:0}
+.example{padding-top:38px;display:grid;gap:8px}
+.example h2{font-size:24px}
+@media(max-width:940px){.hero{gap:22px;grid-template-columns:1fr 1fr}.demo p{font-size:14px}.hero .button{padding:11px}.grid{gap:10px}.hero h1{font-size:44px}.grid h3{font-size:18px}.reading{grid-template-columns:77px 1fr 61px;gap:7px}}
+@media(max-width:780px){.hero,.install{grid-template-columns:1fr}.hero{padding:32px 0}.hero h1{font-size:clamp(36px,7vw,50px)}.grid{grid-template-columns:1fr}.grid h3{margin:8px 0}.grid p{margin:0 0 10px}.options h2{font-size:25px}.install{padding:18px}.hero .button{font-size:14px}.demo .end{gap:6px}}
+@media(max-width:390px){.demo button{padding:0 6px 8px;font-size:12px}.hero .button{font-size:13px;padding:10px}.hero h1{font-size:34px}.reading{grid-template-columns:71px 1fr 60px}}
+</style>
+</head>
+<body>
+<!--NAV-->
+<main class="wrap">
+<section class="hero">
+<div>
+<div class="kicker">Open-source forecast evaluation</div>
+<h1>Which forecasts need <span>a second look?</span></h1>
+<p class="lede">Catch inconsistent probabilities, see where predictions missed and check whether a revision helped on the same events.</p>
+<div class="actions"><a class="button primary" href="review.html">Try a review →</a><a class="button" href="calibration.html#paste">Check my data</a></div>
+<p class="small">No sign-up. Your data stays in your browser or on your machine.</p>
+</div>
+<article class="demo" aria-label="Interactive delivery example">
+<div class="row"><span class="kicker">Synthetic deliveries</span><span id="id" class="mono">ETA-07</span></div>
+<nav aria-label="Example checks"><button type="button" aria-pressed="true">Probabilities</button><button type="button">Units</button><button type="button">Settlement</button></nav>
+<div aria-live="polite">
+<h3 id="problem">Three probabilities add up to 103%</h3>
+<div id="plot"></div>
+<p id="advice">Each probability fits its source interval. Taking three separate midpoints still gives an impossible total.</p>
+</div>
+<div class="row end"><span id="stage">Before settlement</span><a id="inspect" href="review.html#midpoint_sum">Inspect this record →</a></div>
+</article>
+</section>
+<section class="options">
+<div class="row"><h2>Start with the data you have</h2><a class="small" href="https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.4.0/ScenarioMark-trial-0.4.0.zip">Download the offline kit ↓</a></div>
+<div class="grid">
+<a href="calibration.html" class="panel"><div class="row"><span class="number">01 / One forecast history</span><span class="arrow">→</span></div><h3>Check calibration</h3><p>Did events you gave a 60% chance happen about 60% of the time? Paste event rows or monthly totals.</p><b>Open the calibration table</b></a>
+<a href="compare.html#paste" class="panel"><div class="row"><span class="number">02 / Two versions</span><span class="arrow">→</span></div><h3>Compare the same events</h3><p>Find dropped rows, changed dates and disputed outcomes before comparing scores.</p><b>Paste a spreadsheet</b></a>
+<a href="review.html" class="panel"><div class="row"><span class="number">03 / Three scenarios</span><span class="arrow">→</span></div><h3>Trace a scoring problem</h3><p>Follow one record from its original ranges through revisions and settlement. Save your review decisions locally.</p><b>Explore ten examples</b></a>
+</div>
+</section>
+<section id="install" class="install">
+<div><div class="kicker">Python 3.10+ · No runtime dependencies</div><h2>Make an offline report</h2><p>Run the bundled example, then replace the synthetic records with your own JSON Lines file.</p></div>
+<div><pre><code>python -m pip install -U scenariomark
+scenariomark review --example --html review.html
+</code></pre>
+<div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md">Review guide</a><a href="demo.html">Interactive score demo</a><a href="https://pypi.org/project/scenariomark/">PyPI ↗</a></div></div></section>
+<section class="example">
+<p class="kicker">Public case study</p>
+<h2>Can a date filter reverse the ranking?</h2>
+<p>Follow two public football forecast archives through six sample definitions and 215 shared matches with consistent results.</p>
+<a href="case.html">See the comparison →</a></section>
+</main>
+<!--FOOT-->
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const cases=[
+["ETA-07","Three probabilities add up to 103%",[["Early",20,"20%"],["On time",51,"51%"],["Late",32,"32%"]],"Each probability fits its source interval. Taking three separate midpoints still gives an impossible total.","midpoint_sum"],
+["ETA-06","The cutoffs may be off by 100×",[["Stored low",0.25,"−0.02 h"],["Low range",37.5,"−3 to −1",12.5],["Stored high",.75,"0.06 h"],["High range",100,"4 to 8",50]],"Bars show absolute hours. A 100× change fits the source ranges. Confirm units before editing either cutoff.","scale_candidate"],
+["ETA-08","Two rules give different outcomes",[["On time",60,"60%"],["Late",20,"20%"],["Early",20,"20%"]],"One hour late falls in the source’s late range. The six-hour cutoff still calls it on time. Which rule did the forecast use?","range_miss"]
+];
+const switches=[...document.querySelectorAll(".demo button")];
+function pick(i){
+const [id,title,series,tip,flag]=cases[i];
+byId("id").textContent=id;byId("problem").textContent=title;byId("advice").textContent=tip;
+byId("stage").textContent=i===2?"After settlement":"Before settlement";
+byId("inspect").href="review.html#"+flag;byId("plot").replaceChildren();
+for(const [key,size,label,start=0]of series){
+const x=document.createElement("div");x.className="reading"+(i===1?key.startsWith("Stored")?" hot":"":key==="Late"?" hot":"");
+const track=document.createElement("div"),bar=document.createElement("i"),v=document.createElement("b");
+track.className="track";bar.style.marginLeft=start+"%";bar.style.width=(size-start)+"%";bar.style.minWidth="2px";track.append(bar);v.textContent=label;x.append(key,track,v);byId("plot").append(x)}
+switches.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
+}
+switches.forEach((b,i)=>b.onclick=()=>pick(i));pick(0);
+</script>
+</body></html>

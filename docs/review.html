@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ScenarioMark · Try a forecast review</title>
+<meta name="description" content="Inspect ten synthetic deliveries for unit errors, non-unit probability totals and disputed settlements in an interactive review.">
+<meta property="og:title" content="ScenarioMark · Review a forecast">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/preview.png">
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f6f4;
+        color: #153a39;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1160px;
+        margin: auto;
+        padding: 24px 3%;
+      }
+      header,
+      .row,
+      nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.3;
+        margin: 24px 0 6px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p,
+      small {
+        font-size: 13px;
+        color: #48675f;
+        margin: 7px 0;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #dbe6df;
+        border-radius: 13px;
+        padding: 22px;
+        margin: 15px 0;
+        min-width: 0;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        background: #153d3a;
+        color: white;
+      }
+      #tiles b {
+        display: block;
+        font-size: 30px;
+        color: #a6eccb;
+      }
+      button,
+      select,
+      input {
+        min-width: 0;
+        max-width: 100%;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        border: 1px solid #c9d8d0;
+        border-radius: 7px;
+        padding: 8px;
+        cursor: pointer;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: #106955;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      nav {
+        justify-content: flex-start;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 7px;
+        border-bottom: 1px solid #e0ebe6;
+      }
+      th {
+        background: #f2f6f4;
+        white-space: nowrap;
+      }
+      td:first-child {
+        min-width: 145px;
+        overflow-wrap: anywhere;
+      }
+      td button {
+        overflow-wrap: anywhere;
+        text-align: left;
+        max-width: 250px;
+      }
+      #details {
+        border-left: 4px solid #137560;
+        background: #eef7f2;
+        padding: 16px;
+        margin: 14px 0;
+        overflow-wrap: anywhere;
+      }
+      #details strong {
+        display: block;
+      }
+      #details div {
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      .annotation,
+      .annotationFields:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      #note {
+        min-width: min(220px, 100%);
+        flex: 1;
+        cursor: text;
+      }
+      #noteMessage {
+        color: #106955;
+      }
+      #notes {
+        margin: 0 0 16px;
+      }
+      #search {
+        cursor: text;
+        flex: 1;
+      }
+      #context {
+        font-weight: 550;
+      }
+      #priorities {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+        gap: 12px;
+        margin-top: 15px;
+      }
+      #priorities button {
+        text-align: left;
+        display: grid;
+        gap: 4px;
+        padding: 14px;
+        font-size: 14px;
+        align-content: start;
+      }
+      #priorities button strong {
+        font-size: 15px;
+      }
+      @media (max-width: 650px) {
+        #tiles {
+          grid-template-columns: 1fr 1fr;
+        }
+        section {
+          padding: 13px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+    <nav style="font-size:14px;margin-bottom:16px">
+    <a style="color:#087567" href="index.html">Home</a>
+    <a style="color:#087567" href="calibration.html">Calibration</a>
+    <a style="color:#087567" href="compare.html">Compare</a>
+    <a style="color:#087567" href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md">Use your own data</a>
+    <a style="color:#087567" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Feedback</a>
+    </nav><p>Synthetic delivery times in hours · Choose a reason to inspect a record. To try this locally, run <code style="overflow-wrap:anywhere">scenariomark review --example --html review.html</code>.</p>
+      <header>
+        <strong>ScenarioMark</strong><small>Forecast review · Offline</small
+        ><select id="group" aria-label="Group">
+          <option value="">All groups</option>
+        </select>
+      </header>
+      <h1>Which forecasts need a closer look?</h1>
+      <p id="about">
+        Input checks use visible forecast information. Outcome checks require
+        resolution. Flags can overlap. Check flagged rows against the original
+        evidence.
+      </p>
+      <section id="tiles"></section>
+      <div id="priorities" aria-label="First checks"></div>
+      <section>
+        <h2>Where do probabilities differ from outcomes?</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Mean prediction</th>
+                <th>Observed frequency</th>
+                <th>Forecast minus observed</th>
+              </tr>
+            </thead>
+            <tbody id="calibration"></tbody>
+          </table>
+        </div>
+        <p id="support"></p>
+      </section>
+      <section id="comparison">
+        <h2>Does a simple adjustment help?</h2>
+        <p id="explain"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Same events</th>
+                <th>Mean Brier</th>
+                <th>Normalized RPS</th>
+              </tr>
+            </thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+        <p id="context"></p>
+      </section>
+      <section id="records">
+        <div class="row">
+          <nav>
+            <button id="input">Input checks</button
+            ><button id="outcome">Outcome checks</button
+            ><button id="all">All records</button>
+          </nav>
+          <select id="filter" aria-label="Flag"></select>
+        </div>
+        <input
+          id="search"
+          aria-label="Find record or event"
+          placeholder="Find record or event"
+          type="search"
+        />
+        <div id="details"></div>
+        <div id="notes"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Select a record</th>
+                <th>Group</th>
+                <th>Status</th>
+                <th>Max gap</th>
+                <th>Brier</th>
+                <th>Review reasons</th>
+              </tr>
+            </thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <small id="count"></small>
+          <nav>
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </nav>
+        </div>
+      </section>
+      <p>
+        Reconcile event definitions and time horizons before acting. Shared
+        events may be dependent. Review the raw input file for excluded rows.
+        This report includes confidential input values if you used them.
+      </p>
+    </main>
+    <script type="application/json" id="data">
+      {"schema":"scenariomark.review.v1","as_of":null,"inputs_only":false,"gap":0.1,"direction_tolerance":0.5,"summary":{"total":10,"scored_events":4,"flagged_inputs":9,"equal_event_scores":{"brier":0.1704166666666667,"rps":0.19656250000000003},"scored":5,"pending":1,"excluded":4,"sample_status":"INSUFFICIENT DATA","checks":{"reference_gap":3,"direction_conflict":1,"same_event":2,"opposing_calls":2,"middle_mismatch":1,"source_range":1,"scale_candidate":1,"probability_sum":1,"midpoint_sum":1,"unavailable":1},"observations":{"rare_outcome":1,"confident_miss":1,"checkpoint_flip":1,"range_miss":1,"stored_mismatch":1},"scores":{"brier":0.15300000000000002,"rps":0.16625000000000004},"calibration":{"low":{"n":5,"predicted":0.35,"realized":0.2},"middle":{"n":5,"predicted":0.47000000000000003,"realized":0.6},"high":{"n":5,"predicted":0.18,"realized":0.2}},"paired":{"n":2,"flagged":2,"sample_status":"INSUFFICIENT DATA","original":{"brier":0.25916666666666666,"rps":0.3506250000000001},"reference":{"brier":0.2658333333333333,"rps":0.260625},"trial":{"brier":0.2408333333333334,"rps":0.28125000000000006},"events":2,"assessment":"The trial improved both averages versus the original here. Test it prospectively against both alternatives.","helped":1,"hurt":1}},"groups":{"Delivery (hours)":{"total":10,"scored_events":4,"flagged_inputs":9,"equal_event_scores":{"brier":0.1704166666666667,"rps":0.19656250000000003},"scored":5,"pending":1,"excluded":4,"sample_status":"INSUFFICIENT DATA","checks":{"reference_gap":3,"direction_conflict":1,"same_event":2,"opposing_calls":2,"middle_mismatch":1,"source_range":1,"scale_candidate":1,"probability_sum":1,"midpoint_sum":1,"unavailable":1},"observations":{"rare_outcome":1,"confident_miss":1,"checkpoint_flip":1,"range_miss":1,"stored_mismatch":1},"scores":{"brier":0.15300000000000002,"rps":0.16625000000000004},"calibration":{"low":{"n":5,"predicted":0.35,"realized":0.2},"middle":{"n":5,"predicted":0.47000000000000003,"realized":0.6},"high":{"n":5,"predicted":0.18,"realized":0.2}},"paired":{"n":2,"flagged":2,"sample_status":"INSUFFICIENT DATA","original":{"brier":0.25916666666666666,"rps":0.3506250000000001},"reference":{"brier":0.2658333333333333,"rps":0.260625},"trial":{"brier":0.2408333333333334,"rps":0.28125000000000006},"events":2,"assessment":"The trial improved both averages versus the original here. Test it prospectively against both alternatives.","helped":1,"hurt":1}}},"input_queue":["ETA-06","ETA-03","ETA-04","ETA-05","ETA-07","ETA-02","ETA-01","ETA-09","ETA-10"],"outcome_queue":["ETA-08","ETA-02"],"explanations":{"scale_jump":"Compare the target units and forecast horizon with earlier records. A large scale change can be legitimate.","source_range":"One or more targets fall outside their declared source ranges. Verify signs, units and label mapping.","scale_candidate":"A factor of 100 would put all three targets in range. Confirm units against the source before editing.","overlap":"Declared ranges overlap. A numeric result alone may fit multiple narratives. Define disjoint outcomes.","probability_ranges_invalid":"Supply one [minimum, maximum] probability interval per original label, in [0, 1].","probability_infeasible":"No distribution summing to one fits these intervals. Revisit the event definitions and source values.","probability_outside":"A stored probability lies outside its source interval. Check the label mapping and version.","midpoint_sum":"The stored values match all three interval midpoints, which do not sum to one. Request a coherent point forecast.","range_miss":"The endpoint falls in a different source range from the assigned category. Verify whether targets were intended as cutoffs.","range_uncovered":"The endpoint is outside all supplied ranges. Check whether the ranges are illustrative or exhaustive.","source_invalid":"Supply ordered [minimum, maximum] pairs for exactly the three original labels.","unavailable":"The source flagged this record as unsuitable for outcome scoring. Check observation provenance.","invalid_scenarios":"Check that three distinct labels have finite numeric targets and probabilities in [0,1].","probability_sum":"Reconcile the original probabilities. Do not silently rescale.","tied_targets":"Specify distinct numeric boundaries before scoring.","middle_mismatch":"The declared middle is not the median target. Check scenario semantics before scoring.","direction_conflict":"Check direction, unit and tail magnitudes. An opposite weighted target is a warning, not a correction.","reference_invalid":"Supply a dated low/middle/high distribution with the same event definition.","reference_late":"Exclude this reference. Use a version available at issuance.","reference_gap":"Identify evidence that justifies the departure from the reference. Keep the original forecast.","boundary_change":"The outer cutoffs changed. Align the outcome definition before comparing probabilities.","outcome_conflict":"The observations for this event disagree. Verify the settlement version, time and units.","known_result":"An earlier result was already available when this record was issued. Exclude this pair from a fair revision comparison.","same_event":"Check whether multiple rows are revisions or independent forecasts before averaging.","opposing_calls":"Check whether opposite directions on this event are conditional alternatives.","rare_outcome":"Inspect evidence and scenario coverage across comparable cases. A rare outcome can occur.","confident_miss":"Check calibration on a group of similar forecasts before changing confidence.","stored_mismatch":"Check the observation, target definitions and score scaling against the stored version.","checkpoint_flip":"An earlier observation and final outcome have opposing signs. Keep the horizons separate."},"rows":[{"id":"ETA-01","issued_at":"2026-01-01T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-01","direction":null,"status":"scored","checks":["reference_gap"],"observations":[],"middle_label":"B","scenarios":[{"label":"A","probability":0.6,"target":-2.0},{"label":"B","probability":0.3,"target":0.0},{"label":"C","probability":0.1,"target":6.0}],"expected_target":-0.5999999999999999,"reference":[0.3,0.5,0.2],"reference_at":"2025-12-31T00:00:00.000000Z","gap":0.3,"actual":-3.0,"resolved_at":"2026-01-01T20:00:00.000000Z","winner":"A","role":"low","brier":0.08666666666666667,"rps":0.08500000000000002,"realized_probability":0.6,"reference_brier":0.25999999999999995,"reference_rps":0.26499999999999996,"review_brier":0.1616666666666667,"review_rps":0.16250000000000003},{"id":"ETA-02","issued_at":"2026-01-02T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-02","direction":null,"status":"scored","checks":["reference_gap"],"observations":["rare_outcome","confident_miss","checkpoint_flip"],"middle_label":"B","scenarios":[{"label":"A","probability":0.65,"target":-2.0},{"label":"B","probability":0.25,"target":0.0},{"label":"C","probability":0.1,"target":6.0}],"expected_target":-0.7,"reference":[0.15,0.55,0.3],"reference_at":"2025-12-31T00:00:00.000000Z","gap":0.5,"actual":7.0,"resolved_at":"2026-01-02T20:00:00.000000Z","winner":"C","role":"high","brier":0.4316666666666667,"rps":0.6162500000000001,"realized_probability":0.1,"checkpoint":{"at":"2026-01-02T12:00:00.000000Z","value":-1.0},"reference_brier":0.27166666666666667,"reference_rps":0.25625,"review_brier":0.32000000000000006,"review_rps":0.4000000000000001},{"id":"ETA-03","issued_at":"2026-01-03T10:00:00.000000Z","group":"Delivery (hours)","event_id":"order-3","direction":"down","status":"scored","checks":["direction_conflict","same_event","opposing_calls"],"observations":[],"middle_label":"B","scenarios":[{"label":"A","probability":0.1,"target":-2.0},{"label":"B","probability":0.6,"target":0.0},{"label":"C","probability":0.3,"target":6.0}],"expected_target":1.5999999999999999,"actual":0.0,"resolved_at":"2026-01-04T20:00:00.000000Z","winner":"B","role":"middle","brier":0.08666666666666667,"rps":0.05,"realized_probability":0.6},{"id":"ETA-04","issued_at":"2026-01-04T10:00:00.000000Z","group":"Delivery (hours)","event_id":"order-3","direction":"up","status":"scored","checks":["same_event","opposing_calls"],"observations":[],"middle_label":"B","scenarios":[{"label":"A","probability":0.2,"target":-2.0},{"label":"B","probability":0.6,"target":0.0},{"label":"C","probability":0.2,"target":6.0}],"expected_target":0.8000000000000002,"actual":0.0,"resolved_at":"2026-01-04T20:00:00.000000Z","winner":"B","role":"middle","brier":0.08000000000000002,"rps":0.04000000000000001,"realized_probability":0.6,"earlier":{"id":"ETA-03","issued_at":"2026-01-03T10:00:00.000000Z","cutoffs":[-2.0,6.0],"probability_delta":[0.1,0.0,-0.09999999999999998]},"score_delta":{"brier":-0.006666666666666654,"rps":-0.009999999999999995}},{"id":"ETA-05","issued_at":"2026-01-05T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-05","direction":null,"status":"excluded","checks":["middle_mismatch"],"observations":[],"middle_label":"B","supplied":[{"label":"A","probability":0.4,"target":-2.0},{"label":"B","probability":0.5,"target":2.0},{"label":"C","probability":0.1,"target":-5.0}]},{"id":"ETA-06","issued_at":"2026-01-06T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-06","direction":null,"status":"excluded","checks":["source_range","scale_candidate"],"observations":[],"middle_label":"B","source_ranges":{"A":[-3.0,-1.0],"B":[-0.5,0.5],"C":[4.0,8.0]},"outside_labels":["A","C"],"candidate_factor":100.0,"scenarios":[{"label":"A","probability":0.3,"target":-0.02},{"label":"B","probability":0.5,"target":0.0},{"label":"C","probability":0.2,"target":0.06}],"expected_target":0.006},{"id":"ETA-07","issued_at":"2026-01-07T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-07","direction":null,"status":"excluded","checks":["probability_sum","midpoint_sum"],"observations":[],"middle_label":"B","probability_ranges":{"A":[0.15,0.25],"B":[0.47,0.55],"C":[0.28,0.36]},"probability_limits":[0.9,1.1600000000000001],"midpoint_candidate":{"A":0.19,"B":0.5,"C":0.31},"supplied":[{"label":"A","probability":0.2,"target":-2.0},{"label":"B","probability":0.51,"target":0.0},{"label":"C","probability":0.32,"target":6.0}]},{"id":"ETA-08","issued_at":"2026-01-08T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-08","direction":null,"status":"scored","checks":[],"observations":["range_miss","stored_mismatch"],"middle_label":"B","source_ranges":{"A":[-3.0,-1.0],"B":[-0.5,0.5],"C":[1.0,6.0]},"scenarios":[{"label":"A","probability":0.2,"target":-2.0},{"label":"B","probability":0.6,"target":0.0},{"label":"C","probability":0.2,"target":6.0}],"expected_target":0.8000000000000002,"actual":1.0,"resolved_at":"2026-01-08T20:00:00.000000Z","winner":"B","role":"middle","brier":0.08000000000000002,"rps":0.04000000000000001,"realized_probability":0.6,"matching_ranges":["C"],"stored":{"brier":0.61}},{"id":"ETA-09","issued_at":"2026-01-09T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-09","direction":null,"status":"pending","checks":["reference_gap"],"observations":[],"middle_label":"B","scenarios":[{"label":"A","probability":0.3,"target":-2.0},{"label":"B","probability":0.4,"target":0.0},{"label":"C","probability":0.3,"target":6.0}],"expected_target":1.1999999999999997,"reference":[0.25,0.65,0.1],"reference_at":"2025-12-31T00:00:00.000000Z","gap":0.25},{"id":"ETA-10","issued_at":"2026-01-10T10:00:00.000000Z","group":"Delivery (hours)","event_id":"ETA-10","direction":null,"status":"excluded","checks":["unavailable"],"observations":[],"middle_label":"B","unavailable":"Starting observation was estimated","scenarios":[{"label":"A","probability":0.35,"target":-2.0},{"label":"B","probability":0.5,"target":0.0},{"label":"C","probability":0.15,"target":6.0}],"expected_target":0.19999999999999996}]}
+    </script>
+    <script>
+      "use strict";
+      // A review is an annotation on one frozen report. It never changes a score.
+function makeNotes(root, report, available, custom = {}) {
+  const words = {
+    open: "Unreviewed",
+    confirmed: "Confirmed issue",
+    justified: "Justified deviation",
+    insufficient: "Insufficient evidence",
+    dismissed: "False alarm",
+    note: "Evidence or next step",
+    flag: "Reason",
+    decision: "Decision",
+    save: "Export decisions",
+    load: "Import decisions",
+    total: "Saved in this tab",
+    help: "Export before closing. Notes stay in this tab until you download them. Only import notes for this exact report.",
+    invalid:
+      "Import failed. Check the report, fields or conflicting notes. Existing notes are unchanged.",
+    imported: "Decisions imported.",
+    saved: "Download requested. Keep this file private.",
+    ...custom,
+  };
+  const states = [
+    "open",
+    "confirmed",
+    "justified",
+    "insufficient",
+    "dismissed",
+  ];
+  const records = new Map();
+  const key = (id, reason) => JSON.stringify([id, reason]);
+  const schema = "scenariomark.decisions.v1";
+  function node(tag, text, id) {
+    const x = document.createElement(tag);
+    if (text) x.textContent = text;
+    if (id) x.id = id;
+    return x;
+  }
+  const row = node("div", "", "annotation"),
+    form = node("div", "", "annotationFields"),
+    flag = node("select", "", "noteReason"),
+    decision = node("select", "", "decision"),
+    note = node("input", "", "note"),
+    count = node("small", "", "noteCount"),
+    log = node("p", "", "noteMessage"),
+    save = node("button", words.save, "saveNotes"),
+    load = node("button", words.load, "loadNotes"),
+    file = node("input", "", "notesFile");
+  flag.setAttribute("aria-label", words.flag);
+  decision.setAttribute("aria-label", words.decision);
+  note.setAttribute("aria-label", words.note);
+  note.placeholder = words.note;
+  note.maxLength = 500;
+  note.type = "text";
+  note.autocomplete = "off";
+  file.type = "file";
+  file.accept = ".json,application/json";
+  file.hidden = true;
+  for (const value of states) decision.add(new Option(words[value], value));
+  log.setAttribute("role", "status");
+  form.append(flag, decision, note);
+  row.append(save, load, file, count);
+  root.append(form, row, node("small", words.help), log);
+  let selected = null;
+  function stats() {
+    count.textContent = words.total + " · " + records.size;
+    save.disabled = records.size === 0;
+  }
+  function read() {
+    const r = records.get(key(selected, flag.value));
+    decision.value = r?.decision || "open";
+    note.value = r?.note || "";
+    stats();
+  }
+  function edit() {
+    if (!selected || !flag.value) return;
+    const k = key(selected, flag.value);
+    if (decision.value === "open" && !note.value) records.delete(k);
+    else
+      records.set(k, {
+        id: selected,
+        reason: flag.value,
+        decision: decision.value,
+        note: note.value,
+      });
+    log.textContent = "";
+    stats();
+  }
+  decision.onchange = edit;
+  note.oninput = edit;
+  flag.onchange = read;
+  save.onclick = () => {
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          { schema, report, entries: [...records.values()] },
+          null,
+          2,
+        ) + "\n",
+      ],
+      { type: "application/json" },
+    );
+    const url = URL.createObjectURL(blob),
+      a = node("a");
+    a.href = url;
+    a.download = "review-decisions-" + report.slice(0, 10) + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    log.textContent = words.saved;
+  };
+  load.onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    file.value = "";
+    try {
+      const data = JSON.parse(await f.text());
+      if (
+        data?.schema !== schema ||
+        data.report !== report ||
+        !Array.isArray(data.entries)
+      )
+        throw Error();
+      const additions = new Map();
+      for (const r of data.entries) {
+        if (
+          !r ||
+          !available.get(r.id)?.includes(r.reason) ||
+          !states.includes(r.decision) ||
+          typeof r.note !== "string" ||
+          r.note.length > 500 ||
+          /[\r\n]/.test(r.note)
+        )
+          throw Error();
+        const k = key(r.id, r.reason),
+          old = records.get(k);
+        if (
+          additions.has(k) ||
+          (old && (old.decision !== r.decision || old.note !== r.note))
+        )
+          throw Error();
+        additions.set(k, {
+          id: r.id,
+          reason: r.reason,
+          decision: r.decision,
+          note: r.note,
+        });
+      }
+      for (const [k, r] of additions) records.set(k, r);
+      read();
+      log.textContent = words.imported;
+    } catch {
+      log.textContent = words.invalid;
+    }
+  };
+  return function select(id, reasons, preferred = "") {
+    selected = id;
+    form.hidden = !id || !reasons.length;
+    flag.replaceChildren();
+    for (const code of reasons)
+      flag.add(new Option(code.replaceAll("_", " "), code));
+    if (reasons.includes(preferred)) flag.value = preferred;
+    read();
+  };
+}
+
+      const $ = (id) => document.getElementById(id),
+        d = JSON.parse($("data").textContent),
+        byID = new Map(d.rows.map((r) => [r.id, r]));
+      const fmt = (x) => (x == null ? "—" : x.toFixed(4)),
+        pct = (x) => (x == null ? "—" : (100 * x).toFixed(1) + "%"),
+        name = (x) => x.replaceAll("_", " ");
+      function element(tag, text) {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        return e;
+      }
+      function cells(t, a) {
+        const tr = element("tr", "");
+        for (const v of a) {
+          const td = element("td", "");
+          td.append(v);
+          tr.append(td);
+        }
+        $(t).append(tr);
+      }
+      for (const key of Object.keys(d.groups))
+        $("group").add(new Option(key, key));
+      if (d.inputs_only) {
+        $("about").textContent =
+          "Input-only review. Outcomes, saved scores, availability flags and checkpoints were withheld. Warnings can be legitimate. No forecast has been changed.";
+        $("outcome").hidden = true;
+        $("calibration").closest("section").hidden = true;
+      }
+      if (d.as_of) $("about").append(" Cutoff: " + d.as_of);
+      const allNotes = new Map(
+        d.rows.map((r) => [r.id, [...r.checks, ...r.observations]]),
+      );
+      const annotate = makeNotes($("notes"), "13d796e07f2e8c90fde16f4bf16678d350ba32d4130eafc25b959cf1f3dbde1b", allNotes);
+      let mode = "input",
+        page = 0,
+        filtered = [];
+      function reasons(row) {
+        return mode === "input"
+          ? row.checks
+          : mode === "outcome"
+            ? row.observations
+            : [...row.checks, ...row.observations];
+      }
+      function select(r) {
+        const t = $("details");
+        t.replaceChildren();
+        annotate(r?.id, r ? reasons(r) : [], $("filter").value);
+        if (!r) {
+          t.textContent = "No matching records.";
+          return;
+        }
+        t.append(element("strong", r.id + " · " + r.issued_at));
+        if (r.event_id !== r.id)
+          t.append(element("div", "Event: " + r.event_id));
+        if (r.unavailable)
+          t.append(element("div", "Unavailable: " + r.unavailable));
+        if (r.direction)
+          t.append(
+            element(
+              "div",
+              "Direction: " +
+                r.direction +
+                " · Weighted target: " +
+                fmt(r.expected_target),
+            ),
+          );
+        if (r.earlier) {
+          t.append(
+            element(
+              "div",
+              "Earlier issue " +
+                r.earlier.id +
+                " · " +
+                r.earlier.issued_at +
+                " · cutoffs " +
+                r.earlier.cutoffs.join(", "),
+            ),
+          );
+          if (r.earlier.probability_delta)
+            t.append(
+              element(
+                "div",
+                "Probability change, low to high (percentage points): " +
+                  r.earlier.probability_delta
+                    .map((x) => (x > 0 ? "+" : "") + (x * 100).toFixed(1))
+                    .join(" / "),
+              ),
+            );
+          if (mode !== "input" && r.score_delta)
+            t.append(
+              element(
+                "div",
+                "Current minus earlier loss: Brier " +
+                  fmt(r.score_delta.brier) +
+                  " · RPS " +
+                  fmt(r.score_delta.rps) +
+                  ". Negative means lower loss.",
+              ),
+            );
+        }
+        if (r.middle_label)
+          t.append(element("div", "Declared middle: " + r.middle_label));
+        if (r.prior_median != null)
+          t.append(
+            element(
+              "div",
+              "Maximum absolute target: " +
+                r.target_magnitude +
+                " · Previous median: " +
+                r.prior_median +
+                " across " +
+                r.past_events +
+                " events",
+            ),
+          );
+        if (r.probability_ranges) {
+          t.append(
+            element(
+              "div",
+              "Source probabilities: " +
+                Object.entries(r.probability_ranges)
+                  .map(([k, v]) => k + " [" + v.map(pct).join(", ") + "]")
+                  .join(" / "),
+            ),
+          );
+          if (r.outside_probabilities)
+            t.append(
+              element(
+                "div",
+                "Outside interval: " + r.outside_probabilities.join(", "),
+              ),
+            );
+        }
+        if (r.checks.includes("probability_sum") && r.supplied)
+          t.append(
+            element(
+              "div",
+              "Supplied probability sum: " +
+                pct(r.supplied.reduce((v, x) => v + x.probability, 0)),
+            ),
+          );
+        if (r.midpoint_candidate)
+          t.append(
+            element(
+              "div",
+              "Feasible example for review: " +
+                Object.entries(r.midpoint_candidate)
+                  .map(([k, v]) => k + " " + (100 * v).toFixed(3) + "%")
+                  .join(" / ") +
+                ". Equal shifts within the bounds, rounded for display. This row stays excluded.",
+            ),
+          );
+        if (r.candidate_factor)
+          t.append(
+            element(
+              "div",
+              "Candidate multiplier: " +
+                r.candidate_factor +
+                " · Original targets retained.",
+            ),
+          );
+        if (r.source_ranges)
+          t.append(
+            element(
+              "div",
+              "Source ranges: " +
+                Object.entries(r.source_ranges)
+                  .map(([k, v]) => k + " [" + v.join(", ") + "]")
+                  .join(" / "),
+            ),
+          );
+        if (r.scenarios || r.supplied)
+          t.append(
+            element(
+              "div",
+              (r.scenarios || r.supplied)
+                .map(
+                  (s) => s.label + " (" + s.target + ") " + pct(s.probability),
+                )
+                .join("   /   "),
+            ),
+          );
+        if (r.reference)
+          t.append(
+            element(
+              "div",
+              "Reference, low to high: " +
+                r.reference.map(pct).join(" / ") +
+                " · " +
+                r.reference_at,
+            ),
+          );
+        if (mode !== "input" && r.status === "scored")
+          t.append(
+            element(
+              "div",
+              "Outcome " +
+                r.actual +
+                " → " +
+                r.winner +
+                " · original probability " +
+                pct(r.realized_probability),
+            ),
+          );
+        if (mode !== "input" && r.status === "scored") {
+          if (r.matching_ranges)
+            t.append(
+              element(
+                "div",
+                "Ranges containing the outcome: " +
+                  (r.matching_ranges.join(", ") || "none"),
+              ),
+            );
+          if (r.checkpoint)
+            t.append(
+              element(
+                "div",
+                "Earlier observation: " +
+                  r.checkpoint.value +
+                  " · " +
+                  r.checkpoint.at,
+              ),
+            );
+          if (r.stored)
+            t.append(
+              element(
+                "div",
+                "Recorded: " +
+                  JSON.stringify(r.stored) +
+                  " · Recomputed Brier " +
+                  fmt(r.brier) +
+                  " · RPS " +
+                  fmt(r.rps),
+              ),
+            );
+          if (r.reference)
+            t.append(
+              element(
+                "div",
+                "Brier: original " +
+                  fmt(r.brier) +
+                  " · trial " +
+                  fmt(r.review_brier) +
+                  " · reference " +
+                  fmt(r.reference_brier),
+              ),
+            );
+        }
+        for (const code of reasons(r))
+          t.append(element("div", d.explanations[code]));
+      }
+      function draw() {
+        const start = page * 10;
+        $("events").replaceChildren();
+        select(filtered[start]);
+        for (const r of filtered.slice(start, start + 10)) {
+          const b = element("button", r.id);
+          b.onclick = () => select(r);
+          cells("events", [
+            b,
+            r.group,
+            d.inputs_only && r.status === "pending" ? "unblocked" : r.status,
+            pct(r.gap),
+            mode === "input" ? "—" : fmt(r.brier),
+            reasons(r).map(name).join(", ") || "—",
+          ]);
+        }
+        $("count").textContent = filtered.length
+          ? start +
+            1 +
+            "–" +
+            Math.min(start + 10, filtered.length) +
+            " of " +
+            filtered.length
+          : "0 records";
+        $("prev").disabled = page === 0;
+        $("next").disabled = start + 10 >= filtered.length;
+      }
+      function refresh(reset = true) {
+        const group = $("group").value,
+          s = group ? d.groups[group] : d.summary,
+          p = s.paired;
+        $("tiles").replaceChildren();
+        for (const [key, value] of [
+          ["Records", s.total],
+          d.inputs_only ? ["Flagged", s.flagged_inputs] : ["Scored", s.scored],
+          d.inputs_only ? ["Unblocked", s.pending] : ["Pending", s.pending],
+          ["Excluded", s.excluded],
+        ]) {
+          const tile = element("div", key);
+          tile.append(element("b", value));
+          $("tiles").append(tile);
+        }
+        $("priorities").replaceChildren();
+        const seen = new Set();
+        for (const id of d.input_queue) {
+          const x = byID.get(id);
+          if (group && x.group !== group) continue;
+          const first =
+            [
+              "scale_candidate",
+              "midpoint_sum",
+              "source_range",
+              "overlap",
+              "scale_jump",
+              "probability_infeasible",
+              "middle_mismatch",
+              "opposing_calls",
+              "probability_outside",
+              "tied_targets",
+              "probability_sum",
+              "invalid_scenarios",
+              "direction_conflict",
+              "reference_gap",
+            ].find((c) => x.checks.includes(c)) || x.checks[0];
+          if (seen.has(first)) continue;
+          seen.add(first);
+          const b = element("button", "");
+          b.append(
+            element("strong", name(first) + " · " + s.checks[first]),
+            element("span", d.explanations[first]),
+          );
+          b.onclick = () => {
+            mode = "input";
+            $("search").value = "";
+            refresh();
+            $("filter").value = first;
+            refresh(false);
+            $("records").scrollIntoView();
+          };
+          $("priorities").append(b);
+          if (seen.size === 3) break;
+        }
+        $("calibration").replaceChildren();
+        for (const [k, m] of Object.entries(s.calibration)) {
+          cells("calibration", [
+            k,
+            pct(m.predicted),
+            pct(m.realized),
+            m.n ? ((m.predicted - m.realized) * 100).toFixed(1) + " pp" : "—",
+          ]);
+        }
+        $("support").textContent =
+          s.sample_status +
+          " · " +
+          s.scored +
+          " scored records · Mean Brier " +
+          fmt(s.scores.brier) +
+          " · RPS " +
+          fmt(s.scores.rps) +
+          ". Positive gaps indicate assigned probability above the observed frequency. " +
+          s.scored_events +
+          " distinct group/event pairs. With equal weight per pair, mean Brier " +
+          fmt(s.equal_event_scores.brier) +
+          " and RPS " +
+          fmt(s.equal_event_scores.rps) +
+          ".";
+        $("comparison").hidden = !p.n;
+        $("scores").replaceChildren();
+        $("explain").textContent =
+          p.n +
+          " comparable records across " +
+          p.events +
+          " group/event pairs. " +
+          p.flagged +
+          " have a gap of at least " +
+          (d.gap * 100).toFixed(1) +
+          " percentage points in one or more categories. The trial averages both estimates on those rows only.";
+        for (const [label, x] of [
+          ["Original", p.original],
+          ["Reference", p.reference],
+          ["Trial", p.trial],
+        ])
+          cells("scores", [label, fmt(x.brier), fmt(x.rps)]);
+        $("context").textContent =
+          p.sample_status +
+          " · Trial Brier lower on " +
+          p.helped +
+          ", higher on " +
+          p.hurt +
+          ". " +
+          p.assessment;
+        const visible = (
+          mode === "all" ? d.rows : d[mode + "_queue"].map((id) => byID.get(id))
+        ).filter((r) => !group || r.group === group);
+        for (const key of ["input", "outcome", "all"])
+          $(key).setAttribute("aria-pressed", mode === key);
+        if (reset) {
+          $("filter").replaceChildren(new Option("All reasons", ""));
+          for (const k of new Set(visible.flatMap(reasons)))
+            $("filter").add(
+              new Option(
+                name(k) +
+                  " (" +
+                  visible.filter((x) => reasons(x).includes(k)).length +
+                  ")",
+                k,
+              ),
+            );
+        }
+        filtered = visible.filter(
+          (r) =>
+            (!$("filter").value || reasons(r).includes($("filter").value)) &&
+            [r.id, r.event_id].some((k) =>
+              k.toLowerCase().includes($("search").value.trim().toLowerCase()),
+            ),
+        );
+        page = 0;
+        draw();
+      }
+      for (const key of ["input", "outcome", "all"])
+        $(key).onclick = () => {
+          mode = key;
+          refresh();
+        };
+      $("filter").onchange = () => refresh(false);
+      $("search").oninput = () => refresh(false);
+      $("group").onchange = () => refresh();
+      $("prev").onclick = () => {
+        page--;
+        draw();
+      };
+      $("next").onclick = () => {
+        page++;
+        draw();
+      };
+      refresh();
+    </script>
+  <script>
+function selectExample(){
+ const flag = location.hash.slice(1);
+ if(!["range_miss","scale_candidate","midpoint_sum"].includes(flag))return;
+ document.getElementById(flag==="range_miss"?"outcome":"input").click();
+ const filter=document.getElementById("filter");
+ filter.value=flag;
+ filter.dispatchEvent(new Event("change"));
+ document.getElementById("records").scrollIntoView();
+}
+selectExample();
+window.addEventListener("hashchange",selectExample);
+</script></body>
+</html>

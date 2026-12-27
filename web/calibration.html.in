@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-->
+<title>Forecast calibration by month · ScenarioMark</title>
+<meta name="description" content="Paste event probabilities and outcomes, monthly bins, or JSON scorecards. Check one probability band over time. No login or upload.">
+<meta property="og:title" content="Were your 50–60% forecasts right that often?">
+<meta property="og:description" content="Follow a single probability band month by month. Run on a spreadsheet or summary file. Your data stays in your browser.">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/calibration.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/calibration.html">
+<style>/* THEME */
+.lead{padding:32px 0 22px;gap:18px}
+.lead h1{font-size:clamp(30px,3.6vw,47px);margin:8px 0 9px}
+.lead p {max-width:690px}
+.filters,.key{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.filters label{font-size:13px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:9px;max-width:100%}
+select{background:white;border:1px solid #b5c7bc;font-size:14px;border-radius:8px;padding:8px;min-width:0;max-width:280px}
+#load{margin-bottom:20px;scroll-margin:14px}
+#load h2{font-size:22px}
+#pasteText{display:block;width:100%;font:13px/1.5 var(--mono);margin:10px 0;padding:12px;border:1px solid #afc9c0;border-radius:9px;resize:vertical;white-space:pre}
+#load p,#load summary,#methods p{font-size:14px;margin:10px 0}
+#load code{display:block;overflow-wrap:anywhere;font-size:13px}
+#load .docs{border-top:1px solid var(--fine);margin-top:14px;padding-top:5px}
+#err{color:#9d381b;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0;margin:18px 0 14px;border-radius:14px;background:#133d3d;color:white}
+.metrics div{padding:0 24px}
+.metrics div+div{border-left:1px solid #42716a}
+.metrics b{display:block;font-size:clamp(24px,2.2vw,32px);letter-spacing:-.04em;line-height:1.35;overflow-wrap:anywhere}
+.metrics span{color:#d1e5df;font-size:14px}
+.metrics b.range{font-size:clamp(17px,1.6vw,24px);margin-top:5px}
+.metrics div:last-child b{color:var(--lime)}
+#headline{font-size:19px;font-weight:630;letter-spacing:-.02em}
+#caption{margin:5px 0 15px}
+#monthly h2{font-size:22px}
+.key{font-size:13px;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.bubble{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.mark{width:4px;height:16px;background:var(--jade)}
+.band{width:20px;height:13px;background:#ceeadb}
+.scroll{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;min-width:700px;width:100%;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #e3ebe2;padding:10px 11px;white-space:nowrap}
+th{font-size:12px;font-weight:550;color:var(--muted)}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+th:last-child,td:last-child{padding-right:0}
+tbody tr:last-child td{border-bottom:none}
+.gap{color:var(--jade);font-weight:640}
+.plot{width:40%;min-width:170px}
+.axis{display:flex;justify-content:space-between;gap:6px}
+.rail{height:20px;position:relative;background:repeating-linear-gradient(90deg,#e3ede5 0 1px,transparent 1px 25%);border-right:1px solid #e3ede5}
+.rail:before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:#c2d1c9}
+.rail i{position:absolute;top:2px;height:16px}
+.rail .mark{transform:translateX(-50%);height:20px;top:0}
+.rail .bubble{height:12px;top:4px;transform:translateX(-50%);box-shadow:0 0 0 1px #fff}
+.rail .band{border:1px solid #a2d4c0;border-radius:3px}
+#methods{margin:16px 0}
+summary{font-weight:630}
+#message{background:var(--soft);border-radius:10px;padding:13px 16px;margin-top:14px;color:var(--ink);font-size:14px}
+.feedback{padding:15px 0;gap:10px}
+.foot{margin-top:30px}
+@media(max-width:840px){.metrics{grid-template-columns:1fr 1fr;gap:16px 0}.metrics div{padding:0 16px}.metrics div:nth-child(3){border:0}.lead{padding:22px 0 18px}.filters{gap:10px}.panel{overflow-wrap:anywhere}.plot{display:none}table{min-width:440px}th,td{padding:10px 6px}.key{display:none}#headline{font-size:17px}.filters label{justify-content:space-between;flex:1;min-width:200px}select{max-width:min(250px,60vw)}}
+@media(max-width:520px){.metrics{padding:14px 0}.metrics span{font-size:12px}.metrics b{font-size:23px}.filters label{width:100%;flex-basis:100%}.filters select{min-width:168px}.filters{width:100%}.metrics div{padding:0 11px}.metrics b.range{font-size:16px}}
+@media(max-width:520px){table,tbody,tr,td{display:block}table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--fine);padding:14px 0}td{border:0;text-align:left;padding:0}td:first-child{font-weight:650}td:nth-child(2){text-align:right;color:var(--muted)}td:nth-child(2):after{content:' observations'}td:nth-child(4):before{content:'Predicted '}td:nth-child(5):before{content:'Observed '}td:nth-child(6){grid-column:span 2}td:nth-child(6):before{content:'Gap '}td:nth-child(6):after{content:' pp'}td:nth-child(4):before,td:nth-child(5):before{display:block;font-size:12px;color:var(--muted)}}
+</style>
+</head><body>
+<!--NAV-->
+<main class="wrap">
+<div class="row lead">
+<div><span class="kicker">Calibration by month</span><h1>Do your probabilities hold up?</h1><p>Pick a forecast range. Compare how often the event was expected with how often it actually happened.</p></div>
+<div class="actions"><button class="primary" id="open" aria-controls="load" aria-expanded="false">Use my data</button><button id="reset">Reset example</button></div>
+</div>
+<noscript><p class="nojs">Enable JavaScript to inspect your data on this device.</p></noscript>
+<section class="panel" id="load" hidden>
+<div class="row"><h2>Paste a table or choose local files</h2><button id="close">Close</button></div>
+<p>Paste the header and data from Excel, Sheets or a CSV. You can also select monthly JSON scorecards together. Processing stays on this device.</p>
+<div class="actions"><button id="useFiles">Choose files…</button><input type="file" id="files" accept=".csv,.tsv,.json,.txt" multiple hidden><button id="fillBins">Try monthly totals</button><button id="fillEvents">Try individual events</button></div>
+<textarea aria-label="CSV, spreadsheet or scorecard JSON" spellcheck="false" autocomplete="off" rows="5" id="pasteText" placeholder="month,market,bin_low,bin_high,n,mean_predicted,observed_rate"></textarea>
+<div class="row"><div class="actions"><button class="primary" id="run">Check pasted data</button><button id="clear">Clear data</button></div><div class="actions small"><a href="calibration.csv" download>Monthly template ↓</a><a href="events.csv" download>Event template ↓</a></div></div>
+<p id="err" role="alert" hidden></p>
+<details class="docs"><summary>Accepted columns, percentages and scorecards</summary>
+<p>Use the exact header and column order in a template. Use YYYY-MM for month. Enter probabilities as 0.54 or 54%. Use one series name per market. Choose a consistent horizon and outcome definition.</p>
+<code>month,market,bin_low,bin_high,n,mean_predicted,observed_rate</code>
+<p>Each row is one non-overlapping band in a market and month. If the mean is unknown, leave its cell blank. Keep the column. A row with zero observations must have a blank observed rate.</p>
+<code>event_id,month,market,probability,outcome</code>
+<p>Use one resolved observation per event and market, with 1 for yes and 0 for no. A probability of 60% goes in 60–70%. The final band includes 100%.</p>
+<p>JSON accepts a monthly object or list of objects with month and calibration_buckets. Each bucket needs bucket_lo, bucket_hi, count and actual_rate. The mean_predicted field is optional. Keep monthly releases from a single series together. Do not mix cumulative snapshots.</p>
+</details>
+</section>
+<section id="results" class="panel" hidden aria-label="Calibration results">
+<div class="row"><div class="filters">
+<label>Series <select id="series"></select></label>
+<label>Band <select id="range"></select></label>
+</div><span class="pill" id="origin"></span></div>
+<div class="metrics">
+<div><span>Observations</span><b id="count"></b></div>
+<div><span>Predicted</span><b id="forecast"></b></div>
+<div><span>Observed</span><b id="actual"></b></div>
+<div><span>Gap · percentage points</span><b id="gap"></b></div>
+</div>
+<div aria-live="polite"><div id="headline"></div><p id="caption" class="small"></p></div>
+<div id="monthly"><div class="row"><h2>Month by month</h2>
+<div class="key"><span><i class="band"></i>Selected band</span><span><i class="mark"></i>Mean forecast</span><span><i class="bubble"></i>Observed</span></div></div>
+<div class="scroll"><table><thead><tr><th>Month</th><th>Count</th><th class="plot"><div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></th><th>Predicted</th><th>Observed</th><th>Gap (pp)</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div id="message"></div>
+<details id="methods"><summary>How to interpret the gap</summary>
+<p>Gap equals observed frequency minus mean forecast. Positive values mean the event happened more often than predicted. Each observation gets equal weight. Monthly rates are weighted by their counts and may already be rounded.</p>
+<p>If a monthly mean is missing, the calculation uses both endpoints as bounds for that month. The displayed range is the set of possible gaps given those bounds. It does not measure statistical uncertainty. Rounded observed rates can widen it slightly.</p>
+<p>Only identical band boundaries are pooled, and only months with observations in the chosen band are shown. Check for changing samples, horizons and bin rules. A gap alone cannot establish that the model changed. Aggregate rows cannot recover individual forecasts, paired comparisons or event-level scores.</p></details>
+<div class="row"><p id="provenance" class="small"></p><button id="save">Export selected summary ↓</button></div>
+</section>
+<div class="row feedback"><p>Did the import work? Describe the format and any blocker. Please omit private data.</p><a id="feedback" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Share feedback ↗</a></div>
+</main>
+<!--FOOT-->
+<script id="sample" type="application/json"><!--SAMPLES--></script>
+<script>
+"use strict";
+/* CODE */
+</script></body></html>
