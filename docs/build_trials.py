@@ -116,7 +116,7 @@ unknown,2025-01-30T08:00:00Z,0.30
             PRIMARY="Check my markets",
             CSV="market-log.csv",
             CSVLABEL="1 · Your forecast log",
-            HELP='Use a CSV or paste spreadsheet rows with a header. For the second input use a Manifold market JSON response or an array of responses. <a href="market-example.json" download>Download example JSON</a>.',
+            HELP='Use a CSV or paste spreadsheet rows with a header. For the second input use a Manifold market JSON response or an array of responses. <a href="market-example.json" download>Download example JSON</a> or <a href="#collect">collect several public resolutions</a>.',
             PLACE="market_id,forecasted_at,p_yes",
             SECOND='<div><div class="row"><label for="json">2 · Manifold market JSON</label><input type="file" id="jsonFile" accept=".json" aria-label="Choose market JSON"></div><textarea spellcheck="false" autocomplete="off" id="json" placeholder="Paste a market object or an array"></textarea></div>',
             EXTRA='<a href="#how">Try one real resolution</a>',
@@ -129,6 +129,7 @@ unknown,2025-01-30T08:00:00Z,0.30
 <ol><li>Open the <a target="_blank" rel="noreferrer" href="{market_link}">public market response ↗</a> and save or copy the JSON.</li>
 <li><button id="guide">Load three fictional forecasts</button> This replaces the current inputs.</li>
 <li>Paste the response in the second box and run the check. The row at the cutoff should be excluded. Inspect the two earlier probabilities and their scores.</li></ol>
+<p id="collect"><strong>Have a list of public market IDs?</strong> <a href="manifold_export.py" id="collector" download>Download the optional Python exporter</a> or <a href="{repo}/blob/main/docs/markets.md#collect-several-public-resolutions">see the batch instructions</a>. Its online modes send only the IDs you specify to Manifold. Your forecast log stays local. The offline mode cleans an existing export without a connection.</p>
 <p><strong>For your own log</strong> use one row per forecast with the market ID, UTC issue time ending in Z and a YES probability between 0 and 1. Repeated market IDs are revisions. Equal issue times on a single market stop the import. Choose a lead time above to hold out late forecasts.</p>
 <p>Use a saved <code>GET /v0/market/[ID]</code> response or an array of Manifold market objects, including the market ID, type, creation, close, resolution time and status. Keep timestamps in milliseconds. Only resolved BINARY markets with a YES or NO result qualify. Missing markets, unresolved, cancelled, fractional and nonbinary outcomes are listed separately.</p>
 <p>Binary Brier is (forecast − outcome)², where YES is 1 and NO is 0. Each scored market counts once. No market price is substituted for your forecasts. This tool reads local exports. It does not connect to a trading account or fetch data automatically. <a href="{repo}/blob/main/docs/markets.md">Format and checks ↗</a></p>""",

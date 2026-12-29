@@ -26,7 +26,7 @@ Open `diagnosis.html`. Select **Transfer to on time**, group by **scan**, then i
 | [A football match CSV](https://eric2003yuan-sys.github.io/scenariomark/football.html#paste) | Score 1/X/2 probabilities by match month or competition. [Reproduce a 380-match example](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/football.md). |
 | [One three-way history](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md) | Run `diagnose` to inspect changes by issue period, outcome and segment. Supply earlier probabilities or regraded observations when available. |
 
-The Manifold and football importers are browser tools. [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.5.0/ScenarioMark-trial-0.5.0.zip) to use them without a server. The bundled market examples are fictional. Market data is never fetched automatically.
+The Manifold and football importers are browser tools. [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.5.0/ScenarioMark-trial-0.5.0.zip) to use them without a server. The bundled market examples are fictional. The browser never fetches market data automatically. An optional [standalone Python exporter](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/markets.md#collect-several-public-resolutions) retrieves public Manifold resolution fields for the IDs you request or cleans a saved JSON file offline.
 
 ## Review inputs before settlement
 

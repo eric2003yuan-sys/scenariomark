@@ -14,3 +14,4 @@ include src/scenariomark/review_example.jsonl
 include docs/build_forward.py examples/home-win/README.md examples/home-win/*.csv web/test_forward.py
 include docs/diagnose.md docs/build_diagnosis.py web/test_diagnosis.py
 include docs/build_trials.py docs/markets.md docs/football.md web/test_trials.py
+include docs/manifold_export.py web/test_market_export.py
