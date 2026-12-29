@@ -1,0 +1,381 @@
+event_id,event_date,p_away,p_draw,p_home,result
+EPL22 · Crystal Palace v Arsenal,2022-08-05,0.4205,0.2636,0.3159,2
+EPL22 · Fulham v Liverpool,2022-08-06,0.7466,0.1607,0.0926,X
+EPL22 · Newcastle v Nottingham Forest,2022-08-06,0.2045,0.2554,0.5401,1
+EPL22 · AFC Bournemouth v Aston Villa,2022-08-06,0.4687,0.2594,0.2719,1
+EPL22 · Leeds United v Wolverhampton,2022-08-06,0.3456,0.2604,0.3941,1
+EPL22 · Tottenham Hotspur v Southampton,2022-08-06,0.1182,0.1758,0.7059,1
+EPL22 · Everton v Chelsea,2022-08-06,0.6092,0.2145,0.1763,2
+EPL22 · Manchester United v Brighton and Hove Albion,2022-08-07,0.2826,0.2517,0.4658,2
+EPL22 · Leicester City v Brentford,2022-08-07,0.28,0.2458,0.4741,X
+EPL22 · West Ham United v Manchester City,2022-08-07,0.6905,0.1778,0.1317,2
+EPL22 · Aston Villa v Everton,2022-08-13,0.2176,0.2431,0.5392,1
+EPL22 · Manchester City v AFC Bournemouth,2022-08-13,0.0294,0.0964,0.8742,1
+EPL22 · Wolverhampton v Fulham,2022-08-13,0.2329,0.2587,0.5084,X
+EPL22 · Brighton and Hove Albion v Newcastle,2022-08-13,0.2519,0.2593,0.4888,X
+EPL22 · Southampton v Leeds United,2022-08-13,0.3176,0.245,0.4374,X
+EPL22 · Arsenal v Leicester City,2022-08-13,0.2079,0.2268,0.5653,1
+EPL22 · Brentford v Manchester United,2022-08-13,0.3904,0.2499,0.3597,1
+EPL22 · Nottingham Forest v West Ham United,2022-08-14,0.437,0.2654,0.2976,1
+EPL22 · Chelsea v Tottenham Hotspur,2022-08-14,0.2694,0.2387,0.4919,X
+EPL22 · Liverpool v Crystal Palace,2022-08-15,0.0925,0.1716,0.7359,X
+EPL22 · Tottenham Hotspur v Wolverhampton,2022-08-20,0.1446,0.2041,0.6513,1
+EPL22 · Crystal Palace v Aston Villa,2022-08-20,0.3461,0.2696,0.3844,1
+EPL22 · Fulham v Brentford,2022-08-20,0.3951,0.2666,0.3383,1
+EPL22 · Leicester City v Southampton,2022-08-20,0.2426,0.23,0.5274,2
+EPL22 · Everton v Nottingham Forest,2022-08-20,0.2311,0.2551,0.5138,X
+EPL22 · AFC Bournemouth v Arsenal,2022-08-20,0.5812,0.2289,0.1899,2
+EPL22 · West Ham United v Brighton and Hove Albion,2022-08-21,0.3697,0.2663,0.3639,2
+EPL22 · Leeds United v Chelsea,2022-08-21,0.6234,0.206,0.1707,1
+EPL22 · Newcastle v Manchester City,2022-08-21,0.6966,0.1834,0.12,X
+EPL22 · Manchester United v Liverpool,2022-08-22,0.5746,0.2094,0.2159,1
+EPL22 · Southampton v Manchester United,2022-08-27,0.4513,0.2366,0.3121,2
+EPL22 · Brentford v Everton,2022-08-27,0.2652,0.244,0.4908,X
+EPL22 · Manchester City v Crystal Palace,2022-08-27,0.0789,0.1496,0.7715,1
+EPL22 · Liverpool v AFC Bournemouth,2022-08-27,0.0477,0.1231,0.8292,1
+EPL22 · Chelsea v Leicester City,2022-08-27,0.137,0.1959,0.6671,1
+EPL22 · Brighton and Hove Albion v Leeds United,2022-08-27,0.2017,0.2337,0.5646,1
+EPL22 · Arsenal v Fulham,2022-08-27,0.1164,0.1912,0.6924,1
+EPL22 · Wolverhampton v Newcastle,2022-08-28,0.3303,0.2728,0.3969,X
+EPL22 · Aston Villa v West Ham United,2022-08-28,0.2832,0.2512,0.4656,2
+EPL22 · Nottingham Forest v Tottenham Hotspur,2022-08-28,0.6326,0.207,0.1604,2
+EPL22 · Crystal Palace v Brentford,2022-08-30,0.2805,0.2496,0.4699,X
+EPL22 · Fulham v Brighton and Hove Albion,2022-08-30,0.4575,0.2654,0.2772,1
+EPL22 · Southampton v Chelsea,2022-08-30,0.5805,0.2181,0.2014,1
+EPL22 · Leeds United v Everton,2022-08-30,0.3009,0.2496,0.4495,X
+EPL22 · Arsenal v Aston Villa,2022-08-31,0.1801,0.2193,0.6006,1
+EPL22 · AFC Bournemouth v Wolverhampton,2022-08-31,0.4053,0.2786,0.316,X
+EPL22 · Manchester City v Nottingham Forest,2022-08-31,0.0256,0.0846,0.8898,1
+EPL22 · West Ham United v Tottenham Hotspur,2022-08-31,0.5108,0.2378,0.2514,X
+EPL22 · Liverpool v Newcastle,2022-08-31,0.1121,0.1691,0.7187,1
+EPL22 · Leicester City v Manchester United,2022-09-01,0.3826,0.241,0.3765,2
+EPL22 · Everton v Liverpool,2022-09-03,0.6942,0.1746,0.1312,X
+EPL22 · Wolverhampton v Southampton,2022-09-03,0.2715,0.2586,0.4699,1
+EPL22 · Brentford v Leeds United,2022-09-03,0.2698,0.2395,0.4907,1
+EPL22 · Tottenham Hotspur v Fulham,2022-09-03,0.1113,0.1829,0.7058,1
+EPL22 · Newcastle v Crystal Palace,2022-09-03,0.2884,0.2626,0.4491,X
+EPL22 · Nottingham Forest v AFC Bournemouth,2022-09-03,0.27,0.279,0.451,2
+EPL22 · Chelsea v West Ham United,2022-09-03,0.1607,0.222,0.6172,1
+EPL22 · Aston Villa v Manchester City,2022-09-03,0.7024,0.1708,0.1268,X
+EPL22 · Brighton and Hove Albion v Leicester City,2022-09-04,0.2404,0.2516,0.508,1
+EPL22 · Manchester United v Arsenal,2022-09-04,0.4107,0.243,0.3463,1
+EPL22 · Aston Villa v Southampton,2022-09-16,0.2594,0.248,0.4926,1
+EPL22 · Nottingham Forest v Fulham,2022-09-16,0.3563,0.2704,0.3732,2
+EPL22 · Wolverhampton v Manchester City,2022-09-17,0.7353,0.1649,0.0998,2
+EPL22 · Newcastle v AFC Bournemouth,2022-09-17,0.1585,0.2267,0.6148,X
+EPL22 · Tottenham Hotspur v Leicester City,2022-09-17,0.1584,0.1994,0.6422,1
+EPL22 · Brentford v Arsenal,2022-09-18,0.4854,0.2306,0.284,2
+EPL22 · Everton v West Ham United,2022-09-18,0.3589,0.2688,0.3723,1
+EPL22 · Arsenal v Tottenham Hotspur,2022-10-01,0.3247,0.2384,0.4369,1
+EPL22 · Fulham v Newcastle,2022-10-01,0.417,0.2588,0.3242,2
+EPL22 · AFC Bournemouth v Brentford,2022-10-01,0.4462,0.2525,0.3013,X
+EPL22 · Liverpool v Brighton and Hove Albion,2022-10-01,0.1608,0.1981,0.6412,X
+EPL22 · Southampton v Everton,2022-10-01,0.3002,0.2635,0.4363,2
+EPL22 · Crystal Palace v Chelsea,2022-10-01,0.4747,0.2558,0.2695,2
+EPL22 · West Ham United v Wolverhampton,2022-10-01,0.2508,0.277,0.4722,1
+EPL22 · Manchester City v Manchester United,2022-10-02,0.1028,0.1586,0.7386,1
+EPL22 · Leeds United v Aston Villa,2022-10-02,0.3572,0.2571,0.3857,X
+EPL22 · Leicester City v Nottingham Forest,2022-10-03,0.1913,0.2201,0.5886,1
+EPL22 · Manchester City v Southampton,2022-10-08,0.0386,0.0905,0.8709,1
+EPL22 · Chelsea v Wolverhampton,2022-10-08,0.1272,0.2205,0.6523,1
+EPL22 · Newcastle v Brentford,2022-10-08,0.2506,0.2398,0.5096,1
+EPL22 · AFC Bournemouth v Leicester City,2022-10-08,0.4517,0.2524,0.2959,1
+EPL22 · Brighton and Hove Albion v Tottenham Hotspur,2022-10-08,0.3843,0.2463,0.3694,2
+EPL22 · West Ham United v Fulham,2022-10-09,0.2037,0.2424,0.5539,1
+EPL22 · Crystal Palace v Leeds United,2022-10-09,0.2671,0.252,0.4808,1
+EPL22 · Arsenal v Liverpool,2022-10-09,0.4332,0.2258,0.341,1
+EPL22 · Everton v Manchester United,2022-10-09,0.4771,0.2388,0.2841,2
+EPL22 · Nottingham Forest v Aston Villa,2022-10-10,0.4624,0.2632,0.2744,X
+EPL22 · Brentford v Brighton and Hove Albion,2022-10-14,0.4308,0.2487,0.3206,1
+EPL22 · Leicester City v Crystal Palace,2022-10-15,0.3105,0.2487,0.4408,X
+EPL22 · Fulham v AFC Bournemouth,2022-10-15,0.2668,0.2626,0.4707,X
+EPL22 · Wolverhampton v Nottingham Forest,2022-10-15,0.1932,0.2586,0.5482,1
+EPL22 · Tottenham Hotspur v Everton,2022-10-15,0.1308,0.1938,0.6754,1
+EPL22 · Manchester United v Newcastle,2022-10-16,0.2836,0.2328,0.4836,X
+EPL22 · Southampton v West Ham United,2022-10-16,0.3777,0.2641,0.3582,X
+EPL22 · Leeds United v Arsenal,2022-10-16,0.5757,0.2172,0.2071,2
+EPL22 · Aston Villa v Chelsea,2022-10-16,0.4987,0.2565,0.2448,2
+EPL22 · Liverpool v Manchester City,2022-10-16,0.4505,0.2132,0.3363,1
+EPL22 · Brighton and Hove Albion v Nottingham Forest,2022-10-18,0.1262,0.2036,0.6702,X
+EPL22 · Crystal Palace v Wolverhampton,2022-10-18,0.2621,0.2835,0.4543,1
+EPL22 · Brentford v Chelsea,2022-10-19,0.5476,0.2263,0.2261,X
+EPL22 · AFC Bournemouth v Southampton,2022-10-19,0.3702,0.2693,0.3605,2
+EPL22 · Newcastle v Everton,2022-10-19,0.1883,0.2358,0.5759,1
+EPL22 · Liverpool v West Ham United,2022-10-19,0.1118,0.1712,0.717,1
+EPL22 · Manchester United v Tottenham Hotspur,2022-10-19,0.384,0.2358,0.3802,1
+EPL22 · Fulham v Aston Villa,2022-10-20,0.4309,0.2599,0.3091,1
+EPL22 · Leicester City v Leeds United,2022-10-20,0.2849,0.24,0.4751,1
+EPL22 · Nottingham Forest v Liverpool,2022-10-22,0.7695,0.1432,0.0873,1
+EPL22 · Manchester City v Brighton and Hove Albion,2022-10-22,0.1015,0.1658,0.7326,1
+EPL22 · Everton v Crystal Palace,2022-10-22,0.3383,0.2793,0.3824,1
+EPL22 · Chelsea v Manchester United,2022-10-22,0.2598,0.2378,0.5024,X
+EPL22 · Southampton v Arsenal,2022-10-23,0.5867,0.2205,0.1928,X
+EPL22 · Leeds United v Fulham,2022-10-23,0.2608,0.2407,0.4985,2
+EPL22 · Wolverhampton v Leicester City,2022-10-23,0.3309,0.2684,0.4007,2
+EPL22 · Aston Villa v Brentford,2022-10-23,0.2851,0.2577,0.4572,1
+EPL22 · Tottenham Hotspur v Newcastle,2022-10-23,0.2438,0.2385,0.5177,2
+EPL22 · West Ham United v AFC Bournemouth,2022-10-24,0.1586,0.2398,0.6016,1
+EPL22 · Leicester City v Manchester City,2022-10-29,0.7293,0.159,0.1117,2
+EPL22 · Newcastle v Aston Villa,2022-10-29,0.2358,0.2547,0.5095,1
+EPL22 · Brighton and Hove Albion v Chelsea,2022-10-29,0.4208,0.2609,0.3182,1
+EPL22 · Crystal Palace v Southampton,2022-10-29,0.2596,0.2617,0.4787,1
+EPL22 · Brentford v Wolverhampton,2022-10-29,0.2859,0.2578,0.4563,X
+EPL22 · AFC Bournemouth v Tottenham Hotspur,2022-10-29,0.6121,0.2152,0.1727,2
+EPL22 · Fulham v Everton,2022-10-29,0.3402,0.2574,0.4024,X
+EPL22 · Liverpool v Leeds United,2022-10-29,0.087,0.1393,0.7737,2
+EPL22 · Arsenal v Nottingham Forest,2022-10-30,0.0771,0.1693,0.7537,1
+EPL22 · Manchester United v West Ham United,2022-10-30,0.1945,0.231,0.5745,1
+EPL22 · Wolverhampton v Brighton and Hove Albion,2022-11-05,0.4598,0.2646,0.2756,2
+EPL22 · Leeds United v AFC Bournemouth,2022-11-05,0.2157,0.2421,0.5422,1
+EPL22 · Nottingham Forest v Brentford,2022-11-05,0.4365,0.2529,0.3106,X
+EPL22 · Manchester City v Fulham,2022-11-05,0.0363,0.0931,0.8706,1
+EPL22 · Everton v Leicester City,2022-11-05,0.3556,0.2655,0.3789,2
+EPL22 · Chelsea v Arsenal,2022-11-06,0.3121,0.2535,0.4344,2
+EPL22 · West Ham United v Crystal Palace,2022-11-06,0.2205,0.2683,0.5112,2
+EPL22 · Aston Villa v Manchester United,2022-11-06,0.4891,0.2422,0.2687,1
+EPL22 · Southampton v Newcastle,2022-11-06,0.5093,0.2443,0.2464,2
+EPL22 · Tottenham Hotspur v Liverpool,2022-11-06,0.4487,0.2195,0.3319,2
+EPL22 · Manchester City v Brentford,2022-11-12,0.0455,0.1074,0.8472,2
+EPL22 · AFC Bournemouth v Everton,2022-11-12,0.3715,0.2734,0.3551,1
+EPL22 · West Ham United v Leicester City,2022-11-12,0.2665,0.2582,0.4753,2
+EPL22 · Nottingham Forest v Crystal Palace,2022-11-12,0.4175,0.2717,0.3108,1
+EPL22 · Liverpool v Southampton,2022-11-12,0.0827,0.1426,0.7748,1
+EPL22 · Tottenham Hotspur v Leeds United,2022-11-12,0.1557,0.1892,0.6551,1
+EPL22 · Newcastle v Chelsea,2022-11-12,0.3339,0.2538,0.4123,1
+EPL22 · Wolverhampton v Arsenal,2022-11-12,0.5939,0.2322,0.1739,2
+EPL22 · Brighton and Hove Albion v Aston Villa,2022-11-13,0.1975,0.2344,0.5681,2
+EPL22 · Fulham v Manchester United,2022-11-13,0.5622,0.2166,0.2212,2
+EPL22 · Brentford v Tottenham Hotspur,2022-12-26,0.5032,0.2192,0.2776,X
+EPL22 · Crystal Palace v Fulham,2022-12-26,0.2598,0.2518,0.4884,2
+EPL22 · Southampton v Brighton and Hove Albion,2022-12-26,0.4766,0.2439,0.2795,2
+EPL22 · Leicester City v Newcastle,2022-12-26,0.4664,0.2462,0.2874,2
+EPL22 · Everton v Wolverhampton,2022-12-26,0.307,0.2807,0.4123,2
+EPL22 · Aston Villa v Liverpool,2022-12-26,0.5837,0.2099,0.2064,2
+EPL22 · Arsenal v West Ham United,2022-12-26,0.1223,0.2217,0.656,1
+EPL22 · Chelsea v AFC Bournemouth,2022-12-27,0.1123,0.1901,0.6976,1
+EPL22 · Manchester United v Nottingham Forest,2022-12-27,0.0935,0.1702,0.7363,1
+EPL22 · Leeds United v Manchester City,2022-12-28,0.7252,0.157,0.1178,2
+EPL22 · West Ham United v Brentford,2022-12-30,0.2724,0.2475,0.4801,2
+EPL22 · Liverpool v Leicester City,2022-12-30,0.1141,0.1582,0.7276,1
+EPL22 · Wolverhampton v Manchester United,2022-12-31,0.5387,0.2379,0.2234,2
+EPL22 · Fulham v Southampton,2022-12-31,0.3191,0.2429,0.4379,1
+EPL22 · Newcastle v Leeds United,2022-12-31,0.1455,0.1942,0.6603,X
+EPL22 · AFC Bournemouth v Crystal Palace,2022-12-31,0.3586,0.274,0.3674,2
+EPL22 · Manchester City v Everton,2022-12-31,0.0419,0.1087,0.8494,X
+EPL22 · Brighton and Hove Albion v Arsenal,2022-12-31,0.4498,0.2508,0.2994,2
+EPL22 · Tottenham Hotspur v Aston Villa,2023-01-01,0.2016,0.2189,0.5795,2
+EPL22 · Nottingham Forest v Chelsea,2023-01-01,0.5867,0.2306,0.1828,X
+EPL22 · Brentford v Liverpool,2023-01-02,0.6121,0.1884,0.1995,1
+EPL22 · Arsenal v Newcastle,2023-01-03,0.2171,0.2409,0.542,X
+EPL22 · Everton v Brighton and Hove Albion,2023-01-03,0.4849,0.2446,0.2705,2
+EPL22 · Leicester City v Fulham,2023-01-03,0.2763,0.2381,0.4856,2
+EPL22 · Manchester United v AFC Bournemouth,2023-01-03,0.0911,0.1647,0.7442,1
+EPL22 · Southampton v Nottingham Forest,2023-01-04,0.233,0.2523,0.5147,2
+EPL22 · Leeds United v West Ham United,2023-01-04,0.3712,0.2578,0.371,X
+EPL22 · Crystal Palace v Tottenham Hotspur,2023-01-04,0.4784,0.2452,0.2764,2
+EPL22 · Aston Villa v Wolverhampton,2023-01-04,0.2222,0.2634,0.5144,X
+EPL22 · Chelsea v Manchester City,2023-01-05,0.5339,0.2291,0.237,2
+EPL22 · Fulham v Chelsea,2023-01-12,0.4727,0.2484,0.2789,1
+EPL22 · Aston Villa v Leeds United,2023-01-13,0.259,0.2414,0.4996,1
+EPL22 · Manchester United v Manchester City,2023-01-14,0.5156,0.2243,0.2601,1
+EPL22 · Brighton and Hove Albion v Liverpool,2023-01-14,0.478,0.2162,0.3058,1
+EPL22 · Nottingham Forest v Leicester City,2023-01-14,0.4076,0.2657,0.3267,1
+EPL22 · Wolverhampton v West Ham United,2023-01-14,0.3571,0.289,0.3539,1
+EPL22 · Everton v Southampton,2023-01-14,0.3268,0.2659,0.4074,2
+EPL22 · Brentford v AFC Bournemouth,2023-01-14,0.2026,0.218,0.5794,1
+EPL22 · Chelsea v Crystal Palace,2023-01-15,0.162,0.2386,0.5994,1
+EPL22 · Newcastle v Fulham,2023-01-15,0.1315,0.2005,0.6681,1
+EPL22 · Tottenham Hotspur v Arsenal,2023-01-15,0.4439,0.2394,0.3167,2
+EPL22 · Crystal Palace v Manchester United,2023-01-18,0.5493,0.2373,0.2134,X
+EPL22 · Manchester City v Tottenham Hotspur,2023-01-19,0.1531,0.1844,0.6625,1
+EPL22 · Liverpool v Chelsea,2023-01-21,0.2243,0.219,0.5567,X
+EPL22 · Leicester City v Brighton and Hove Albion,2023-01-21,0.4774,0.2385,0.2841,X
+EPL22 · West Ham United v Everton,2023-01-21,0.1954,0.2525,0.5521,1
+EPL22 · Southampton v Aston Villa,2023-01-21,0.3625,0.2648,0.3727,2
+EPL22 · AFC Bournemouth v Nottingham Forest,2023-01-21,0.32,0.2786,0.4013,X
+EPL22 · Crystal Palace v Newcastle,2023-01-21,0.5332,0.2551,0.2117,X
+EPL22 · Manchester City v Wolverhampton,2023-01-22,0.0544,0.1368,0.8089,1
+EPL22 · Leeds United v Brentford,2023-01-22,0.3658,0.2332,0.401,X
+EPL22 · Arsenal v Manchester United,2023-01-22,0.2315,0.2348,0.5338,1
+EPL22 · Fulham v Tottenham Hotspur,2023-01-23,0.5013,0.2237,0.275,2
+EPL22 · Chelsea v Fulham,2023-02-03,0.1678,0.2263,0.6059,X
+EPL22 · Everton v Arsenal,2023-02-04,0.6879,0.1902,0.1219,1
+EPL22 · Brighton and Hove Albion v AFC Bournemouth,2023-02-04,0.1076,0.1761,0.7163,1
+EPL22 · Aston Villa v Leicester City,2023-02-04,0.2758,0.2588,0.4654,2
+EPL22 · Brentford v Southampton,2023-02-04,0.2514,0.2418,0.5068,1
+EPL22 · Wolverhampton v Liverpool,2023-02-04,0.6048,0.2102,0.1849,1
+EPL22 · Manchester United v Crystal Palace,2023-02-04,0.118,0.1997,0.6823,1
+EPL22 · Newcastle v West Ham United,2023-02-04,0.1577,0.2436,0.5987,X
+EPL22 · Nottingham Forest v Leeds United,2023-02-05,0.3901,0.2602,0.3497,1
+EPL22 · Tottenham Hotspur v Manchester City,2023-02-05,0.5484,0.2116,0.24,1
+EPL22 · Manchester United v Leeds United,2023-02-08,0.1618,0.2008,0.6374,X
+EPL22 · West Ham United v Chelsea,2023-02-11,0.3695,0.2864,0.3441,X
+EPL22 · Crystal Palace v Brighton and Hove Albion,2023-02-11,0.518,0.2448,0.2372,X
+EPL22 · Leicester City v Tottenham Hotspur,2023-02-11,0.4929,0.2292,0.2779,1
+EPL22 · Southampton v Wolverhampton,2023-02-11,0.3268,0.2787,0.3945,2
+EPL22 · Arsenal v Brentford,2023-02-11,0.1347,0.1949,0.6705,X
+EPL22 · Fulham v Nottingham Forest,2023-02-11,0.2361,0.2593,0.5046,1
+EPL22 · AFC Bournemouth v Newcastle,2023-02-11,0.6168,0.2241,0.1591,X
+EPL22 · Leeds United v Manchester United,2023-02-12,0.4986,0.2307,0.2707,2
+EPL22 · Manchester City v Aston Villa,2023-02-12,0.0791,0.1559,0.765,1
+EPL22 · Liverpool v Everton,2023-02-13,0.1188,0.1694,0.7118,1
+EPL22 · Arsenal v Manchester City,2023-02-15,0.4266,0.2397,0.3337,2
+EPL22 · Aston Villa v Arsenal,2023-02-18,0.5408,0.2349,0.2243,2
+EPL22 · Brighton and Hove Albion v Fulham,2023-02-18,0.161,0.2056,0.6334,2
+EPL22 · Wolverhampton v AFC Bournemouth,2023-02-18,0.2384,0.2674,0.4941,2
+EPL22 · Chelsea v Southampton,2023-02-18,0.1466,0.2239,0.6295,2
+EPL22 · Nottingham Forest v Manchester City,2023-02-18,0.7704,0.1509,0.0787,X
+EPL22 · Brentford v Crystal Palace,2023-02-18,0.2105,0.2408,0.5486,X
+EPL22 · Everton v Leeds United,2023-02-18,0.372,0.2633,0.3647,1
+EPL22 · Newcastle v Liverpool,2023-02-18,0.3462,0.2409,0.4129,2
+EPL22 · Manchester United v Leicester City,2023-02-19,0.1805,0.2056,0.6139,1
+EPL22 · Tottenham Hotspur v West Ham United,2023-02-19,0.2307,0.241,0.5283,1
+EPL22 · Fulham v Wolverhampton,2023-02-24,0.2748,0.271,0.4542,X
+EPL22 · Leeds United v Southampton,2023-02-25,0.251,0.2478,0.5012,1
+EPL22 · Everton v Aston Villa,2023-02-25,0.352,0.2685,0.3796,2
+EPL22 · West Ham United v Nottingham Forest,2023-02-25,0.1689,0.254,0.5771,1
+EPL22 · Leicester City v Arsenal,2023-02-25,0.599,0.2089,0.1921,2
+EPL22 · AFC Bournemouth v Manchester City,2023-02-25,0.7691,0.1468,0.0841,2
+EPL22 · Crystal Palace v Liverpool,2023-02-25,0.5842,0.2144,0.2014,X
+EPL22 · Tottenham Hotspur v Chelsea,2023-02-26,0.2771,0.2547,0.4682,1
+EPL22 · Arsenal v Everton,2023-03-01,0.0787,0.1663,0.755,1
+EPL22 · Liverpool v Wolverhampton,2023-03-01,0.1262,0.1876,0.6861,1
+EPL22 · Manchester City v Newcastle,2023-03-04,0.1529,0.2055,0.6416,1
+EPL22 · Arsenal v AFC Bournemouth,2023-03-04,0.0634,0.1422,0.7944,1
+EPL22 · Brighton and Hove Albion v West Ham United,2023-03-04,0.2091,0.2387,0.5522,1
+EPL22 · Aston Villa v Crystal Palace,2023-03-04,0.2547,0.2687,0.4766,1
+EPL22 · Chelsea v Leeds United,2023-03-04,0.2104,0.2538,0.5358,1
+EPL22 · Wolverhampton v Tottenham Hotspur,2023-03-04,0.5096,0.2509,0.2395,1
+EPL22 · Southampton v Leicester City,2023-03-04,0.3709,0.2608,0.3683,1
+EPL22 · Nottingham Forest v Everton,2023-03-05,0.3401,0.2805,0.3794,X
+EPL22 · Liverpool v Manchester United,2023-03-05,0.2924,0.2193,0.4882,1
+EPL22 · Brentford v Fulham,2023-03-06,0.2503,0.24,0.5097,1
+EPL22 · AFC Bournemouth v Liverpool,2023-03-11,0.6888,0.1713,0.14,1
+EPL22 · Tottenham Hotspur v Nottingham Forest,2023-03-11,0.1125,0.194,0.6935,1
+EPL22 · Leicester City v Chelsea,2023-03-11,0.4004,0.27,0.3295,2
+EPL22 · Everton v Brentford,2023-03-11,0.4172,0.2483,0.3344,1
+EPL22 · Leeds United v Brighton and Hove Albion,2023-03-11,0.5116,0.2346,0.2539,X
+EPL22 · Crystal Palace v Manchester City,2023-03-11,0.711,0.184,0.1049,2
+EPL22 · Manchester United v Southampton,2023-03-12,0.1258,0.1866,0.6876,X
+EPL22 · Fulham v Arsenal,2023-03-12,0.6121,0.2086,0.1793,2
+EPL22 · West Ham United v Aston Villa,2023-03-12,0.2691,0.2664,0.4645,X
+EPL22 · Newcastle v Wolverhampton,2023-03-12,0.129,0.2362,0.6348,1
+EPL22 · Southampton v Brentford,2023-03-15,0.401,0.2579,0.3411,2
+EPL22 · Brighton and Hove Albion v Crystal Palace,2023-03-15,0.1177,0.2111,0.6712,1
+EPL22 · Nottingham Forest v Newcastle,2023-03-17,0.5679,0.2381,0.194,2
+EPL22 · Brentford v Leicester City,2023-03-18,0.2734,0.2363,0.4902,X
+EPL22 · Wolverhampton v Leeds United,2023-03-18,0.347,0.2769,0.376,2
+EPL22 · Aston Villa v AFC Bournemouth,2023-03-18,0.2271,0.2404,0.5325,1
+EPL22 · Southampton v Tottenham Hotspur,2023-03-18,0.5033,0.2512,0.2455,X
+EPL22 · Chelsea v Everton,2023-03-18,0.1683,0.239,0.5927,X
+EPL22 · Arsenal v Crystal Palace,2023-03-19,0.0728,0.1778,0.7494,1
+EPL22 · Manchester City v Liverpool,2023-04-01,0.1927,0.1949,0.6124,1
+EPL22 · Brighton and Hove Albion v Brentford,2023-04-01,0.2093,0.2214,0.5693,X
+EPL22 · AFC Bournemouth v Fulham,2023-04-01,0.3663,0.258,0.3757,1
+EPL22 · Arsenal v Leeds United,2023-04-01,0.1021,0.162,0.7358,1
+EPL22 · Crystal Palace v Leicester City,2023-04-01,0.3416,0.2798,0.3786,1
+EPL22 · Nottingham Forest v Wolverhampton,2023-04-01,0.3784,0.2762,0.3454,X
+EPL22 · Chelsea v Aston Villa,2023-04-01,0.2338,0.2545,0.5117,2
+EPL22 · West Ham United v Southampton,2023-04-02,0.224,0.2598,0.5162,1
+EPL22 · Newcastle v Manchester United,2023-04-02,0.3012,0.2467,0.4521,1
+EPL22 · Everton v Tottenham Hotspur,2023-04-03,0.4857,0.237,0.2773,X
+EPL22 · AFC Bournemouth v Brighton and Hove Albion,2023-04-04,0.587,0.2106,0.2023,2
+EPL22 · Leeds United v Nottingham Forest,2023-04-04,0.2151,0.2372,0.5477,1
+EPL22 · Leicester City v Aston Villa,2023-04-04,0.3296,0.2509,0.4195,2
+EPL22 · Chelsea v Liverpool,2023-04-04,0.4363,0.2435,0.3202,X
+EPL22 · West Ham United v Newcastle,2023-04-05,0.4608,0.2677,0.2715,2
+EPL22 · Manchester United v Brentford,2023-04-05,0.2262,0.2153,0.5586,1
+EPL22 · Manchester United v Everton,2023-04-08,0.1452,0.1994,0.6554,1
+EPL22 · Brentford v Newcastle,2023-04-08,0.4821,0.2438,0.2742,2
+EPL22 · Tottenham Hotspur v Brighton and Hove Albion,2023-04-08,0.4089,0.2346,0.3565,1
+EPL22 · Wolverhampton v Chelsea,2023-04-08,0.43,0.2772,0.2928,1
+EPL22 · Leicester City v AFC Bournemouth,2023-04-08,0.2247,0.2351,0.5402,2
+EPL22 · Aston Villa v Nottingham Forest,2023-04-08,0.1855,0.2326,0.5819,1
+EPL22 · Fulham v West Ham United,2023-04-08,0.3849,0.2632,0.3519,2
+EPL22 · Southampton v Manchester City,2023-04-08,0.7672,0.1494,0.0834,2
+EPL22 · Leeds United v Crystal Palace,2023-04-09,0.2862,0.2706,0.4432,2
+EPL22 · Liverpool v Arsenal,2023-04-09,0.4263,0.2266,0.3471,X
+EPL22 · Aston Villa v Newcastle,2023-04-15,0.4453,0.2591,0.2955,1
+EPL22 · Southampton v Crystal Palace,2023-04-15,0.3388,0.2894,0.3718,2
+EPL22 · Wolverhampton v Brentford,2023-04-15,0.4041,0.2593,0.3366,1
+EPL22 · Everton v Fulham,2023-04-15,0.2937,0.2558,0.4505,2
+EPL22 · Chelsea v Brighton and Hove Albion,2023-04-15,0.3786,0.2609,0.3605,2
+EPL22 · Tottenham Hotspur v AFC Bournemouth,2023-04-15,0.1595,0.2042,0.6363,2
+EPL22 · Manchester City v Leicester City,2023-04-15,0.0427,0.104,0.8533,1
+EPL22 · West Ham United v Arsenal,2023-04-16,0.5821,0.2206,0.1973,X
+EPL22 · Nottingham Forest v Manchester United,2023-04-16,0.6007,0.2143,0.185,2
+EPL22 · Leeds United v Liverpool,2023-04-17,0.591,0.1961,0.2128,2
+EPL22 · Arsenal v Southampton,2023-04-21,0.0808,0.1541,0.7651,X
+EPL22 · Fulham v Leeds United,2023-04-22,0.331,0.2392,0.4298,1
+EPL22 · Leicester City v Wolverhampton,2023-04-22,0.2147,0.2506,0.5347,1
+EPL22 · Liverpool v Nottingham Forest,2023-04-22,0.076,0.1384,0.7857,1
+EPL22 · Crystal Palace v Everton,2023-04-22,0.2482,0.2641,0.4877,X
+EPL22 · Brentford v Aston Villa,2023-04-22,0.3486,0.2542,0.3972,X
+EPL22 · Newcastle v Tottenham Hotspur,2023-04-23,0.2263,0.2262,0.5475,1
+EPL22 · AFC Bournemouth v West Ham United,2023-04-23,0.4347,0.2549,0.3104,2
+EPL22 · Wolverhampton v Crystal Palace,2023-04-25,0.3514,0.2993,0.3494,1
+EPL22 · Aston Villa v Fulham,2023-04-25,0.2115,0.2378,0.5507,1
+EPL22 · Leeds United v Leicester City,2023-04-25,0.3659,0.2399,0.3942,X
+EPL22 · Nottingham Forest v Brighton and Hove Albion,2023-04-26,0.6379,0.1989,0.1632,1
+EPL22 · West Ham United v Liverpool,2023-04-26,0.5072,0.222,0.2708,2
+EPL22 · Chelsea v Brentford,2023-04-26,0.3172,0.259,0.4238,2
+EPL22 · Manchester City v Arsenal,2023-04-26,0.1904,0.1876,0.622,1
+EPL22 · Southampton v AFC Bournemouth,2023-04-27,0.2847,0.2547,0.4606,2
+EPL22 · Everton v Newcastle,2023-04-27,0.5609,0.2269,0.2122,2
+EPL22 · Tottenham Hotspur v Manchester United,2023-04-27,0.434,0.2241,0.3419,X
+EPL22 · Crystal Palace v West Ham United,2023-04-29,0.3148,0.2848,0.4003,1
+EPL22 · Brighton and Hove Albion v Wolverhampton,2023-04-29,0.1405,0.2031,0.6564,1
+EPL22 · Brentford v Nottingham Forest,2023-04-29,0.2079,0.2252,0.5669,1
+EPL22 · Fulham v Manchester City,2023-04-30,0.7635,0.1487,0.0878,2
+EPL22 · AFC Bournemouth v Leeds United,2023-04-30,0.4131,0.2424,0.3446,1
+EPL22 · Manchester United v Aston Villa,2023-04-30,0.2544,0.2368,0.5088,1
+EPL22 · Newcastle v Southampton,2023-04-30,0.0978,0.182,0.7202,1
+EPL22 · Liverpool v Tottenham Hotspur,2023-04-30,0.1837,0.1807,0.6356,1
+EPL22 · Leicester City v Everton,2023-05-01,0.233,0.2387,0.5283,X
+EPL22 · Arsenal v Chelsea,2023-05-02,0.223,0.2265,0.5505,1
+EPL22 · Liverpool v Fulham,2023-05-03,0.1272,0.1716,0.7013,1
+EPL22 · Manchester City v West Ham United,2023-05-03,0.0607,0.1262,0.8132,1
+EPL22 · Brighton and Hove Albion v Manchester United,2023-05-04,0.2885,0.221,0.4905,1
+EPL22 · Manchester City v Leeds United,2023-05-06,0.0501,0.102,0.8478,1
+EPL22 · Wolverhampton v Aston Villa,2023-05-06,0.4116,0.2775,0.3109,1
+EPL22 · AFC Bournemouth v Chelsea,2023-05-06,0.422,0.2589,0.3191,2
+EPL22 · Tottenham Hotspur v Crystal Palace,2023-05-06,0.3299,0.2473,0.4228,1
+EPL22 · Liverpool v Brentford,2023-05-06,0.1844,0.1945,0.6211,1
+EPL22 · Newcastle v Arsenal,2023-05-07,0.3487,0.2251,0.4262,2
+EPL22 · West Ham United v Manchester United,2023-05-07,0.4532,0.2377,0.3091,1
+EPL22 · Fulham v Leicester City,2023-05-08,0.3836,0.2547,0.3616,1
+EPL22 · Brighton and Hove Albion v Everton,2023-05-08,0.1515,0.1867,0.6618,2
+EPL22 · Nottingham Forest v Southampton,2023-05-08,0.262,0.2611,0.477,1
+EPL22 · Leeds United v Newcastle,2023-05-13,0.5564,0.2136,0.23,X
+EPL22 · Manchester United v Wolverhampton,2023-05-13,0.103,0.187,0.71,1
+EPL22 · Chelsea v Nottingham Forest,2023-05-13,0.1769,0.2224,0.6007,X
+EPL22 · Southampton v Fulham,2023-05-13,0.3765,0.2574,0.3661,2
+EPL22 · Crystal Palace v AFC Bournemouth,2023-05-13,0.2841,0.2632,0.4527,1
+EPL22 · Aston Villa v Tottenham Hotspur,2023-05-13,0.3206,0.247,0.4325,1
+EPL22 · Brentford v West Ham United,2023-05-14,0.3344,0.2522,0.4134,1
+EPL22 · Everton v Manchester City,2023-05-14,0.7693,0.1413,0.0894,2
+EPL22 · Arsenal v Brighton and Hove Albion,2023-05-14,0.2716,0.2057,0.5227,2
+EPL22 · Leicester City v Liverpool,2023-05-15,0.5599,0.2016,0.2385,2
+EPL22 · Newcastle v Brighton and Hove Albion,2023-05-18,0.2607,0.2207,0.5186,1
+EPL22 · Tottenham Hotspur v Brentford,2023-05-20,0.3708,0.236,0.3931,2
+EPL22 · Liverpool v Aston Villa,2023-05-20,0.1543,0.2061,0.6396,X
+EPL22 · Wolverhampton v Everton,2023-05-20,0.4083,0.2619,0.3298,X
+EPL22 · Fulham v Crystal Palace,2023-05-20,0.3463,0.2818,0.3719,X
+EPL22 · AFC Bournemouth v Manchester United,2023-05-20,0.6245,0.2017,0.1738,2
+EPL22 · Nottingham Forest v Arsenal,2023-05-20,0.6092,0.1936,0.1972,1
+EPL22 · West Ham United v Leeds United,2023-05-21,0.3119,0.2373,0.4508,1
+EPL22 · Brighton and Hove Albion v Southampton,2023-05-21,0.2363,0.2158,0.5479,1
+EPL22 · Manchester City v Chelsea,2023-05-21,0.2267,0.2275,0.5458,1
+EPL22 · Newcastle v Leicester City,2023-05-22,0.189,0.2005,0.6105,X
+EPL22 · Brighton and Hove Albion v Manchester City,2023-05-24,0.4603,0.2225,0.3173,X
+EPL22 · Manchester United v Chelsea,2023-05-25,0.2529,0.2481,0.499,1
+EPL22 · Leicester City v West Ham United,2023-05-28,0.3154,0.2434,0.4412,1
+EPL22 · Chelsea v Newcastle,2023-05-28,0.4073,0.2511,0.3417,X
+EPL22 · Manchester United v Fulham,2023-05-28,0.2891,0.2324,0.4785,1
+EPL22 · Crystal Palace v Nottingham Forest,2023-05-28,0.2621,0.2584,0.4795,X
+EPL22 · Arsenal v Wolverhampton,2023-05-28,0.2313,0.2274,0.5414,1
+EPL22 · Southampton v Liverpool,2023-05-28,0.5196,0.2191,0.2613,X
+EPL22 · Leeds United v Tottenham Hotspur,2023-05-28,0.4577,0.2186,0.3238,2
+EPL22 · Everton v AFC Bournemouth,2023-05-28,0.1997,0.2195,0.5809,1
+EPL22 · Aston Villa v Brighton and Hove Albion,2023-05-28,0.3743,0.2485,0.3771,1
+EPL22 · Brentford v Manchester City,2023-05-28,0.4847,0.2322,0.2831,1

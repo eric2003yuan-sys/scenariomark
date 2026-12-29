@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scenariomark"
-version = "0.4.0"
+version = "0.5.0"
 description = "Diagnose three-scenario forecasts, review evidence and compare revisions offline."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -26,7 +26,7 @@ scenariomark = "scenariomark.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-scenariomark = ["review.html", "review_notes.js", "review_example.jsonl", "report.html", "report.css", "report.js", "py.typed"]
+scenariomark = ["diagnosis.html", "diagnosis.js", "review.html", "review_notes.js", "review_example.jsonl", "report.html", "report.css", "report.js", "py.typed"]
 
 [tool.ruff]
 line-length = 99
@@ -42,6 +42,7 @@ python_version = "3.10"
 Homepage = "https://github.com/eric2003yuan-sys/scenariomark"
 Demo = "https://eric2003yuan-sys.github.io/scenariomark/"
 Issues = "https://github.com/eric2003yuan-sys/scenariomark/issues"
-Documentation = "https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md"
+Documentation = "https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md"
+Diagnosis = "https://eric2003yuan-sys.github.io/scenariomark/diagnosis.html"
 Review = "https://eric2003yuan-sys.github.io/scenariomark/review.html"
 Calibration = "https://eric2003yuan-sys.github.io/scenariomark/calibration.html"

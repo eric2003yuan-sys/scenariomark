@@ -1,12 +1,35 @@
 # ScenarioMark
 
-[**Try a review**](https://eric2003yuan-sys.github.io/scenariomark/review.html) · [Check calibration](https://eric2003yuan-sys.github.io/scenariomark/calibration.html) · [Compare two versions](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) · [Case study](https://eric2003yuan-sys.github.io/scenariomark/case.html) · [Documentation](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md)
+[**Try the diagnosis**](https://eric2003yuan-sys.github.io/scenariomark/diagnosis.html#rules) · [Manifold](https://eric2003yuan-sys.github.io/scenariomark/markets.html) · [Football CSV](https://eric2003yuan-sys.github.io/scenariomark/football.html) · [Calibration](https://eric2003yuan-sys.github.io/scenariomark/calibration.html) · [Documentation](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md)
 
-**Which forecasts need a second look?** Find probabilities that do not add up, targets in different units and revisions scored against different outcomes. Run a check before results arrive, then reconcile the scores when they do.
+**Did the correction hold up?** Trace the error in one forecast history. Find the outcome that drove the change, check how much the scoring rule mattered and inspect the records where a correction made things worse.
 
-Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Release notes](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.4.0) · [Send feedback](https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md)
+Python 3.10+ · No runtime dependencies · [MIT software](https://github.com/eric2003yuan-sys/scenariomark/blob/main/LICENSE) · [PyPI](https://pypi.org/project/scenariomark/) · [Release notes](https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.5.0) · [Report a trial](https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md)
 
-## Try v0.4 in one minute
+## Try 0.5 in one minute
+
+In a fictional delivery history, shifting 10 percentage points from late to on time helped in the first month and hurt in the next two. Each month has 70 matched forecasts. [Inspect the revision](https://eric2003yuan-sys.github.io/scenariomark/diagnosis.html#rules), [change the settlement definition](https://eric2003yuan-sys.github.io/scenariomark/diagnosis.html#regrading) or run the same report locally.
+
+```sh
+python -m pip install -U scenariomark
+scenariomark diagnose --example --html diagnosis.html --save-input parcels.jsonl --save-plan plan.json
+scenariomark diagnose parcels.jsonl --plan plan.json --html replay.html --json evidence.json
+```
+
+Open `diagnosis.html`. Select **Transfer to on time**, group by **scan**, then inspect the records with negative savings. Positive savings mean lower error. Reported earlier estimates, interval bounds and simulations stay separate. [Input format, examples and limits](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md).
+
+## Start with your own file
+
+| What you have | What you can check |
+|---|---|
+| [A dated YES forecast log and Manifold JSON](https://eric2003yuan-sys.github.io/scenariomark/markets.html#paste) | Join local market resolutions, exclude late updates and compare your first and last eligible estimates. [One real resolution with a fictional log](https://eric2003yuan-sys.github.io/scenariomark/markets.html#how). |
+| [A football match CSV](https://eric2003yuan-sys.github.io/scenariomark/football.html#paste) | Score 1/X/2 probabilities by match month or competition. [Reproduce a 380-match example](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/football.md). |
+| [One three-way history](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md) | Run `diagnose` to inspect changes by issue period, outcome and segment. Supply earlier probabilities or regraded observations when available. |
+
+The Manifold and football importers are browser tools. [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.5.0/ScenarioMark-trial-0.5.0.zip) to use them without a server. The bundled market examples are fictional. Market data is never fetched automatically.
+
+## Review inputs before settlement
+
 
 ```sh
 python -m pip install -U scenariomark
@@ -31,11 +54,11 @@ scenariomark review deliveries.jsonl --html inspection.html --json review.json
 | Monthly calibration summaries | [Inspect a band](https://eric2003yuan-sys.github.io/scenariomark/calibration.html) in a [summary CSV](https://eric2003yuan-sys.github.io/scenariomark/calibration.csv) or load several monthly JSON scorecards. Missing mean forecasts produce a range of possible gaps. [Formats and limits](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/calibration.md) |
 | Two three-way forecast snapshots | [Paste a table](https://eric2003yuan-sys.github.io/scenariomark/compare.html#paste) with the [nine-column template](https://eric2003yuan-sys.github.io/scenariomark/template.csv). Choose **Load a small example**, then **Compare rows** to see why two of four orders qualify. |
 | Python notebook | [Run four orders in Colab](https://colab.research.google.com/github/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb) or [read the notebook](https://github.com/eric2003yuan-sys/scenariomark/blob/main/examples/first-comparison.ipynb). Use synthetic data on hosted runtimes. |
-| Offline work | [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.4.0/ScenarioMark-trial-0.4.0.zip), extract it and open `index.html`. |
+| Offline work | [Download the offline kit](https://github.com/eric2003yuan-sys/scenariomark/releases/download/v0.5.0/ScenarioMark-trial-0.5.0.zip), extract it and open `index.html`. |
 
 The browser tools run locally. No account, upload or analytics scripts. Your reports and exports can contain sensitive information. Keep them private. To share feedback, tell us which input format you tried and what you would use again. Please use fictional rows.
 
-[![Forecast checks for probability totals, units and settlement rules](https://raw.githubusercontent.com/eric2003yuan-sys/scenariomark/main/docs/preview.png)](https://eric2003yuan-sys.github.io/scenariomark/)
+[![Forecast correction example and diagnostic tools](https://raw.githubusercontent.com/eric2003yuan-sys/scenariomark/main/docs/preview.png)](https://eric2003yuan-sys.github.io/scenariomark/)
 
 ## Compare a public example
 
@@ -66,8 +89,14 @@ from pathlib import Path
 from scenariomark import compare_csv
 
 folder = Path("examples/league")
-result = compare_csv(folder / "A.csv", folder / "B.csv", folder / "outcomes.csv",
-                     low=-1, high=1, allow_rounding=True)
+result = compare_csv(
+    folder / "A.csv",
+    folder / "B.csv",
+    folder / "outcomes.csv",
+    low=-1,
+    high=1,
+    allow_rounding=True,
+)
 print(result["summary"]["paired"])  # 380
 ```
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-->
+<title><!--TITLE--> · ScenarioMark</title>
+<meta name="description" content="<!--DESC-->">
+<meta property="og:title" content="<!--TITLE-->">
+<meta property="og:description" content="<!--DESC-->">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/<!--PAGE-->.png">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/<!--PAGE-->.html">
+<style>/* THEME */</style>
+</head>
+<body>
+<!--NAV-->
+<main class="wrap">
+<section class="mast">
+  <p class="kicker"><!--EYEBROW--></p>
+  <h1><!--TITLE--></h1>
+  <p class="lede"><!--DESC--></p>
+  <div class="actions">
+    <button id="open" class="primary" aria-controls="paste" aria-expanded="false"><!--PRIMARY--></button>
+    <a class="button" href="<!--CSV-->" download>Download sample CSV</a>
+    <a href="#how">How it works</a>
+    <button class="quiet" id="demo">Reset example</button>
+  </div>
+  <small>No login or upload. The examples work offline. Files and pasted rows stay in this tab.</small>
+</section>
+<noscript><p class="nojs">Enable JavaScript to calculate the results locally.</p></noscript>
+<section class="panel" id="paste" hidden>
+  <div class="row"><h2>Use your own records</h2><button id="clear">Clear inputs</button></div>
+  <p class="hint"><!--HELP--></p>
+  <div class="inputGrid">
+    <div><div class="row"><label for="csv"><!--CSVLABEL--></label><input aria-label="Choose forecast file" type="file" id="csvFile" accept=".csv,.tsv,.txt"></div>
+      <textarea id="csv" autocomplete="off" spellcheck="false" placeholder="<!--PLACE-->"></textarea>
+    </div>
+<!--SECOND-->
+  </div>
+  <div class="actions"><button class="primary" id="run">Run check</button><button id="fill">Fill example</button><!--EXTRA--></div>
+  <small>Use UTF-8. Keep one record per line. Each input can contain up to 50,000 records or 8 MB.</small>
+</section>
+<p role="alert" id="error" hidden></p>
+<div id="results">
+  <div class="row strip"><div><span class="pill" id="source"></span><span id="context" class="small"></span></div><!--CONTROL--></div>
+  <section id="score" class="score" aria-label="Summary"></section>
+  <section class="panel" id="effect">
+    <div class="row"><h2><!--EFFECT--></h2><span id="kind" class="kicker"></span></div>
+    <p id="finding" class="hint" aria-live="polite"></p>
+    <div class="scroll"><table><thead id="topHead"></thead><tbody id="topRows"></tbody></table></div>
+    <p class="fine" id="support"></p>
+  </section>
+  <section class="panel" id="series">
+    <div class="row"><h2><!--SERIES--></h2><!--GROUP--></div>
+    <div class="scroll"><table><thead id="timeHead"></thead><tbody id="timeRows"></tbody></table></div>
+    <p class="fine"><!--NOTE--></p>
+  </section>
+  <section class="panel" id="audit">
+    <div class="row"><h2>Inspect the records</h2><button id="save">Save local JSON ↓</button></div>
+    <div class="actions filters">
+      <label>Show <select id="view"></select></label>
+      <label>Search <input type="search" id="find" autocomplete="off" placeholder="ID or date"></label>
+    </div>
+    <p class="fine" id="detail"></p>
+    <div class="scroll"><table><thead id="rowHead"></thead><tbody id="rowList"></tbody></table></div>
+    <div class="row spacer"><small id="showing"></small><div class="actions"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+    <small>Exports include input identifiers and results. Keep them private. No export is sent to ScenarioMark.</small>
+  </section>
+</div>
+<section class="panel guide" id="how">
+  <h2>How it works</h2>
+  <!--GUIDE-->
+</section>
+<section class="panel guide">
+  <div class="row"><h2>Did this work with your export?</h2><a class="button" rel="noreferrer" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md&amp;title=<!--KIND-->%20import%20feedback">Share feedback ↗</a></div>
+  <p>Tell us the file format, what you had to change and whether you would run this again. Leave out real IDs, forecasts, account details and full files.</p>
+  <p><a href="diagnosis.html">Try the full three-way diagnosis</a> · <a href="calibration.html">Check a probability band</a> · <a href="forward.html">Test a monthly correction</a></p>
+</section>
+</main>
+<!--FOOT-->
+<script type="application/json" id="examples"><!--FIXTURE--></script>
+<script>
+/* MODULES */
+</script>
+</body>
+</html>

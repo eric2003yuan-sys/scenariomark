@@ -1,0 +1,63 @@
+[
+  {
+    "id": "orchard",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1738324800000,
+    "isResolved": true,
+    "resolution": "YES",
+    "resolutionTime": 1738396800000
+  },
+  {
+    "id": "bridge",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1740243600000,
+    "isResolved": true,
+    "resolution": "NO",
+    "resolutionTime": 1740157200000
+  },
+  {
+    "id": "parcel",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1741780800000,
+    "isResolved": true,
+    "resolution": "YES",
+    "resolutionTime": 1741780800000
+  },
+  {
+    "id": "tide",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1741975200000,
+    "isResolved": true,
+    "resolution": "NO",
+    "resolutionTime": 1741975200000
+  },
+  {
+    "id": "open",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1746100800000,
+    "isResolved": false
+  },
+  {
+    "id": "void",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1738368000000,
+    "isResolved": true,
+    "resolution": "CANCEL",
+    "resolutionTime": 1738368000000
+  },
+  {
+    "id": "partial",
+    "outcomeType": "BINARY",
+    "createdTime": 1735689600000,
+    "closeTime": 1738368000000,
+    "isResolved": true,
+    "resolution": "MKT",
+    "resolutionTime": 1738368000000
+  }
+]

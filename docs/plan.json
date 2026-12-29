@@ -1,0 +1,43 @@
+{
+  "periods": [
+    {
+      "name": "Month 1",
+      "start": "2025-01-01T08:00:00+00:00"
+    },
+    {
+      "name": "Month 2",
+      "start": "2025-02-01T08:00:00+00:00"
+    },
+    {
+      "name": "Month 3",
+      "start": "2025-03-01T08:00:00+00:00"
+    }
+  ],
+  "expected_counts": {
+    "Month 1": 72,
+    "Month 2": 72,
+    "Month 3": 72
+  },
+  "rules": [
+    {
+      "name": "Equal-weight blend",
+      "kind": "smooth",
+      "amount": 0.12
+    },
+    {
+      "name": "Stress the late tail",
+      "kind": "transfer",
+      "amount": 0.05,
+      "from": "middle",
+      "to": "high"
+    },
+    {
+      "name": "Raise a small tail",
+      "kind": "shift",
+      "low": 0.1,
+      "high": 0.2,
+      "role": "low",
+      "amount": 0.05
+    }
+  ]
+}

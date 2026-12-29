@@ -39,7 +39,11 @@ def verify(page, base):
 
     visit("index.html")
     fit()
-    for i, label in enumerate(["ETA-07", "ETA-06", "ETA-08"]):
+    s("#inspect").click()
+    expect(s("#ruleName")).to_contain_text("Transfer to on time")
+    expect(s("#periodRows")).to_contain_text("+0.02810")
+    fit()
+    for i, label in enumerate(["ETA-07", "ETA-06", "ETA-08"], 1):
         visit("index.html")
         s(".demo button").nth(i).click()
         s("#inspect").click()

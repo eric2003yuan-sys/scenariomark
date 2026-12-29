@@ -39,3 +39,10 @@ AGENT_WORKLOG.md
 !docs/calibration.html
 !docs/forward.html
 !examples/home-win/*.csv
+!src/scenariomark/diagnosis.html
+!docs/diagnosis.html
+!docs/markets.html
+!docs/football.html
+!docs/market-log.csv
+!docs/football.csv
+!docs/parcels.jsonl

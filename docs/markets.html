@@ -1,0 +1,1681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#103d3d">
+<title>Did your last forecast beat your first? · ScenarioMark</title>
+<meta name="description" content="Match a dated YES forecast log to Manifold resolutions. Catch updates made after close and compare revisions on the same binary markets.">
+<meta property="og:title" content="Did your last forecast beat your first?">
+<meta property="og:description" content="Match a dated YES forecast log to Manifold resolutions. Catch updates made after close and compare revisions on the same binary markets.">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/markets.png">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/markets.html">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #102f31;
+  --muted: #496461;
+  --jade: #0b715d;
+  --green: #164940;
+  --fine: #d6e1db;
+  --soft: #eaf3ec;
+  --paper: #f7f8f4;
+  --light: #fff;
+  --accent: #bf502c;
+  --lime: #bcf290;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  width: 91%;
+}
+a {
+  color: var(--jade);
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--accent);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.button,
+.file {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  background: white;
+  color: var(--ink);
+  padding: 11px 16px;
+  border: 1px solid #bccfc5;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.14s;
+}
+button:hover,
+.button:hover,
+.file:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--jade);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid #d27834;
+  outline-offset: 3px;
+}
+.primary {
+  color: white;
+  background: var(--jade);
+  border-color: var(--jade);
+}
+.primary:hover {
+  background: var(--green);
+  color: white;
+}
+.header {
+  border-bottom: 1px solid var(--fine);
+}
+.header .wrap,
+.row,
+.actions,
+.nav,
+.brand,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.row,
+.header .wrap,
+.foot {
+  justify-content: space-between;
+}
+.header .wrap {
+  min-height: 78px;
+  padding: 15px 0;
+}
+.nav {
+  gap: 19px;
+}
+.nav a,
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 580;
+  font-size: 14px;
+}
+.nav a:hover,
+.nav [aria-current="page"] {
+  color: var(--jade);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 22px;
+  gap: 10px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+}
+.brand .ver,
+.pill {
+  background: #ddf0e3;
+  color: #14624f;
+  border-radius: 6px;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0;
+  padding: 4px 7px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(34px, 4.55vw, 66px);
+  font-weight: 730;
+}
+h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+h3 {
+  font-size: 22px;
+}
+p {
+  color: var(--muted);
+}
+.kicker {
+  font: 600 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--jade);
+}
+.lede {
+  font-size: clamp(16px, 1.55vw, 19px);
+  line-height: 1.58;
+  max-width: 62ch;
+}
+.small,
+small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mono,
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--fine);
+  border-radius: 17px;
+  padding: 24px;
+  min-width: 0;
+}
+.foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--fine);
+  padding: 25px 0 36px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot .actions {
+  gap: 18px;
+}
+.nojs {
+  padding: 12px;
+  background: #fff4db;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .nav {
+    gap: 14px;
+  }
+  .header .wrap {
+    min-height: 70px;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 610px) {
+  .header .wrap {
+    gap: 12px;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .panel {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  .nav a {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .button,
+  button,
+  .file {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .foot {
+    margin-top: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    gap: 10px;
+  }
+  .header .wrap {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px 16px;
+  }
+}
+@media (max-width: 510px) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 10px;
+    justify-content: space-between;
+  }
+}
+
+.mast {
+  padding: clamp(25px, 4vw, 52px) 0 22px;
+}
+.mast h1 {
+  font-size: clamp(32px, 4vw, 56px);
+  max-width: 1020px;
+  line-height: 1.06;
+  letter-spacing: -0.052em;
+  margin: 11px 0 16px;
+}
+.mast .lede {
+  max-width: 78ch;
+}
+.mast .actions {
+  margin: 19px 0 8px;
+}
+.mast a:not(.button),
+.quiet {
+  font-size: 14px;
+  font-weight: 600;
+}
+.quiet {
+  color: var(--jade);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  color: inherit;
+  background: #fff;
+  border: 1px solid #c1d3cb;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 14px;
+  max-width: 100%;
+}
+input[type="file"] {
+  padding: 6px;
+  max-width: min(240px, 100%);
+  font-size: 13px;
+}
+.inputGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  margin: 16px 0;
+}
+.inputGrid > div {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  min-height: 138px;
+  margin: 10px 0 0;
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+  overflow: auto;
+}
+.panel {
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: clamp(21px, 2.15vw, 28px);
+}
+.hint {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.fine,
+.guide p,
+.guide li {
+  font-size: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 100ch;
+}
+.guide p,
+.guide ol {
+  overflow-wrap: anywhere;
+}
+.guide ol {
+  padding-left: 19px;
+}
+#paste small,
+#audit > small {
+  display: block;
+  margin-top: 12px;
+}
+#error {
+  overflow-wrap: anywhere;
+  border-left: 4px solid #ad4324;
+  border-radius: 8px;
+  color: #823314;
+  margin: 0 0 18px;
+  background: #fff0e6;
+  padding: 13px 18px;
+}
+.strip {
+  margin: 1px 0 11px;
+}
+#context {
+  margin-left: 8px;
+}
+.score {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #103e3f;
+  padding: 22px 0;
+  gap: 12px 0;
+  border-radius: 17px;
+  margin-bottom: 19px;
+}
+.score > div {
+  padding: 0 24px;
+}
+.score > div + div {
+  border-left: 1px solid #416262;
+}
+.score span,
+.score small {
+  color: #d2e8e0;
+  font-size: 13px;
+  line-height: 1.45;
+  display: block;
+}
+.score b {
+  display: block;
+  color: #c1ef98;
+  font-size: clamp(23px, 2.45vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  margin: 3px 0;
+}
+.scroll {
+  overflow: auto;
+  max-width: 100%;
+  margin: 15px 0 3px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 11px 14px;
+  border-bottom: 1px solid #dfebe6;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  font-size: 12px;
+  color: #456460;
+  background: #f0f5f0;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td:first-child {
+  font-weight: 600;
+}
+tr:hover td {
+  background: #f6fbf6;
+}
+.bad {
+  color: #aa421c;
+  font-weight: 650;
+}
+.good {
+  color: #096349;
+  font-weight: 650;
+}
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.track i {
+  display: block;
+  height: 9px;
+  background: #549d80;
+  border-radius: 8px;
+}
+.track b {
+  font-weight: 550;
+  min-width: 62px;
+}
+.track.fail i {
+  background: #d68156;
+}
+.spacer,
+.filters {
+  margin-top: 17px;
+}
+#detail {
+  color: #174a40;
+  padding: 12px 16px;
+  background: #edf6ef;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  max-width: none;
+}
+#rowList button {
+  border: 0;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #076551;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  max-width: 36ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+@media (max-width: 740px) {
+  .score {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+  .score > div {
+    padding: 0 15px;
+  }
+  .score > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .panel .hint {
+    font-size: 15px;
+  }
+  td,
+  th {
+    padding: 9px 10px;
+  }
+  #context {
+    display: block;
+    margin: 6px 0 0;
+  }
+}
+@media (max-width: 390px) {
+  .score b {
+    font-size: 20px;
+  }
+  .score span,
+  .score small {
+    font-size: 12px;
+  }
+  .score > div {
+    padding: 0 9px;
+  }
+  .mast .actions {
+    gap: 8px;
+  }
+  .mast h1 {
+    font-size: 32px;
+  }
+}
+
+.score b.decline {
+  color: #ffb78e;
+}
+</style>
+</head>
+<body>
+<header class="header"><div class="wrap">
+<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><rect fill="#124a42" width="32" height="32" rx="8"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark<span class="ver">v0.5</span></a>
+<nav class="nav" aria-label="Main"><a href="diagnosis.html">Diagnose</a><a href="review.html">Review</a><a href="calibration.html">Calibration</a><a href="compare.html">Compare</a><a href="markets.html" aria-current="page">Manifold</a><a href="football.html">Football</a><a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="mast">
+  <p class="kicker">Prediction markets · Manifold</p>
+  <h1>Did your last forecast beat your first?</h1>
+  <p class="lede">Match a dated YES forecast log to Manifold resolutions. Catch updates made after close and compare revisions on the same binary markets.</p>
+  <div class="actions">
+    <button id="open" class="primary" aria-controls="paste" aria-expanded="false">Check my markets</button>
+    <a class="button" href="market-log.csv" download>Download sample CSV</a>
+    <a href="#how">How it works</a>
+    <button class="quiet" id="demo">Reset example</button>
+  </div>
+  <small>No login or upload. The examples work offline. Files and pasted rows stay in this tab.</small>
+</section>
+<noscript><p class="nojs">Enable JavaScript to calculate the results locally.</p></noscript>
+<section class="panel" id="paste" hidden>
+  <div class="row"><h2>Use your own records</h2><button id="clear">Clear inputs</button></div>
+  <p class="hint">Use a CSV or paste spreadsheet rows with a header. For the second input use a Manifold market JSON response or an array of responses. <a href="market-example.json" download>Download example JSON</a>.</p>
+  <div class="inputGrid">
+    <div><div class="row"><label for="csv">1 · Your forecast log</label><input aria-label="Choose forecast file" type="file" id="csvFile" accept=".csv,.tsv,.txt"></div>
+      <textarea id="csv" autocomplete="off" spellcheck="false" placeholder="market_id,forecasted_at,p_yes"></textarea>
+    </div>
+<div><div class="row"><label for="json">2 · Manifold market JSON</label><input type="file" id="jsonFile" accept=".json" aria-label="Choose market JSON"></div><textarea spellcheck="false" autocomplete="off" id="json" placeholder="Paste a market object or an array"></textarea></div>
+  </div>
+  <div class="actions"><button class="primary" id="run">Run check</button><button id="fill">Fill example</button><a href="#how">Try one real resolution</a></div>
+  <small>Use UTF-8. Keep one record per line. Each input can contain up to 50,000 records or 8 MB.</small>
+</section>
+<p role="alert" id="error" hidden></p>
+<div id="results">
+  <div class="row strip"><div><span class="pill" id="source"></span><span id="context" class="small"></span></div><label>Lead time <select id="lead"><option value="0">Before cutoff</option><option value="24">At least 24 hours</option><option value="168">At least 7 days</option></select></label></div>
+  <section id="score" class="score" aria-label="Summary"></section>
+  <section class="panel" id="effect">
+    <div class="row"><h2>First and last estimates</h2><span id="kind" class="kicker"></span></div>
+    <p id="finding" class="hint" aria-live="polite"></p>
+    <div class="scroll"><table><thead id="topHead"></thead><tbody id="topRows"></tbody></table></div>
+    <p class="fine" id="support"></p>
+  </section>
+  <section class="panel" id="series">
+    <div class="row"><h2>By resolution month</h2></div>
+    <div class="scroll"><table><thead id="timeHead"></thead><tbody id="timeRows"></tbody></table></div>
+    <p class="fine">The last column compares only markets with at least two eligible forecasts. Empty months are omitted. The cutoff is the earlier of close and resolution.</p>
+  </section>
+  <section class="panel" id="audit">
+    <div class="row"><h2>Inspect the records</h2><button id="save">Save local JSON ↓</button></div>
+    <div class="actions filters">
+      <label>Show <select id="view"></select></label>
+      <label>Search <input type="search" id="find" autocomplete="off" placeholder="ID or date"></label>
+    </div>
+    <p class="fine" id="detail"></p>
+    <div class="scroll"><table><thead id="rowHead"></thead><tbody id="rowList"></tbody></table></div>
+    <div class="row spacer"><small id="showing"></small><div class="actions"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+    <small>Exports include input identifiers and results. Keep them private. No export is sent to ScenarioMark.</small>
+  </section>
+</div>
+<section class="panel guide" id="how">
+  <h2>How it works</h2>
+  <p><strong>Try a real resolution without an account.</strong> Use the market ID from the <a rel="noreferrer" target="_blank" href="https://docs.manifold.markets/api">Manifold API guide</a>. The forecast log below is fictional. No private account or trading data is needed.</p>
+<ol><li>Open the <a target="_blank" rel="noreferrer" href="https://api.manifold.markets/v0/market/3zspH9sSzMlbFQLn9GKR">public market response ↗</a> and save or copy the JSON.</li>
+<li><button id="guide">Load three fictional forecasts</button> This replaces the current inputs.</li>
+<li>Paste the response in the second box and run the check. The row at the cutoff should be excluded. Inspect the two earlier probabilities and their scores.</li></ol>
+<p><strong>For your own log</strong> use one row per forecast with the market ID, UTC issue time ending in Z and a YES probability between 0 and 1. Repeated market IDs are revisions. Equal issue times on a single market stop the import. Choose a lead time above to hold out late forecasts.</p>
+<p>Use a saved <code>GET /v0/market/[ID]</code> response or an array of Manifold market objects, including the market ID, type, creation, close, resolution time and status. Keep timestamps in milliseconds. Only resolved BINARY markets with a YES or NO result qualify. Missing markets, unresolved, cancelled, fractional and nonbinary outcomes are listed separately.</p>
+<p>Binary Brier is (forecast − outcome)², where YES is 1 and NO is 0. Each scored market counts once. No market price is substituted for your forecasts. This tool reads local exports. It does not connect to a trading account or fetch data automatically. <a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/markets.md">Format and checks ↗</a></p>
+</section>
+<section class="panel guide">
+  <div class="row"><h2>Did this work with your export?</h2><a class="button" rel="noreferrer" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md&amp;title=Manifold%20import%20feedback">Share feedback ↗</a></div>
+  <p>Tell us the file format, what you had to change and whether you would run this again. Leave out real IDs, forecasts, account details and full files.</p>
+  <p><a href="diagnosis.html">Try the full three-way diagnosis</a> · <a href="calibration.html">Check a probability band</a> · <a href="forward.html">Test a monthly correction</a></p>
+</section>
+</main>
+<footer class="wrap foot"><span>ScenarioMark 0.5.0 · MIT software · Built by eric</span><div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md">Docs</a><a href="https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.5.0">Release</a><a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Give feedback</a><a href="https://pypi.org/project/scenariomark/">PyPI</a></div></footer>
+<script type="application/json" id="examples">{"csv": "market_id,forecasted_at,p_yes\norchard,2025-01-02T09:00:00Z,0.35\norchard,2025-01-31T08:00:00Z,0.75\nbridge,2025-02-02T15:00:00Z,0.20\nbridge,2025-02-19T14:00:00Z,0.80\nbridge,2025-02-21T17:00:00Z,0.01\nparcel,2025-03-01T00:00:00Z,0.65\nparcel,2025-03-11T14:00:00Z,0.55\ntide,2025-03-02T20:00:00Z,0.35\nopen,2025-03-01T11:00:00Z,0.40\nvoid,2025-01-21T08:00:00Z,0.55\npartial,2025-01-22T12:00:00Z,0.50\nunknown,2025-01-30T08:00:00Z,0.30\n", "json": "[\n  {\n    \"id\": \"orchard\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1738324800000,\n    \"isResolved\": true,\n    \"resolution\": \"YES\",\n    \"resolutionTime\": 1738396800000\n  },\n  {\n    \"id\": \"bridge\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1740243600000,\n    \"isResolved\": true,\n    \"resolution\": \"NO\",\n    \"resolutionTime\": 1740157200000\n  },\n  {\n    \"id\": \"parcel\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1741780800000,\n    \"isResolved\": true,\n    \"resolution\": \"YES\",\n    \"resolutionTime\": 1741780800000\n  },\n  {\n    \"id\": \"tide\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1741975200000,\n    \"isResolved\": true,\n    \"resolution\": \"NO\",\n    \"resolutionTime\": 1741975200000\n  },\n  {\n    \"id\": \"open\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1746100800000,\n    \"isResolved\": false\n  },\n  {\n    \"id\": \"void\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1738368000000,\n    \"isResolved\": true,\n    \"resolution\": \"CANCEL\",\n    \"resolutionTime\": 1738368000000\n  },\n  {\n    \"id\": \"partial\",\n    \"outcomeType\": \"BINARY\",\n    \"createdTime\": 1735689600000,\n    \"closeTime\": 1738368000000,\n    \"isResolved\": true,\n    \"resolution\": \"MKT\",\n    \"resolutionTime\": 1738368000000\n  }\n]\n", "guide": "market_id,forecasted_at,p_yes\n3zspH9sSzMlbFQLn9GKR,2022-07-01T12:00:00Z,0.65\n3zspH9sSzMlbFQLn9GKR,2022-10-01T12:00:00Z,0.25\n3zspH9sSzMlbFQLn9GKR,2022-11-08T07:59:00Z,0.01\n", "label": "Fictional markets", "type": "markets", "primary": "Check my markets"}</script>
+<script>
+function parseDelimited(text, header, separator, tableName) {
+  const fail = (msg) => {
+    throw Error(tableName + ": " + msg);
+  };
+  const raw = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
+  const records = [];
+  for (let j = 0; j < raw.length; j++) {
+    if (!raw[j].length) continue;
+    const cells = [];
+    let v = "",
+      quoted = false,
+      ended = false;
+    for (let i = 0; i < raw[j].length; i++) {
+      const c = raw[j][i];
+      if (quoted) {
+        if (c !== '"') v += c;
+        else if (raw[j][i + 1] === '"') {
+          i++;
+          v += '"';
+        } else {
+          quoted = false;
+          ended = true;
+        }
+      } else if (c === separator) {
+        cells.push(v);
+        v = "";
+        ended = false;
+      } else if (c === '"' && !v && !ended) {
+        quoted = true;
+      } else if (c === '"' || ended)
+        fail("Malformed quotes on line " + (j + 1));
+      else v += c;
+    }
+    if (quoted) fail("Multiline fields are not supported. Line " + (j + 1));
+    cells.push(v);
+    if (
+      !records.length &&
+      (cells.join(",") !== header || cells.length !== header.split(",").length)
+    )
+      fail("Expected header " + header);
+    cells.line = j + 1;
+    records.push(cells);
+  }
+  if (!records.length) fail("Missing header");
+  return records.slice(1);
+}
+
+/* Offline scoring for the two worked examples. All user data stays in memory. */
+"use strict";
+const ForecastTrial = (() => {
+  const max = 8 * 1024 * 1024;
+  function check(ok, why) {
+    if (!ok) throw Error(why);
+  }
+  function clean(value, name) {
+    check(
+      typeof value === "string" &&
+        value.trim() &&
+        value === value.trim() &&
+        value.length <= 180 &&
+        !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value),
+      "Check " + name + ". Use nonempty text without outer spaces.",
+    );
+    return value;
+  }
+  function number(s, name) {
+    check(
+      typeof s === "string" && /^(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)$/.test(s),
+      "Check " + name + ". Use a decimal probability from 0 to 1.",
+    );
+    const z = Number(s);
+    check(Number.isFinite(z) && z >= 0 && z <= 1, "Check " + name);
+    return z;
+  }
+  function time(s, name, day = false) {
+    const re = day
+      ? /^\d{4}-\d{2}-\d{2}$/
+      : /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?Z$/;
+    const v = Date.parse(s);
+    check(
+      re.test(s) &&
+        Number.isFinite(v) &&
+        new Date(v).toISOString().slice(0, 10) === s.slice(0, 10),
+      "Invalid " +
+        name +
+        ". " +
+        (day ? "Use YYYY-MM-DD." : "Use a UTC time like 2025-04-10T12:00:00Z."),
+    );
+    return v;
+  }
+  function table(text, formats) {
+    check(
+      typeof text === "string" && text.length <= max,
+      "Use one table up to 8 MB.",
+    );
+    const raw = text.replace(/^\uFEFF/, "").replace(/^(?:\r\n?|\n)+/, "");
+    const line = raw.split(/\r?\n|\r/, 1)[0];
+    const sep = line.includes("\t") ? "\t" : ",";
+    const head = line
+      .split(sep)
+      .map((t) => t.replace(/^"([^"]*)"$/, "$1"))
+      .join(",");
+    check(
+      formats.includes(head),
+      "Unexpected header. Use the template, including its header row.",
+    );
+    const data = parseDelimited(raw, head, sep, "Table");
+    check(
+      data.length && data.length <= 50000,
+      "Use 1 to 50,000 records with a header.",
+    );
+    return [head, data];
+  }
+  const avg = (a) =>
+    a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const groups = (data, key) => {
+    const g = new Map();
+    for (const r of data) {
+      const k = key(r);
+      if (!g.has(k)) g.set(k, []);
+      g.get(k).push(r);
+    }
+    return [...g.entries()].sort((a, b) =>
+      a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0,
+    );
+  };
+  const iso = (t) => new Date(t).toISOString();
+  const month = (t) => iso(t).slice(0, 7);
+  const firstHeader = "market_id,forecasted_at,p_yes";
+  const matchHeader = "event_id,event_date,p_away,p_draw,p_home,result";
+  const nativeHeader =
+    "fixture_id,kickoff_utc,league,league_slug,country,home_team,away_team,home_score,away_score,result,p_home,p_draw,p_away,lambda_home,lambda_away,pick,pick_correct,model_version,match_url";
+
+  function markets(csv, json, hours = 0) {
+    check([0, 24, 168].includes(hours), "Choose a supported lead time.");
+    const [, rows] = table(csv, [firstHeader]);
+    check(
+      typeof json === "string" && json.length <= max,
+      "Use a JSON file up to 8 MB.",
+    );
+    let raw;
+    try {
+      raw = JSON.parse(json);
+    } catch {
+      throw Error(
+        "Invalid JSON. Paste a Manifold market object or an array of market objects.",
+      );
+    }
+    if (!Array.isArray(raw)) raw = [raw];
+    check(
+      raw.length > 0 && raw.length <= 50000,
+      "Provide between 1 and 50,000 market objects.",
+    );
+    const all = new Map(),
+      seen = new Set(),
+      candidates = [],
+      excluded = [];
+    for (const m of raw) {
+      check(
+        m && typeof m === "object" && !Array.isArray(m),
+        "Expected Manifold market objects.",
+      );
+      const id = clean(m.id, "market id");
+      check(
+        !all.has(id),
+        "Duplicate market ID in the resolution file. Use a single export per market.",
+      );
+      check(
+        typeof m.outcomeType === "string" && typeof m.isResolved === "boolean",
+        "Missing outcomeType or isResolved. Use the Manifold market response.",
+      );
+      all.set(id, m);
+    }
+    const ms = (t) => Number.isSafeInteger(t) && t >= 1e12 && t < 1e13;
+    const used = new Set();
+    for (const r of rows) {
+      const key = " on line " + r.line;
+      check(r.length === 3, "Expected three columns" + key + ".");
+      const id = clean(r[0], "market_id" + key);
+      const t = time(r[1], "forecasted_at" + key);
+      const p = number(r[2], "p_yes" + key);
+      const token = JSON.stringify([id, t]);
+      check(
+        !seen.has(token),
+        "Duplicate market and issue time" +
+          key +
+          ". Give each revision a distinct timestamp.",
+      );
+      seen.add(token);
+      const m = all.get(id);
+      if (m) used.add(id);
+      const skip = (reason) =>
+        excluded.push({ id, issued: iso(t), p, reason, line: r.line });
+      if (!m) {
+        skip("No matching market");
+        continue;
+      }
+      if (m.outcomeType !== "BINARY") {
+        skip("Not binary");
+        continue;
+      }
+      if (!m.isResolved) {
+        skip("Unresolved");
+        continue;
+      }
+      if (!["YES", "NO"].includes(m.resolution)) {
+        skip(
+          m.resolution === "CANCEL"
+            ? "Cancelled"
+            : m.resolution === "MKT"
+              ? "Fractional resolution"
+              : "Unsupported resolution",
+        );
+        continue;
+      }
+      if (![m.createdTime, m.resolutionTime, m.closeTime].every(ms)) {
+        skip("Missing or invalid market time");
+        continue;
+      }
+      const stop = Math.min(m.closeTime, m.resolutionTime);
+      if (stop <= m.createdTime) {
+        skip("Market time conflict");
+        continue;
+      }
+      if (t < m.createdTime) {
+        skip("Before creation");
+        continue;
+      }
+      if (t >= stop) {
+        skip("At or after cutoff");
+        continue;
+      }
+      if (t > stop - hours * 3600000) {
+        skip("Insufficient lead");
+        continue;
+      }
+      const y = Number(m.resolution === "YES");
+      candidates.push({
+        id,
+        t,
+        issued: iso(t),
+        p,
+        y,
+        loss: (p - y) ** 2,
+        cutoff: iso(stop),
+        resolved: iso(m.resolutionTime),
+        period: month(m.resolutionTime),
+        line: r.line,
+      });
+    }
+    const items = groups(candidates, (r) => r.id).map(([id, set]) => {
+      set.sort((x, y) => x.t - y.t);
+      const a = set[0],
+        z = set.at(-1);
+      return {
+        id,
+        period: z.period,
+        issued: z.issued,
+        cutoff: z.cutoff,
+        resolved: z.resolved,
+        observed: z.y,
+        first: a.p,
+        last: z.p,
+        n: set.length,
+        firstLoss: a.loss,
+        loss: z.loss,
+        saved: set.length > 1 ? a.loss - z.loss : null,
+        history: set.map((v) => ({
+          issued: v.issued,
+          p: v.p,
+          loss: v.loss,
+          line: v.line,
+        })),
+      };
+    });
+    function stats(g) {
+      const paired = g.filter((x) => x.n > 1);
+      return {
+        n: g.length,
+        loss: avg(g.map((x) => x.loss)),
+        given: avg(g.map((x) => x.last)),
+        rate: avg(g.map((x) => x.observed)),
+        paired: paired.length,
+        prior: avg(paired.map((x) => x.firstLoss)),
+        latest: avg(paired.map((x) => x.loss)),
+        saved: avg(paired.map((x) => x.saved)),
+        helped: paired.filter((x) => x.saved > 1e-12).length,
+        hurt: paired.filter((x) => x.saved < -1e-12).length,
+      };
+    }
+    return {
+      schema: "scenariomark.manifold.v1",
+      hours,
+      rows: rows.length,
+      markets: all.size,
+      unmatched: all.size - used.size,
+      eligible: candidates.length,
+      summary: stats(items),
+      periods: groups(items, (x) => x.period).map(([period, g]) => ({
+        period,
+        ...stats(g),
+      })),
+      items,
+      excluded,
+    };
+  }
+
+  function football(csv, allow = false) {
+    const [head, rows] = table(csv, [matchHeader, nativeHeader]);
+    const native = head === nativeHeader;
+    const seen = new Set();
+    const items = [];
+    const outcomes = ["2", "X", "1"];
+    const sumsq = (p, y) => p.map((x, i) => (x - Number(y === i)) ** 2);
+    const maximum = allow ? 0.000100000001 : 1e-12;
+    for (const r of rows) {
+      const key = " on line " + r.line;
+      check(
+        r.length === (native ? 19 : 6),
+        "Unexpected column count" + key + ".",
+      );
+      const id = clean(r[0], "match ID" + key);
+      check(
+        !seen.has(id),
+        "Duplicate match ID" + key + ". Keep one row for each settled match.",
+      );
+      seen.add(id);
+      const t = time(r[1], "match date" + key, !native);
+      const p = (native ? [r[12], r[11], r[10]] : r.slice(2, 5)).map((x) =>
+        number(x, "probabilities" + key),
+      );
+      const total = p.reduce((a, b) => a + b, 0);
+      check(
+        Math.abs(total - 1) <= maximum,
+        "Probabilities do not sum to 1" +
+          key +
+          ". " +
+          (allow
+            ? "The rounding limit is 0.0001."
+            : "For rounded source files, explicitly allow totals within 0.0001."),
+      );
+      const scaled = Math.abs(total - 1) > 1e-12;
+      const probabilities = scaled ? p.map((x) => x / total) : p;
+      const result = r[native ? 9 : 5];
+      check(
+        outcomes.includes(result),
+        "Result" + key + " must be 1 (home), X (draw) or 2 (away).",
+      );
+      if (native) {
+        check(
+          [r[7], r[8]].every((s) => /^\d{1,3}$/.test(s)),
+          "Missing or invalid final score" + key + ".",
+        );
+        check(
+          result === (+r[7] === +r[8] ? "X" : +r[7] > +r[8] ? "1" : "2"),
+          "Final score disagrees with result" + key + ".",
+        );
+      }
+      const y = outcomes.indexOf(result),
+        parts = sumsq(probabilities, y);
+      const loss = avg(parts);
+      const trial = avg(
+        sumsq(
+          probabilities.map((x) => 0.9 * x + 0.1 / 3),
+          y,
+        ),
+      );
+      const rps = (parts[0] + parts[2]) / 2;
+      const group = native ? clean(r[2], "league" + key) : "All matches";
+      items.push({
+        id,
+        date: r[1],
+        period: month(t),
+        group,
+        result,
+        p: probabilities,
+        total,
+        scaled,
+        loss,
+        rps,
+        trial,
+        saved: loss - trial,
+        parts: parts.map((x) => x / 3),
+        line: r.line,
+      });
+    }
+    function stats(set) {
+      const parts = outcomes.map((code, i) => ({
+        code,
+        assigned: avg(set.map((t) => t.p[i])),
+        rate: avg(set.map((t) => Number(t.result === code))),
+        count: set.filter((t) => t.result === code).length,
+        contribution: avg(set.map((t) => t.parts[i])),
+      }));
+      return {
+        n: set.length,
+        scaled: set.filter((t) => t.scaled).length,
+        loss: avg(set.map((t) => t.loss)),
+        rps: avg(set.map((t) => t.rps)),
+        trial: avg(set.map((t) => t.trial)),
+        saved: avg(set.map((t) => t.saved)),
+        hurt: set.filter((t) => t.saved < -1e-12).length,
+        parts,
+      };
+    }
+    return {
+      schema: "scenariomark.football.v1",
+      native,
+      allow,
+      summary: stats(items),
+      periods: groups(items, (x) => x.period).map(([period, g]) => ({
+        period,
+        ...stats(g),
+      })),
+      leagues: groups(items, (x) => x.group).map(([group, g]) => ({
+        group,
+        ...stats(g),
+      })),
+      items,
+    };
+  }
+  return { markets, football, firstHeader, matchHeader, nativeHeader };
+})();
+if (typeof module !== "undefined") module.exports = ForecastTrial;
+
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const example = JSON.parse($("examples").textContent);
+  const binary = example.type === "markets";
+  const inputs = binary ? ["csv", "json"] : ["csv"];
+  const node = (tag, t, cls = "") => {
+    const a = document.createElement(tag);
+    a.textContent = t;
+    a.className = cls;
+    return a;
+  };
+  const fmt = (x, n = 5) => (x == null ? "—" : x.toFixed(n));
+  const pc = (x) => (x == null ? "—" : (100 * x).toFixed(2) + "%");
+  function sign(x, scale = 1, n = 5, suffix = "") {
+    if (x == null) return "—";
+    const k = Math.abs(x) < 1e-12 ? 0 : x * scale;
+    return (
+      (k > 0 ? "+" : "") +
+      (k !== 0 && Math.abs(k) < 0.5 * 10 ** -n ? k.toPrecision(2) : fmt(k, n)) +
+      suffix
+    );
+  }
+  const effect = (x) =>
+    node(
+      "span",
+      sign(x),
+      x == null || Math.abs(x) < 1e-12 ? "" : x > 0 ? "good" : "bad",
+    );
+  function bar(x, max, negative = false) {
+    const box = node("div", "", "track" + (negative ? " fail" : "")),
+      i = node("i", "");
+    i.style.width = Math.round((90 * x) / Math.max(max, 1e-12)) + "px";
+    box.append(i, node("b", fmt(x)));
+    return box;
+  }
+  function add(key, vals, th = false) {
+    const row = node("tr", "");
+    for (const val of vals) {
+      const cell = node(th ? "th" : "td", "");
+      if (th) cell.scope = "col";
+      cell.append(val);
+      row.append(cell);
+    }
+    $(key).append(row);
+  }
+  function header(key, cols) {
+    $(key).replaceChildren();
+    add(key, cols, true);
+  }
+  function card(title, amount, note) {
+    const x = node("div", "");
+    x.append(
+      node("span", title),
+      node("b", amount, String(amount).startsWith("-") ? "decline" : ""),
+      node("small", note),
+    );
+    $("score").append(x);
+  }
+  const role = { 1: "Home", 2: "Away", X: "Draw" };
+  let results = null,
+    from = "demo",
+    page = 0,
+    records = [];
+  const serial = { csv: 0, json: 0 },
+    reading = new Set();
+  function clearScores(msg = "") {
+    results = null;
+    records = [];
+    page = 0;
+    $("results").hidden = true;
+    $("save").disabled = true;
+    $("error").textContent = msg;
+    $("error").hidden = !msg;
+    for (const key of [
+      "score",
+      "topRows",
+      "timeRows",
+      "rowList",
+      "detail",
+      "context",
+      "source",
+      "finding",
+      "support",
+      "showing",
+    ])
+      $(key).replaceChildren();
+  }
+  function cancelFiles() {
+    for (const k of inputs) {
+      serial[k]++;
+      $(k + "File").value = "";
+    }
+    reading.clear();
+    $("run").disabled = false;
+  }
+  function panel(visible) {
+    $("paste").hidden = !visible;
+    $("open").setAttribute("aria-expanded", String(visible));
+    $("open").textContent = visible ? "Hide inputs" : example.primary;
+  }
+  function resetInputs() {
+    cancelFiles();
+    clearScores();
+    $("find").value = "";
+    for (const k of inputs) $(k).value = "";
+    if (binary) $("lead").value = "0";
+    else $("round").checked = false;
+    from = "local";
+  }
+  for (const k of inputs) {
+    $(k).addEventListener("input", () => {
+      serial[k]++;
+      $(k + "File").value = "";
+      reading.delete(k);
+      $("run").disabled = reading.size > 0;
+      clearScores();
+      from = "local";
+    });
+    $(k + "File").addEventListener("change", async () => {
+      const file = $(k + "File").files[0];
+      const mark = ++serial[k];
+      clearScores();
+      $(k).value = "";
+      from = "local";
+      reading.delete(k);
+      if (!file) {
+        $("run").disabled = reading.size > 0;
+        return;
+      }
+      reading.add(k);
+      $("run").disabled = true;
+      try {
+        if (file.size > 8 * 1024 * 1024) throw Error();
+        const text = await file.text();
+        if (serial[k] === mark) $(k).value = text;
+      } catch {
+        if (serial[k] === mark)
+          clearScores("Cannot read this file. Check its format and size.");
+      } finally {
+        if (serial[k] === mark) reading.delete(k);
+        $("run").disabled = reading.size > 0;
+      }
+    });
+  }
+  function binarySummary(d) {
+    const s = d.summary;
+    card("Markets scored", s.n, d.eligible + " eligible forecasts");
+    card("Last Brier", fmt(s.loss), "One vote per market");
+    card("Revision savings", sign(s.saved), s.paired + " revised markets");
+    card("Rows excluded", d.excluded.length, d.rows + " submitted forecasts");
+    $("context").textContent =
+      d.markets + " resolution records · " + d.unmatched + " without a log row";
+    $("kind").textContent = "Binary Brier";
+    $("finding").textContent = !s.n
+      ? "No eligible forecasts. Inspect the excluded rows below."
+      : !s.paired
+        ? "There is only one eligible forecast per scored market. Add earlier dated estimates to compare revisions."
+        : s.helped +
+          " improved, " +
+          s.hurt +
+          " worsened and " +
+          (s.paired - s.helped - s.hurt) +
+          " tied. On revised markets, first loss was " +
+          fmt(s.prior) +
+          " and last loss was " +
+          fmt(s.latest) +
+          ". " +
+          (Math.abs(s.saved) < 1e-12
+            ? "The average stayed level."
+            : s.saved > 0
+              ? "The last estimates had lower average error."
+              : "The last estimates had higher average error.");
+    header("topHead", [
+      "Forecasts",
+      "Markets",
+      "Mean P(YES)",
+      "YES rate",
+      "Brier loss",
+    ]);
+    const revised = d.items.filter((x) => x.n > 1);
+    const avg = (arr, k) =>
+      arr.length ? arr.reduce((z, x) => z + x[k], 0) / arr.length : null;
+    const high = Math.max(s.loss || 0, s.prior || 0, s.latest || 0);
+    add("topRows", [
+      "All · last eligible",
+      s.n,
+      pc(s.given),
+      pc(s.rate),
+      s.n ? bar(s.loss, high) : "—",
+    ]);
+    for (const [title, field, b] of [
+      ["Revised only · first", "first", s.prior],
+      ["Revised only · last", "last", s.latest],
+    ]) {
+      add("topRows", [
+        title,
+        s.paired,
+        pc(avg(revised, field)),
+        pc(avg(revised, "observed")),
+        s.paired ? bar(b, high, b === s.latest && b > s.prior) : "—",
+      ]);
+    }
+    $("support").textContent =
+      "A positive saving means less error. Later estimates can use new information. Timing alone can account for a difference. " +
+      (s.paired < 200
+        ? "Fewer than 200 paired markets. Treat the result as descriptive."
+        : "Shared events can make markets dependent.");
+    header("timeHead", [
+      "Resolved (UTC)",
+      "Markets",
+      "Mean P(YES)",
+      "YES rate",
+      "Last Brier",
+      "Revised",
+      "First vs last savings",
+    ]);
+    for (const p of d.periods)
+      add("timeRows", [
+        p.period,
+        p.n,
+        pc(p.given),
+        pc(p.rate),
+        fmt(p.loss),
+        p.paired,
+        effect(p.saved),
+      ]);
+    if (!d.periods.length) add("timeRows", ["No scored markets"]);
+  }
+  function leagueTable() {
+    $("timeRows").replaceChildren();
+    const d = results;
+    const byLeague = $("group").value === "league";
+    header("timeHead", [
+      byLeague ? "Competition" : "Match month",
+      "Matches",
+      "Brier / 3",
+      "RPS",
+      "Away loss",
+      "Draw loss",
+      "Home loss",
+      "Trial savings",
+    ]);
+    for (const p of byLeague ? d.leagues : d.periods)
+      add("timeRows", [
+        byLeague ? p.group : p.period,
+        p.n,
+        fmt(p.loss),
+        fmt(p.rps),
+        ...p.parts.map((x) => fmt(x.contribution)),
+        effect(p.saved),
+      ]);
+  }
+  function footballSummary(d) {
+    const s = d.summary;
+    card("Settled matches", s.n, s.scaled + " rounded rows rescaled");
+    card("Mean Brier", fmt(s.loss), "Sum convention " + fmt(s.loss * 3));
+    card("Ranked probability score", fmt(s.rps), "Away · draw · home");
+    card("Trial savings", sign(s.saved), "10% uniform blend");
+    $("context").textContent = d.native
+      ? "Football Analytics format · " + d.leagues.length + " competitions"
+      : "Six-column format · " + d.periods.length + " match months";
+    $("kind").textContent = "Three-way Brier";
+    const high = Math.max(...s.parts.map((x) => x.contribution));
+    const largest = s.parts.filter(
+      (x) => Math.abs(x.contribution - high) <= 1e-12,
+    );
+    $("finding").textContent =
+      (largest.length > 1
+        ? "Several outcomes share the largest contribution."
+        : role[largest[0].code] +
+          " results contribute the most to the average error.") +
+      " A high contribution can reflect how variable that outcome is. Compare the mean forecast with the observed rate before changing the model.";
+    header("topHead", [
+      "Outcome",
+      "Results",
+      "Mean forecast",
+      "Observed",
+      "Observed − forecast",
+      "Brier contribution",
+    ]);
+    for (const p of [...s.parts].reverse())
+      add("topRows", [
+        role[p.code],
+        p.count,
+        pc(p.assigned),
+        pc(p.rate),
+        sign(p.rate - p.assigned, 100, 2, " pp"),
+        bar(p.contribution, high),
+      ]);
+    $("support").textContent =
+      "Mixing each forecast with 10% equal probabilities " +
+      (Math.abs(s.saved) < 1e-12
+        ? "left mean error unchanged"
+        : s.saved > 0
+          ? "lowered mean error"
+          : "increased mean error") +
+      " (" +
+      fmt(s.loss) +
+      " → " +
+      fmt(s.trial) +
+      "). It raised error on " +
+      s.hurt +
+      " matches. This is a simulation on the same matches. No future performance is implied.";
+    $("group").value = "month";
+    $("group").disabled = !d.native;
+    leagueTable();
+  }
+  function detail(x) {
+    let body = "";
+    if (binary) {
+      if (x.reason)
+        body =
+          "Line " +
+          x.line +
+          " · " +
+          x.id +
+          " · " +
+          x.issued +
+          " · P(YES) " +
+          pc(x.p) +
+          " · " +
+          x.reason;
+      else
+        body =
+          x.id +
+          " · Cutoff " +
+          x.cutoff +
+          " · Resolved " +
+          x.resolved +
+          " · " +
+          (x.observed ? "YES" : "NO") +
+          " · " +
+          x.history.map((v) => v.issued + "  " + pc(v.p)).join(" → ");
+    } else
+      body =
+        "Line " +
+        x.line +
+        " · " +
+        x.id +
+        " · " +
+        x.date +
+        " · " +
+        x.group +
+        " · Actual " +
+        role[x.result] +
+        " · Source total " +
+        fmt(x.total, 6) +
+        (x.scaled ? " (rescaled)" : "") +
+        " · RPS " +
+        fmt(x.rps) +
+        " · Trial Brier " +
+        fmt(x.trial);
+    $("detail").textContent = body;
+  }
+  function draw() {
+    const partial = records.slice(page * 10, page * 10 + 10);
+    $("rowList").replaceChildren();
+    const excluded = $("view").value === "skipped";
+    header(
+      "rowHead",
+      binary
+        ? excluded
+          ? ["Market", "Line", "Forecast time (UTC)", "P(YES)", "Exclusion"]
+          : [
+              "Market",
+              "Resolved",
+              "Forecasts",
+              "First P(YES)",
+              "Last P(YES)",
+              "Result",
+              "Last Brier",
+              "Savings",
+            ]
+        : [
+            "Match",
+            "Date",
+            "Home",
+            "Draw",
+            "Away",
+            "Result",
+            "Brier / 3",
+            "Savings",
+          ],
+    );
+    for (const x of partial) {
+      const b = node("button", x.id);
+      b.onclick = () => detail(x);
+      if (binary) {
+        add(
+          "rowList",
+          excluded
+            ? [b, x.line, x.issued, pc(x.p), x.reason]
+            : [
+                b,
+                x.period,
+                x.n,
+                pc(x.first),
+                pc(x.last),
+                x.observed ? "YES" : "NO",
+                fmt(x.loss),
+                effect(x.saved),
+              ],
+        );
+      } else
+        add("rowList", [
+          b,
+          x.date.slice(0, 10),
+          pc(x.p[2]),
+          pc(x.p[1]),
+          pc(x.p[0]),
+          role[x.result],
+          fmt(x.loss),
+          effect(x.saved),
+        ]);
+    }
+    if (partial.length) detail(partial[0]);
+    else $("detail").textContent = "No records match this filter.";
+    $("showing").textContent = records.length
+      ? page * 10 +
+        1 +
+        "–" +
+        (page * 10 + partial.length) +
+        " of " +
+        records.length
+      : "0 records";
+    $("prev").disabled = page <= 0;
+    $("next").disabled = (page + 1) * 10 >= records.length;
+  }
+  function refine() {
+    if (!results) return;
+    const k = $("view").value,
+      needle = $("find").value.trim().toLowerCase();
+    records = (k === "skipped" ? results.excluded : results.items).filter(
+      (x) =>
+        (k !== "hurt" || x.saved < -1e-12) &&
+        (k !== "paired" || x.n > 1) &&
+        (k !== "round" || x.scaled) &&
+        [x.id, x.group, x.date, x.period, x.reason, x.issued]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+    );
+    if (k !== "skipped")
+      records.sort((x, y) =>
+        k === "hurt" ? x.saved - y.saved : y.loss - x.loss,
+      );
+    page = 0;
+    draw();
+  }
+  function run() {
+    if (reading.size) return;
+    clearScores();
+    try {
+      const d = binary
+        ? ForecastTrial.markets(
+            $("csv").value,
+            $("json").value,
+            Number($("lead").value),
+          )
+        : ForecastTrial.football($("csv").value, $("round").checked);
+      results = d;
+      const sampleLog = $("csv").value.trim() === example.csv.trim();
+      const exampleMarket =
+        binary && $("json").value.trim() === example.json.trim();
+      const marked = binary && $("csv").value.trim() === example.guide.trim();
+      $("source").textContent = marked
+        ? "Fictional forecast log"
+        : sampleLog && (!binary || exampleMarket)
+          ? example.label
+          : sampleLog || exampleMarket
+            ? "Contains example input"
+            : "Local input";
+      if (binary) binarySummary(d);
+      else footballSummary(d);
+      $("view").replaceChildren();
+      for (const [k, title] of [
+        ["all", "Largest errors"],
+        ["hurt", "Increased error"],
+        ...(binary
+          ? [
+              ["paired", "Revised markets"],
+              ["skipped", "Excluded rows (" + d.excluded.length + ")"],
+            ]
+          : [["round", "Rescaled matches"]]),
+      ])
+        $("view").add(new Option(title, k));
+      $("view").value = binary && !d.items.length ? "skipped" : "all";
+      $("find").value = "";
+      refine();
+      $("results").hidden = false;
+      $("save").disabled = false;
+    } catch (e) {
+      clearScores(e.message);
+    }
+  }
+  function loadDemo(show) {
+    resetInputs();
+    for (const k of inputs) $(k).value = example[k];
+    if (!binary) $("round").checked = true;
+    from = "demo";
+    panel(show);
+    run();
+  }
+  $("open").onclick = () => {
+    if ($("paste").hidden) {
+      if (from === "demo") resetInputs();
+      panel(true);
+      $("csv").focus();
+    } else panel(false);
+  };
+  $("clear").onclick = () => {
+    resetInputs();
+    panel(true);
+  };
+  $("fill").onclick = () => loadDemo(true);
+  $("run").onclick = () => {
+    run();
+    if (results) $("results").scrollIntoView({ block: "start" });
+  };
+  $("demo").onclick = () => loadDemo(false);
+  if (binary) {
+    $("lead").onchange = run;
+    $("guide").onclick = () => {
+      resetInputs();
+      panel(true);
+      $("csv").value = example.guide;
+      from = "guide";
+      $("json").focus();
+    };
+  } else {
+    $("round").onchange = () => {
+      if (results) run();
+    };
+    $("group").onchange = () => {
+      if (results) leagueTable();
+    };
+  }
+  $("view").onchange = refine;
+  $("find").oninput = refine;
+  $("next").onclick = () => {
+    page++;
+    draw();
+  };
+  $("prev").onclick = () => {
+    page--;
+    draw();
+  };
+  $("save").onclick = () => {
+    if (!results) return;
+    const a = node("a", "");
+    const u = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify(
+            { ...results, origin: $("source").textContent },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    a.href = u;
+    a.download = "scenariomark-" + example.type + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 3000);
+  };
+  if (location.hash === "#paste") {
+    resetInputs();
+    panel(true);
+  } else loadDemo(false);
+})();
+
+</script>
+</body>
+</html>

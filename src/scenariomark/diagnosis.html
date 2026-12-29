@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'"
+    />
+    <title>ScenarioMark · Forecast diagnostics</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f7f4;
+        color: #143737;
+        font:
+          15px/1.56 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header > div {
+        width: 93%;
+        max-width: 1170px;
+        margin: auto;
+      }
+      header {
+        padding: 17px 0;
+        border-bottom: 1px solid #d5e2d9;
+      }
+      header b {
+        font-size: 22px;
+        letter-spacing: -0.8px;
+      }
+      .row,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      nav {
+        gap: 18px;
+      }
+      a,
+      .good {
+        color: #086b55;
+      }
+      a {
+        text-underline-offset: 4px;
+        font-weight: 620;
+      }
+      .bad {
+        color: #b6441d;
+      }
+      .bad,
+      .good {
+        font-weight: 650;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+        margin: 5px 0 12px;
+      }
+      h1 {
+        font-size: clamp(33px, 4.3vw, 54px);
+        margin: 30px 0 10px;
+      }
+      h2 {
+        font-size: 24px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      p {
+        margin: 8px 0;
+        color: #44635e;
+      }
+      small,
+      .sub {
+        font-size: 13px;
+        color: #516a62;
+      }
+      section,
+      .card {
+        padding: 24px;
+        background: white;
+        border: 1px solid #d6e2d9;
+        border-radius: 16px;
+        margin: 16px 0;
+        min-width: 0;
+        scroll-margin-top: 15px;
+        overflow-wrap: anywhere;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        color: #fff;
+        background: #103d3e;
+        gap: 18px;
+      }
+      .tiles b {
+        display: block;
+        font-size: 32px;
+        line-height: 1.3;
+        color: #baf19c;
+      }
+      .tiles span {
+        font-size: 14px;
+      }
+      #highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+        gap: 13px;
+      }
+      #highlights button {
+        text-align: left;
+        font-size: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 15px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      button,
+      select,
+      input {
+        background: white;
+        border: 1px solid #b8cec1;
+        font: inherit;
+        font-size: 14px;
+        border-radius: 8px;
+        color: #123737;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px 11px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        color: #096553;
+        background: #e6f5eb;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #dc8d46;
+      }
+      .scroll {
+        overflow: auto;
+        margin: 12px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 10px;
+        text-align: right;
+        border-bottom: 1px solid #e2ebe4;
+      }
+      th {
+        font-size: 12px;
+        color: #536960;
+        background: #eff5ef;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr.chosen {
+        background: #e7f3ea;
+      }
+      td button {
+        color: #086b55;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        padding: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .note {
+        font-size: 14px;
+        border-left: 4px solid #137362;
+        background: #edf6ef;
+        padding: 14px 16px;
+        border-radius: 7px;
+        margin-top: 13px;
+      }
+      .note.warn {
+        background: #fff1e7;
+        border-color: #c8693f;
+      }
+      .pill {
+        font:
+          600 12px ui-monospace,
+          monospace;
+        background: #e1f1e8;
+        padding: 6px 9px;
+        border-radius: 5px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-weight: 560;
+        min-width: 0;
+        font-size: 13px;
+      }
+      footer {
+        font-size: 13px;
+        padding-bottom: 34px;
+      }
+      summary {
+        color: #086b55;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 728px) {
+        section,
+        .card {
+          padding: 15px;
+        }
+        .tiles {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tiles b {
+          font-size: 27px;
+        }
+        nav {
+          gap: 12px;
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 8px;
+        }
+        .row label {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <b>ScenarioMark <span class="pill">0.5</span></b>
+        <nav>
+          <a href="#channels">Outcomes</a><a href="#rules">Corrections</a
+          ><a href="#groups">Segments</a><a href="#integrity">Integrity</a
+          ><a href="#audit">Records</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <h1>Did the correction hold up?</h1>
+      <p id="scope"></p>
+      <section class="tiles" id="tiles"></section>
+      <div id="highlights"></div>
+      <section id="channels">
+        <div class="row">
+          <h2>Which outcome drove the error?</h2>
+          <label
+            >Weight
+            <select id="channelWeight">
+              <option value="row">Each forecast</option>
+              <option value="unit">Equal clusters</option>
+            </select></label
+          >
+        </div>
+        <p>
+          Each outcome contributes one third of its mean squared probability
+          error to Brier. The three contributions add up to the period loss. A
+          positive gap means that outcome happened more often than forecast. A
+          high loss can also reflect a more variable outcome.
+        </p>
+        <div class="row">
+          <label
+            >Break down by
+            <select id="channelField">
+              <option value="">All forecasts</option>
+            </select></label
+          >
+          <label
+            >Segment
+            <select id="channelValue"></select
+          ></label>
+        </div>
+        <div id="channelNote" class="note"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue period</th>
+                <th>Forecasts</th>
+                <th>Clusters</th>
+                <th>Outcome</th>
+                <th>Mean probability</th>
+                <th>Observed rate</th>
+                <th>Gap</th>
+                <th>Brier contribution</th>
+                <th>Change vs prior</th>
+              </tr>
+            </thead>
+            <tbody id="channelRows"></tbody>
+          </table>
+        </div>
+        <small
+          >Lower loss is better. Empty periods break comparisons. Grouping can
+          change the result. Review repeated issues and any simultaneous changes
+          in coverage or outcome definitions.</small
+        >
+      </section>
+      <section id="rules">
+        <div class="row">
+          <h2>Changes on the same outcomes</h2>
+          <span id="trials" class="pill"></span>
+        </div>
+        <p>
+          Positive savings mean lower loss after the change. Recorded pairs use
+          the earlier probabilities supplied with each forecast. Simulations
+          apply a hypothetical change to the issued forecast. Each row below
+          uses its own matched outcomes. Averages cover the full history. Recent
+          patterns use only the last two adjacent periods.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Choose a rule</th>
+                <th>Evidence</th>
+                <th>Matched</th>
+                <th>Clusters</th>
+                <th>Helped / hurt</th>
+                <th>Brier saved</th>
+                <th>Equal clusters</th>
+                <th>RPS saved</th>
+                <th>Recent pattern</th>
+              </tr>
+            </thead>
+            <tbody id="ruleList"></tbody>
+          </table>
+        </div>
+        <div id="focus">
+          <h3 id="ruleName"></h3>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Issue period</th>
+                  <th>Matched</th>
+                  <th>Clusters</th>
+                  <th>Original Brier</th>
+                  <th>Proposed / issued</th>
+                  <th>Brier saved</th>
+                  <th>Equal clusters</th>
+                  <th>RPS saved</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody id="periodRows"></tbody>
+            </table>
+          </div>
+          <div class="note" id="decision"></div>
+          <div class="row" style="margin-top: 18px">
+            <h3>Where did the change help or hurt?</h3>
+            <label
+              >Group by
+              <select id="slice"></select
+            ></label>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>Matched</th>
+                  <th>Clusters</th>
+                  <th>Helped</th>
+                  <th>Hurt</th>
+                  <th>Brier saved</th>
+                  <th>RPS saved</th>
+                  <th>Prior Brier saved</th>
+                  <th>Latest Brier saved</th>
+                  <th>Latest pairs</th>
+                </tr>
+              </thead>
+              <tbody id="byRule"></tbody>
+            </table>
+          </div>
+          <button id="inspect">Inspect all matched records</button>
+        </div>
+      </section>
+      <section id="regrading">
+        <h2>Did the outcome definition change the result?</h2>
+        <p id="regradeNote"></p>
+        <p>
+          Hold the forecast fixed. First compare the two labels supplied for the
+          same archived observation. Then switch to the primary outcome, which
+          may also differ in timing, source or definition. Each row keeps the
+          same records across the three columns. A change of sign in savings is
+          a reason to check the rule.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Rows</th>
+                <th>Clusters</th>
+                <th>Original label</th>
+                <th>Revised label</th>
+                <th>Primary result</th>
+                <th>Revised minus original</th>
+                <th>Primary minus revised</th>
+                <th>Label flips</th>
+                <th>Endpoint flips</th>
+              </tr>
+            </thead>
+            <tbody id="regraded"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button id="inspectFlip">Inspect changed labels</button>
+          <button id="inspectEndpoint">
+            Inspect different primary results
+          </button>
+        </div>
+      </section>
+      <section id="edges">
+        <h2>What if a range begins before the cutoff?</h2>
+        <p id="edgeNote"></p>
+        <p>
+          Compare the issued cutoffs with a second convention. Assign the lower
+          class at or below the top of its range and the upper class at or above
+          the bottom of its range. All values in between stay in the middle. The
+          last two columns restrict the comparison to outcomes inside exactly
+          one stated range. Selection depends on the outcome, so use this subset
+          to inspect disagreements only.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Eligible</th>
+                <th>Changed labels</th>
+                <th>Issued cutoffs</th>
+                <th>Range edges</th>
+                <th>Inside one range</th>
+                <th>Issued cutoffs</th>
+                <th>Range edges</th>
+              </tr>
+            </thead>
+            <tbody id="edgeRows"></tbody>
+          </table>
+        </div>
+        <p>
+          Lower issued loss and higher rule savings are better. Neither
+          convention establishes that an underlying event occurred. Define a
+          settlement policy before scoring new records.
+        </p>
+        <button id="inspectEdge">Inspect cutoff disagreements</button>
+      </section>
+      <section id="groups">
+        <div class="row">
+          <h2>What changed in the sample?</h2>
+          <label
+            >Dimension
+            <select id="dimension"></select
+          ></label>
+        </div>
+        <p>
+          For each dimension compare the first and last issue periods. Positive
+          values here mean <strong>more error</strong>. A row can appear in
+          multiple dimensions. Never add contributions across dimensions.
+        </p>
+        <div id="bridge" class="note"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Segment</th>
+                <th>Rows</th>
+                <th>Clusters</th>
+                <th>Mean Brier</th>
+                <th>Mean RPS</th>
+                <th>Mix</th>
+                <th>Within group</th>
+                <th>Entry / exit</th>
+                <th>Net change</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody id="groupRows"></tbody>
+          </table>
+        </div>
+        <small
+          >Mix measures the change in the share of each group. Within-group
+          error holds shares at their two-period average. A group present in
+          only one period is displayed separately. These are descriptive
+          associations. Check data quality, model changes and eligibility before
+          drawing conclusions.</small
+        >
+      </section>
+      <section id="integrity">
+        <h2>Evidence checks</h2>
+        <p id="coverage"></p>
+        <p id="warnings"></p>
+        <div class="row" id="quality"></div>
+        <div id="intervalPanel">
+          <h3>When the original forecast was a range</h3>
+          <p>
+            The bounds cover every valid probability distribution in the
+            supplied intervals. A positive lower bound means every admissible
+            original distribution scored worse than the published one. These are
+            feasibility bounds at fixed cutoffs, not confidence intervals.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Record</th>
+                  <th>Earlier Brier range</th>
+                  <th>Issued</th>
+                  <th>Brier result</th>
+                  <th>Earlier RPS range</th>
+                  <th>RPS result</th>
+                </tr>
+              </thead>
+              <tbody id="bounds"></tbody>
+            </table>
+          </div>
+        </div>
+        <details id="sensitivity">
+          <summary>
+            Would ordering equal probabilities differently change a calibration
+            fit?
+          </summary>
+          <p>
+            For this diagnostic we intentionally run a row-by-row isotonic fit
+            several ways. A stable alternative pools equal inputs first,
+            weighted by count. These fits include known outcomes and cannot
+            establish future improvement.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Probability</th>
+                  <th>Count</th>
+                  <th>Issue order</th>
+                  <th>Reverse</th>
+                  <th>Pooled ties</th>
+                  <th>Stress range width</th>
+                </tr>
+              </thead>
+              <tbody id="ties"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section id="audit">
+        <div class="row">
+          <h2>Inspect the evidence</h2>
+          <button id="reset">Reset filters</button>
+        </div>
+        <div class="row">
+          <label
+            >View
+            <select id="which">
+              <option value="">All forecasts</option>
+            </select></label
+          ><label
+            >Period
+            <select id="period">
+              <option value="">All periods</option>
+            </select></label
+          ><label
+            >Recheck
+            <select id="verdict">
+              <option value="">All outcomes</option>
+              <option value="edge">Cutoff disagreement</option>
+              <option value="common">All three available</option>
+              <option value="flip">Changed label</option>
+              <option value="endpoint">Different primary label</option>
+            </select></label
+          ><label
+            >Search
+            <input type="search" id="find" placeholder="ID, tag or flag"
+          /></label>
+        </div>
+        <div id="detail" class="note" aria-live="polite"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Record</th>
+                <th>Group</th>
+                <th>Issued</th>
+                <th>Status</th>
+                <th>Winner</th>
+                <th>Original / issued Brier</th>
+                <th>Brier saved</th>
+                <th>First check</th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <small id="count"></small>
+          <div>
+            <button id="prev">Previous</button> <button id="next">Next</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        Data remains in this document. Keep private reports local. Under 200
+        paired clusters in a rule period, or under 100 in a single segment,
+        treat patterns as insufficient evidence. Grouping is only a sensitivity
+        check. Correlated events, selection and multiple trials limit
+        interpretation.
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      <!--DATA-->
+    </script>
+    <script>
+      "use strict";
+      /* RENDER */
+    </script>
+  </body>
+</html>

@@ -38,3 +38,7 @@ The optional `python web/test_browser.py` smoke test needs Playwright with Chrom
 For review changes, run `scenariomark review examples/review.jsonl --html local-review.html` with a fresh output path. Run `python docs/build_review.py` to rebuild the ten-row synthetic example. Verify the decision export and import, revision deltas and empty cutoff with `python web/test_review.py` using Playwright and Chromium. Keep reports generated from other inputs out of the public site.
 
 Rebuild the landing page and calibration tool with `python docs/build_site.py`. Keep both CSV templates synthetic. Run `python web/test_site.py` for local file handling, incomplete summaries, duplicate events, responsive layouts and direct example links.
+
+For 0.5 diagnostics, run `python docs/build_diagnosis.py` to rebuild the bundled example and `python web/test_diagnosis.py` to exercise the standalone report. Use only the built-in fictional deliveries for a public page.
+
+Regenerate the Manifold and football pages with `python docs/build_trials.py`. The market fixtures are fictional and the football inputs are pinned, attributed public files. Run `node web/test_trials.js` for arithmetic and validation, then `python web/test_trials.py` for local browser imports and Python score parity. Do not publish API responses, personal forecast logs or exported reports.

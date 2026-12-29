@@ -1,0 +1,279 @@
+.mast {
+  padding: clamp(25px, 4vw, 52px) 0 22px;
+}
+.mast h1 {
+  font-size: clamp(32px, 4vw, 56px);
+  max-width: 1020px;
+  line-height: 1.06;
+  letter-spacing: -0.052em;
+  margin: 11px 0 16px;
+}
+.mast .lede {
+  max-width: 78ch;
+}
+.mast .actions {
+  margin: 19px 0 8px;
+}
+.mast a:not(.button),
+.quiet {
+  font-size: 14px;
+  font-weight: 600;
+}
+.quiet {
+  color: var(--jade);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  color: inherit;
+  background: #fff;
+  border: 1px solid #c1d3cb;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 14px;
+  max-width: 100%;
+}
+input[type="file"] {
+  padding: 6px;
+  max-width: min(240px, 100%);
+  font-size: 13px;
+}
+.inputGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  margin: 16px 0;
+}
+.inputGrid > div {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  min-height: 138px;
+  margin: 10px 0 0;
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+  overflow: auto;
+}
+.panel {
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: clamp(21px, 2.15vw, 28px);
+}
+.hint {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.fine,
+.guide p,
+.guide li {
+  font-size: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 100ch;
+}
+.guide p,
+.guide ol {
+  overflow-wrap: anywhere;
+}
+.guide ol {
+  padding-left: 19px;
+}
+#paste small,
+#audit > small {
+  display: block;
+  margin-top: 12px;
+}
+#error {
+  overflow-wrap: anywhere;
+  border-left: 4px solid #ad4324;
+  border-radius: 8px;
+  color: #823314;
+  margin: 0 0 18px;
+  background: #fff0e6;
+  padding: 13px 18px;
+}
+.strip {
+  margin: 1px 0 11px;
+}
+#context {
+  margin-left: 8px;
+}
+.score {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #103e3f;
+  padding: 22px 0;
+  gap: 12px 0;
+  border-radius: 17px;
+  margin-bottom: 19px;
+}
+.score > div {
+  padding: 0 24px;
+}
+.score > div + div {
+  border-left: 1px solid #416262;
+}
+.score span,
+.score small {
+  color: #d2e8e0;
+  font-size: 13px;
+  line-height: 1.45;
+  display: block;
+}
+.score b {
+  display: block;
+  color: #c1ef98;
+  font-size: clamp(23px, 2.45vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  margin: 3px 0;
+}
+.scroll {
+  overflow: auto;
+  max-width: 100%;
+  margin: 15px 0 3px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 11px 14px;
+  border-bottom: 1px solid #dfebe6;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  font-size: 12px;
+  color: #456460;
+  background: #f0f5f0;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td:first-child {
+  font-weight: 600;
+}
+tr:hover td {
+  background: #f6fbf6;
+}
+.bad {
+  color: #aa421c;
+  font-weight: 650;
+}
+.good {
+  color: #096349;
+  font-weight: 650;
+}
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.track i {
+  display: block;
+  height: 9px;
+  background: #549d80;
+  border-radius: 8px;
+}
+.track b {
+  font-weight: 550;
+  min-width: 62px;
+}
+.track.fail i {
+  background: #d68156;
+}
+.spacer,
+.filters {
+  margin-top: 17px;
+}
+#detail {
+  color: #174a40;
+  padding: 12px 16px;
+  background: #edf6ef;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  max-width: none;
+}
+#rowList button {
+  border: 0;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #076551;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  max-width: 36ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+@media (max-width: 740px) {
+  .score {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+  .score > div {
+    padding: 0 15px;
+  }
+  .score > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .panel .hint {
+    font-size: 15px;
+  }
+  td,
+  th {
+    padding: 9px 10px;
+  }
+  #context {
+    display: block;
+    margin: 6px 0 0;
+  }
+}
+@media (max-width: 390px) {
+  .score b {
+    font-size: 20px;
+  }
+  .score span,
+  .score small {
+    font-size: 12px;
+  }
+  .score > div {
+    padding: 0 9px;
+  }
+  .mast .actions {
+    gap: 8px;
+  }
+  .mast h1 {
+    font-size: 32px;
+  }
+}
+
+.score b.decline {
+  color: #ffb78e;
+}

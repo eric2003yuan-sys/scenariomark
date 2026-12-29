@@ -9,3 +9,7 @@ These three files are a derived sample of 380 Premier League matches from the 20
 The transformation selects league 2411 and season 2022, builds a unique key from the season and ordered clubs, converts dates to ISO format, reorders probabilities to away win, draw, home win and subtracts away goals from home goals. Original probability values remain unchanged. The inclusive thresholds are -1 and +1. This key is unique in this sample only.
 
 Capture dates are not issue times. A later snapshot can use more information. This example demonstrates coverage and revision effects, not model improvement. No data provider endorses this project.
+
+## One-file replay
+
+[Open the match check](https://eric2003yuan-sys.github.io/scenariomark/football.html) or [download the combined CSV](https://eric2003yuan-sys.github.io/scenariomark/football.csv). The derived file joins B to the final margin by event and date, replaces the margin with 1, X or 2 for home, draw or away, and retains the original probability precision. [Scoring and rounding guide](https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/football.md). Please retain this attribution with copies.

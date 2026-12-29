@@ -12,7 +12,10 @@ from typing import Any
 from .analysis import audit
 from .comparison import compare_csv
 from .demo import demo_records
-from .records import read_jsonl
+from .diagnosis_demo import diagnosis_example
+from .diagnosis_report import render_diagnosis
+from .diagnostics import diagnose
+from .records import _unique, read_jsonl
 from .report import render_html
 from .review import review
 from .review_report import render_review
@@ -93,6 +96,22 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--require-valid", action="store_true", help="exit 1 on any excluded row")
     check.add_argument("--html", type=Path, help="offline interactive review")
     check.add_argument("--json", type=Path, help="complete diagnostics")
+    diag = commands.add_parser(
+        "diagnose", help="trace loss by group and test correction drift offline"
+    )
+    incoming = diag.add_mutually_exclusive_group(required=True)
+    incoming.add_argument("input", nargs="?", type=Path, help="review-compatible JSON Lines")
+    incoming.add_argument(
+        "--example", action="store_true", help="use the built-in synthetic history"
+    )
+    diag.add_argument(
+        "--plan", type=Path, help="period boundaries, independent counts and simulations"
+    )
+    diag.add_argument("--as-of", help="UTC cutoff, including results at the instant")
+    diag.add_argument("--json", type=Path, help="full machine-readable audit")
+    diag.add_argument("--html", type=Path, help="interactive standalone report")
+    diag.add_argument("--save-input", type=Path, help="save the example JSON Lines")
+    diag.add_argument("--save-plan", type=Path, help="save the example plan")
     return parser
 
 
@@ -116,6 +135,58 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     demo = args.command == "demo"
     try:
+        if args.command == "diagnose":
+            if args.example:
+                if args.plan:
+                    raise ValueError("--plan is for input files, not --example")
+                data, config = diagnosis_example()
+                if args.as_of:
+                    config.pop("expected_counts", None)
+            else:
+                if args.save_input or args.save_plan:
+                    raise ValueError("saving input and plan requires --example")
+                with args.input.open(encoding="utf-8-sig") as stream:
+                    data = list(read_jsonl(stream))
+                config = (
+                    json.loads(
+                        args.plan.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique
+                    )
+                    if args.plan
+                    else {}
+                )
+                if not isinstance(config, dict):
+                    raise ValueError("expected plan object")
+            results = diagnose(data, plan=config, as_of=args.as_of)
+
+            def dump(value: Any) -> str:
+                return json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+
+            _save(
+                {
+                    "json": (args.json, dump(results) if args.json else ""),
+                    "html": (args.html, render_diagnosis(results) if args.html else ""),
+                    "data": (
+                        args.save_input,
+                        "".join(json.dumps(r, allow_nan=False) + "\n" for r in data)
+                        if args.save_input
+                        else "",
+                    ),
+                    "plan": (args.save_plan, dump(config) if args.save_plan else ""),
+                }
+            )
+            print(
+                dump(
+                    dict(
+                        summary=results["summary"],
+                        trials=[
+                            {k: r[k] for k in ("name", "kind", "pattern", "action")}
+                            for r in results["rules"]
+                        ],
+                    )
+                ),
+                end="",
+            )
+            return 0 if results["summary"]["scored"] else 1
         if args.command == "review":
             if args.save_input and not args.example:
                 raise ValueError("--save-input requires --example")

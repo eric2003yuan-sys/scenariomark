@@ -118,7 +118,7 @@ button:disabled {
   padding: 15px 0;
 }
 .nav {
-  gap: 26px;
+  gap: 19px;
 }
 .nav a,
 .brand {
@@ -283,8 +283,26 @@ pre {
   }
 }
 
-@media (max-width: 365px) {
-  .nav a[href="case.html"] {
-    display: none;
+@media (max-width: 900px) {
+  .nav {
+    gap: 10px;
+  }
+  .header .wrap {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px 16px;
+  }
+}
+@media (max-width: 510px) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 10px;
+    justify-content: space-between;
   }
 }

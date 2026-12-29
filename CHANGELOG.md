@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 · 2026-12-29
+
+- Add `scenariomark diagnose`, a Python API and an offline report for a single forecast history.
+- Check when a correction starts to hurt. Keep recorded earlier values, bounded ranges and hypothetical changes separate. Preserve missing periods, independent counts, timing and cluster weights.
+- Hold predictions fixed while comparing archived labels, primary outcomes and alternative range boundaries.
+- Split changes in mean loss into composition, within-group and entry or exit effects. Inspect individual examples and test the stability of equal-probability calibration fits.
+- Include a fictional delivery example, a reusable plan and machine-readable paired evidence. No network service or new runtime dependency is required.
+- Add browser-only import checks for Manifold resolutions with a dated forecast log and football match forecasts with outcomes. Both tools work locally and are included in the offline kit.
+
 ## 0.4.0 · 2026-12-27
 
 - Add `review` and `render_review` to the Python API and `scenariomark review` to the CLI.

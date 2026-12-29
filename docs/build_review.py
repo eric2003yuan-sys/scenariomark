@@ -22,6 +22,7 @@ page = page.replace(
     """<main>
     <nav style="font-size:14px;margin-bottom:16px">
     <a style="color:#087567" href="index.html">Home</a>
+    <a style="color:#087567" href="diagnosis.html">Diagnose changes</a>
     <a style="color:#087567" href="calibration.html">Calibration</a>
     <a style="color:#087567" href="compare.html">Compare</a>
     <a style="color:#087567" href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md">Use your own data</a>

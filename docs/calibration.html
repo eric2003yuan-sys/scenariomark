@@ -132,7 +132,7 @@ button:disabled {
   padding: 15px 0;
 }
 .nav {
-  gap: 26px;
+  gap: 19px;
 }
 .nav a,
 .brand {
@@ -297,9 +297,27 @@ pre {
   }
 }
 
-@media (max-width: 365px) {
-  .nav a[href="case.html"] {
-    display: none;
+@media (max-width: 900px) {
+  .nav {
+    gap: 10px;
+  }
+  .header .wrap {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px 16px;
+  }
+}
+@media (max-width: 510px) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 10px;
+    justify-content: space-between;
   }
 }
 
@@ -360,8 +378,8 @@ summary{font-weight:630}
 </style>
 </head><body>
 <header class="header"><div class="wrap">
-<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><rect fill="#124a42" width="32" height="32" rx="8"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark<span class="ver">v0.4</span></a>
-<nav class="nav" aria-label="Main"><a href="review.html">Review</a><a href="calibration.html" aria-current="page">Calibration</a><a href="compare.html">Compare</a><a href="case.html">Case study</a><a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a></nav></div></header>
+<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><rect fill="#124a42" width="32" height="32" rx="8"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark<span class="ver">v0.5</span></a>
+<nav class="nav" aria-label="Main"><a href="diagnosis.html">Diagnose</a><a href="review.html">Review</a><a href="calibration.html" aria-current="page">Calibration</a><a href="compare.html">Compare</a><a href="markets.html">Manifold</a><a href="football.html">Football</a><a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a></nav></div></header>
 <main class="wrap">
 <div class="row lead">
 <div><span class="kicker">Calibration by month</span><h1>Do your probabilities hold up?</h1><p>Pick a forecast range. Compare how often the event was expected with how often it actually happened.</p></div>
@@ -410,7 +428,7 @@ summary{font-weight:630}
 </section>
 <div class="row feedback"><p>Did the import work? Describe the format and any blocker. Please omit private data.</p><a id="feedback" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Share feedback ↗</a></div>
 </main>
-<footer class="wrap foot"><span>ScenarioMark 0.4.0 · MIT software · Built by eric</span><div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/review.md">Docs</a><a href="https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.4.0">Release</a><a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Give feedback</a><a href="https://pypi.org/project/scenariomark/">PyPI</a></div></footer>
+<footer class="wrap foot"><span>ScenarioMark 0.5.0 · MIT software · Built by eric</span><div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md">Docs</a><a href="https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.5.0">Release</a><a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Give feedback</a><a href="https://pypi.org/project/scenariomark/">PyPI</a></div></footer>
 <script id="sample" type="application/json">{"monthly": "month,market,bin_low,bin_high,n,mean_predicted,observed_rate\n2026-01,Late arrival,0.2,0.3,250,0.24,0.212\n2026-02,Late arrival,0.2,0.3,200,0.26,0.23\n2026-03,Late arrival,0.2,0.3,260,0.25,0.25\n2026-04,Late arrival,0.2,0.3,200,0.26,0.275\n2026-01,Late arrival,0.5,0.6,200,0.55,0.61\n2026-02,Late arrival,0.5,0.6,100,0.57,0.59\n2026-03,Late arrival,0.5,0.6,200,0.54,0.585\n2026-04,Late arrival,0.5,0.6,300,0.55,0.56\n2026-01,Late arrival,0.7,0.8,100,0.74,0.72\n2026-02,Late arrival,0.7,0.8,150,0.73,0.72\n2026-03,Late arrival,0.7,0.8,200,0.75,0.76\n2026-04,Late arrival,0.7,0.8,160,0.74,0.725\n", "events": "event_id,month,market,probability,outcome\neta-1,2026-01,Late arrival,53%,1\neta-2,2026-01,Late arrival,59%,0\neta-3,2026-01,Late arrival,50%,1\neta-4,2026-02,Late arrival,52%,0\neta-5,2026-02,Late arrival,55%,1\neta-6,2026-02,Late arrival,60%,0\n"}</script>
 <script>
 "use strict";

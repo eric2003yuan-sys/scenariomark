@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#103d3d">
+<title>Where did the match forecast go wrong? · ScenarioMark</title>
+<meta name="description" content="Inspect home, draw and away probabilities for 380 Premier League matches. Try your own match file and see whether a fixed confidence change would have helped.">
+<meta property="og:title" content="Where did the match forecast go wrong?">
+<meta property="og:description" content="Inspect home, draw and away probabilities for 380 Premier League matches. Try your own match file and see whether a fixed confidence change would have helped.">
+<meta property="og:image" content="https://eric2003yuan-sys.github.io/scenariomark/football.png">
+<link rel="canonical" href="https://eric2003yuan-sys.github.io/scenariomark/football.html">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #102f31;
+  --muted: #496461;
+  --jade: #0b715d;
+  --green: #164940;
+  --fine: #d6e1db;
+  --soft: #eaf3ec;
+  --paper: #f7f8f4;
+  --light: #fff;
+  --accent: #bf502c;
+  --lime: #bcf290;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  width: 91%;
+}
+a {
+  color: var(--jade);
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--accent);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.button,
+.file {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  background: white;
+  color: var(--ink);
+  padding: 11px 16px;
+  border: 1px solid #bccfc5;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.14s;
+}
+button:hover,
+.button:hover,
+.file:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--jade);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid #d27834;
+  outline-offset: 3px;
+}
+.primary {
+  color: white;
+  background: var(--jade);
+  border-color: var(--jade);
+}
+.primary:hover {
+  background: var(--green);
+  color: white;
+}
+.header {
+  border-bottom: 1px solid var(--fine);
+}
+.header .wrap,
+.row,
+.actions,
+.nav,
+.brand,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.row,
+.header .wrap,
+.foot {
+  justify-content: space-between;
+}
+.header .wrap {
+  min-height: 78px;
+  padding: 15px 0;
+}
+.nav {
+  gap: 19px;
+}
+.nav a,
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 580;
+  font-size: 14px;
+}
+.nav a:hover,
+.nav [aria-current="page"] {
+  color: var(--jade);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 22px;
+  gap: 10px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+}
+.brand .ver,
+.pill {
+  background: #ddf0e3;
+  color: #14624f;
+  border-radius: 6px;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0;
+  padding: 4px 7px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(34px, 4.55vw, 66px);
+  font-weight: 730;
+}
+h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+h3 {
+  font-size: 22px;
+}
+p {
+  color: var(--muted);
+}
+.kicker {
+  font: 600 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--jade);
+}
+.lede {
+  font-size: clamp(16px, 1.55vw, 19px);
+  line-height: 1.58;
+  max-width: 62ch;
+}
+.small,
+small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mono,
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--fine);
+  border-radius: 17px;
+  padding: 24px;
+  min-width: 0;
+}
+.foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--fine);
+  padding: 25px 0 36px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot .actions {
+  gap: 18px;
+}
+.nojs {
+  padding: 12px;
+  background: #fff4db;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .nav {
+    gap: 14px;
+  }
+  .header .wrap {
+    min-height: 70px;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 610px) {
+  .header .wrap {
+    gap: 12px;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .panel {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  .nav a {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .button,
+  button,
+  .file {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .foot {
+    margin-top: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    gap: 10px;
+  }
+  .header .wrap {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px 16px;
+  }
+}
+@media (max-width: 510px) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px 10px;
+    justify-content: space-between;
+  }
+}
+
+.mast {
+  padding: clamp(25px, 4vw, 52px) 0 22px;
+}
+.mast h1 {
+  font-size: clamp(32px, 4vw, 56px);
+  max-width: 1020px;
+  line-height: 1.06;
+  letter-spacing: -0.052em;
+  margin: 11px 0 16px;
+}
+.mast .lede {
+  max-width: 78ch;
+}
+.mast .actions {
+  margin: 19px 0 8px;
+}
+.mast a:not(.button),
+.quiet {
+  font-size: 14px;
+  font-weight: 600;
+}
+.quiet {
+  color: var(--jade);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  color: inherit;
+  background: #fff;
+  border: 1px solid #c1d3cb;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 14px;
+  max-width: 100%;
+}
+input[type="file"] {
+  padding: 6px;
+  max-width: min(240px, 100%);
+  font-size: 13px;
+}
+.inputGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  margin: 16px 0;
+}
+.inputGrid > div {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  min-height: 138px;
+  margin: 10px 0 0;
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+  overflow: auto;
+}
+.panel {
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: clamp(21px, 2.15vw, 28px);
+}
+.hint {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.fine,
+.guide p,
+.guide li {
+  font-size: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 100ch;
+}
+.guide p,
+.guide ol {
+  overflow-wrap: anywhere;
+}
+.guide ol {
+  padding-left: 19px;
+}
+#paste small,
+#audit > small {
+  display: block;
+  margin-top: 12px;
+}
+#error {
+  overflow-wrap: anywhere;
+  border-left: 4px solid #ad4324;
+  border-radius: 8px;
+  color: #823314;
+  margin: 0 0 18px;
+  background: #fff0e6;
+  padding: 13px 18px;
+}
+.strip {
+  margin: 1px 0 11px;
+}
+#context {
+  margin-left: 8px;
+}
+.score {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #103e3f;
+  padding: 22px 0;
+  gap: 12px 0;
+  border-radius: 17px;
+  margin-bottom: 19px;
+}
+.score > div {
+  padding: 0 24px;
+}
+.score > div + div {
+  border-left: 1px solid #416262;
+}
+.score span,
+.score small {
+  color: #d2e8e0;
+  font-size: 13px;
+  line-height: 1.45;
+  display: block;
+}
+.score b {
+  display: block;
+  color: #c1ef98;
+  font-size: clamp(23px, 2.45vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  margin: 3px 0;
+}
+.scroll {
+  overflow: auto;
+  max-width: 100%;
+  margin: 15px 0 3px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 11px 14px;
+  border-bottom: 1px solid #dfebe6;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  font-size: 12px;
+  color: #456460;
+  background: #f0f5f0;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td:first-child {
+  font-weight: 600;
+}
+tr:hover td {
+  background: #f6fbf6;
+}
+.bad {
+  color: #aa421c;
+  font-weight: 650;
+}
+.good {
+  color: #096349;
+  font-weight: 650;
+}
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.track i {
+  display: block;
+  height: 9px;
+  background: #549d80;
+  border-radius: 8px;
+}
+.track b {
+  font-weight: 550;
+  min-width: 62px;
+}
+.track.fail i {
+  background: #d68156;
+}
+.spacer,
+.filters {
+  margin-top: 17px;
+}
+#detail {
+  color: #174a40;
+  padding: 12px 16px;
+  background: #edf6ef;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  max-width: none;
+}
+#rowList button {
+  border: 0;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #076551;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  max-width: 36ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+@media (max-width: 740px) {
+  .score {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+  .score > div {
+    padding: 0 15px;
+  }
+  .score > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .panel .hint {
+    font-size: 15px;
+  }
+  td,
+  th {
+    padding: 9px 10px;
+  }
+  #context {
+    display: block;
+    margin: 6px 0 0;
+  }
+}
+@media (max-width: 390px) {
+  .score b {
+    font-size: 20px;
+  }
+  .score span,
+  .score small {
+    font-size: 12px;
+  }
+  .score > div {
+    padding: 0 9px;
+  }
+  .mast .actions {
+    gap: 8px;
+  }
+  .mast h1 {
+    font-size: 32px;
+  }
+}
+
+.score b.decline {
+  color: #ffb78e;
+}
+</style>
+</head>
+<body>
+<header class="header"><div class="wrap">
+<a class="brand" href="index.html"><svg aria-hidden="true" viewBox="0 0 32 32"><rect fill="#124a42" width="32" height="32" rx="8"/><path d="M8 23V16M16 23V9M24 23V14" stroke="#c6f292" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#ffac7f"/></svg>ScenarioMark<span class="ver">v0.5</span></a>
+<nav class="nav" aria-label="Main"><a href="diagnosis.html">Diagnose</a><a href="review.html">Review</a><a href="calibration.html">Calibration</a><a href="compare.html">Compare</a><a href="markets.html">Manifold</a><a href="football.html" aria-current="page">Football</a><a href="https://github.com/eric2003yuan-sys/scenariomark">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="mast">
+  <p class="kicker">Football · 1X2 forecasts</p>
+  <h1>Where did the match forecast go wrong?</h1>
+  <p class="lede">Inspect home, draw and away probabilities for 380 Premier League matches. Try your own match file and see whether a fixed confidence change would have helped.</p>
+  <div class="actions">
+    <button id="open" class="primary" aria-controls="paste" aria-expanded="false">Check my CSV</button>
+    <a class="button" href="football.csv" download>Download sample CSV</a>
+    <a href="#how">How it works</a>
+    <button class="quiet" id="demo">Reset example</button>
+  </div>
+  <small>No login or upload. The examples work offline. Files and pasted rows stay in this tab.</small>
+</section>
+<noscript><p class="nojs">Enable JavaScript to calculate the results locally.</p></noscript>
+<section class="panel" id="paste" hidden>
+  <div class="row"><h2>Use your own records</h2><button id="clear">Clear inputs</button></div>
+  <p class="hint">Use the six-column template or the original <a href="https://github.com/serayd61/football-predictions-open-data" target="_blank" rel="noreferrer">Football Analytics data/all.csv</a>. Enter 1 for home, X for draw or 2 for away.</p>
+  <div class="inputGrid">
+    <div><div class="row"><label for="csv">One row per settled match</label><input aria-label="Choose forecast file" type="file" id="csvFile" accept=".csv,.tsv,.txt"></div>
+      <textarea id="csv" autocomplete="off" spellcheck="false" placeholder="event_id,event_date,p_away,p_draw,p_home,result"></textarea>
+    </div>
+
+  </div>
+  <div class="actions"><button class="primary" id="run">Run check</button><button id="fill">Fill example</button><label><input type="checkbox" id="round"> Allow totals within 0.0001 of 1 and rescale proportionally</label></div>
+  <small>Use UTF-8. Keep one record per line. Each input can contain up to 50,000 records or 8 MB.</small>
+</section>
+<p role="alert" id="error" hidden></p>
+<div id="results">
+  <div class="row strip"><div><span class="pill" id="source"></span><span id="context" class="small"></span></div><a href="#how" class="small">Data credit and rounding</a></div>
+  <section id="score" class="score" aria-label="Summary"></section>
+  <section class="panel" id="effect">
+    <div class="row"><h2>Error by outcome</h2><span id="kind" class="kicker"></span></div>
+    <p id="finding" class="hint" aria-live="polite"></p>
+    <div class="scroll"><table><thead id="topHead"></thead><tbody id="topRows"></tbody></table></div>
+    <p class="fine" id="support"></p>
+  </section>
+  <section class="panel" id="series">
+    <div class="row"><h2>Where did the trial help?</h2><label>Group by <select id="group"><option value="month">Match month</option><option value="league">Competition</option></select></label></div>
+    <div class="scroll"><table><thead id="timeHead"></thead><tbody id="timeRows"></tbody></table></div>
+    <p class="fine">Positive savings mean lower loss after the simulated change. Each month uses the match date, not an inferred forecast date. Empty months are omitted. Compare only within the same scope.</p>
+  </section>
+  <section class="panel" id="audit">
+    <div class="row"><h2>Inspect the records</h2><button id="save">Save local JSON ↓</button></div>
+    <div class="actions filters">
+      <label>Show <select id="view"></select></label>
+      <label>Search <input type="search" id="find" autocomplete="off" placeholder="ID or date"></label>
+    </div>
+    <p class="fine" id="detail"></p>
+    <div class="scroll"><table><thead id="rowHead"></thead><tbody id="rowList"></tbody></table></div>
+    <div class="row spacer"><small id="showing"></small><div class="actions"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+    <small>Exports include input identifiers and results. Keep them private. No export is sent to ScenarioMark.</small>
+  </section>
+</div>
+<section class="panel guide" id="how">
+  <h2>How it works</h2>
+  <p><strong>Bundled season.</strong> FiveThirtyEight SPI, 2022/23 Premier League, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We joined the archived B snapshot to final margins by fixture and date, converted margins to 1/X/2 and kept the published probabilities. The CSV preserves their original precision. <a href="https://github.com/eric2003yuan-sys/scenariomark/tree/main/examples/league">Source, license and checks ↗</a>.</p>
+<p><strong>Rounding.</strong> The public example rescales each rounded row by its sum if it is within 0.0001 of one. Your own import starts in strict mode. If you enable rounding, the report counts every rescaled row. Duplicate IDs and incomplete results stop the calculation.</p>
+<p><strong>Scoring.</strong> The order is away win, draw, home win. Mean Brier averages the three squared probability errors. The sum convention is three times that mean. Ranked probability score (RPS) averages the squared cumulative errors at the two boundaries. Lower scores are better. We show percentage-point gaps as pp.</p>
+<p><strong>Trial.</strong> Replace each probability p with 0.9 × p + 0.1 ÷ 3. A positive saving means the trial reduced Brier error. Testing one rule on past matches cannot establish future improvement. These public archive timestamps do not establish when each forecast was issued.</p>
+<p><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/football.md">File formats and hand calculation ↗</a> · <a href="compare.html#paste">Compare two versions</a></p>
+</section>
+<section class="panel guide">
+  <div class="row"><h2>Did this work with your export?</h2><a class="button" rel="noreferrer" href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md&amp;title=Football%20import%20feedback">Share feedback ↗</a></div>
+  <p>Tell us the file format, what you had to change and whether you would run this again. Leave out real IDs, forecasts, account details and full files.</p>
+  <p><a href="diagnosis.html">Try the full three-way diagnosis</a> · <a href="calibration.html">Check a probability band</a> · <a href="forward.html">Test a monthly correction</a></p>
+</section>
+</main>
+<footer class="wrap foot"><span>ScenarioMark 0.5.0 · MIT software · Built by eric</span><div class="actions"><a href="https://github.com/eric2003yuan-sys/scenariomark/blob/main/docs/diagnose.md">Docs</a><a href="https://github.com/eric2003yuan-sys/scenariomark/releases/tag/v0.5.0">Release</a><a href="https://github.com/eric2003yuan-sys/scenariomark/issues/new?template=feedback.md">Give feedback</a><a href="https://pypi.org/project/scenariomark/">PyPI</a></div></footer>
+<script type="application/json" id="examples">{"csv": "event_id,event_date,p_away,p_draw,p_home,result\nEPL22 \u00b7 Crystal Palace v Arsenal,2022-08-05,0.4205,0.2636,0.3159,2\nEPL22 \u00b7 Fulham v Liverpool,2022-08-06,0.7466,0.1607,0.0926,X\nEPL22 \u00b7 Newcastle v Nottingham Forest,2022-08-06,0.2045,0.2554,0.5401,1\nEPL22 \u00b7 AFC Bournemouth v Aston Villa,2022-08-06,0.4687,0.2594,0.2719,1\nEPL22 \u00b7 Leeds United v Wolverhampton,2022-08-06,0.3456,0.2604,0.3941,1\nEPL22 \u00b7 Tottenham Hotspur v Southampton,2022-08-06,0.1182,0.1758,0.7059,1\nEPL22 \u00b7 Everton v Chelsea,2022-08-06,0.6092,0.2145,0.1763,2\nEPL22 \u00b7 Manchester United v Brighton and Hove Albion,2022-08-07,0.2826,0.2517,0.4658,2\nEPL22 \u00b7 Leicester City v Brentford,2022-08-07,0.28,0.2458,0.4741,X\nEPL22 \u00b7 West Ham United v Manchester City,2022-08-07,0.6905,0.1778,0.1317,2\nEPL22 \u00b7 Aston Villa v Everton,2022-08-13,0.2176,0.2431,0.5392,1\nEPL22 \u00b7 Manchester City v AFC Bournemouth,2022-08-13,0.0294,0.0964,0.8742,1\nEPL22 \u00b7 Wolverhampton v Fulham,2022-08-13,0.2329,0.2587,0.5084,X\nEPL22 \u00b7 Brighton and Hove Albion v Newcastle,2022-08-13,0.2519,0.2593,0.4888,X\nEPL22 \u00b7 Southampton v Leeds United,2022-08-13,0.3176,0.245,0.4374,X\nEPL22 \u00b7 Arsenal v Leicester City,2022-08-13,0.2079,0.2268,0.5653,1\nEPL22 \u00b7 Brentford v Manchester United,2022-08-13,0.3904,0.2499,0.3597,1\nEPL22 \u00b7 Nottingham Forest v West Ham United,2022-08-14,0.437,0.2654,0.2976,1\nEPL22 \u00b7 Chelsea v Tottenham Hotspur,2022-08-14,0.2694,0.2387,0.4919,X\nEPL22 \u00b7 Liverpool v Crystal Palace,2022-08-15,0.0925,0.1716,0.7359,X\nEPL22 \u00b7 Tottenham Hotspur v Wolverhampton,2022-08-20,0.1446,0.2041,0.6513,1\nEPL22 \u00b7 Crystal Palace v Aston Villa,2022-08-20,0.3461,0.2696,0.3844,1\nEPL22 \u00b7 Fulham v Brentford,2022-08-20,0.3951,0.2666,0.3383,1\nEPL22 \u00b7 Leicester City v Southampton,2022-08-20,0.2426,0.23,0.5274,2\nEPL22 \u00b7 Everton v Nottingham Forest,2022-08-20,0.2311,0.2551,0.5138,X\nEPL22 \u00b7 AFC Bournemouth v Arsenal,2022-08-20,0.5812,0.2289,0.1899,2\nEPL22 \u00b7 West Ham United v Brighton and Hove Albion,2022-08-21,0.3697,0.2663,0.3639,2\nEPL22 \u00b7 Leeds United v Chelsea,2022-08-21,0.6234,0.206,0.1707,1\nEPL22 \u00b7 Newcastle v Manchester City,2022-08-21,0.6966,0.1834,0.12,X\nEPL22 \u00b7 Manchester United v Liverpool,2022-08-22,0.5746,0.2094,0.2159,1\nEPL22 \u00b7 Southampton v Manchester United,2022-08-27,0.4513,0.2366,0.3121,2\nEPL22 \u00b7 Brentford v Everton,2022-08-27,0.2652,0.244,0.4908,X\nEPL22 \u00b7 Manchester City v Crystal Palace,2022-08-27,0.0789,0.1496,0.7715,1\nEPL22 \u00b7 Liverpool v AFC Bournemouth,2022-08-27,0.0477,0.1231,0.8292,1\nEPL22 \u00b7 Chelsea v Leicester City,2022-08-27,0.137,0.1959,0.6671,1\nEPL22 \u00b7 Brighton and Hove Albion v Leeds United,2022-08-27,0.2017,0.2337,0.5646,1\nEPL22 \u00b7 Arsenal v Fulham,2022-08-27,0.1164,0.1912,0.6924,1\nEPL22 \u00b7 Wolverhampton v Newcastle,2022-08-28,0.3303,0.2728,0.3969,X\nEPL22 \u00b7 Aston Villa v West Ham United,2022-08-28,0.2832,0.2512,0.4656,2\nEPL22 \u00b7 Nottingham Forest v Tottenham Hotspur,2022-08-28,0.6326,0.207,0.1604,2\nEPL22 \u00b7 Crystal Palace v Brentford,2022-08-30,0.2805,0.2496,0.4699,X\nEPL22 \u00b7 Fulham v Brighton and Hove Albion,2022-08-30,0.4575,0.2654,0.2772,1\nEPL22 \u00b7 Southampton v Chelsea,2022-08-30,0.5805,0.2181,0.2014,1\nEPL22 \u00b7 Leeds United v Everton,2022-08-30,0.3009,0.2496,0.4495,X\nEPL22 \u00b7 Arsenal v Aston Villa,2022-08-31,0.1801,0.2193,0.6006,1\nEPL22 \u00b7 AFC Bournemouth v Wolverhampton,2022-08-31,0.4053,0.2786,0.316,X\nEPL22 \u00b7 Manchester City v Nottingham Forest,2022-08-31,0.0256,0.0846,0.8898,1\nEPL22 \u00b7 West Ham United v Tottenham Hotspur,2022-08-31,0.5108,0.2378,0.2514,X\nEPL22 \u00b7 Liverpool v Newcastle,2022-08-31,0.1121,0.1691,0.7187,1\nEPL22 \u00b7 Leicester City v Manchester United,2022-09-01,0.3826,0.241,0.3765,2\nEPL22 \u00b7 Everton v Liverpool,2022-09-03,0.6942,0.1746,0.1312,X\nEPL22 \u00b7 Wolverhampton v Southampton,2022-09-03,0.2715,0.2586,0.4699,1\nEPL22 \u00b7 Brentford v Leeds United,2022-09-03,0.2698,0.2395,0.4907,1\nEPL22 \u00b7 Tottenham Hotspur v Fulham,2022-09-03,0.1113,0.1829,0.7058,1\nEPL22 \u00b7 Newcastle v Crystal Palace,2022-09-03,0.2884,0.2626,0.4491,X\nEPL22 \u00b7 Nottingham Forest v AFC Bournemouth,2022-09-03,0.27,0.279,0.451,2\nEPL22 \u00b7 Chelsea v West Ham United,2022-09-03,0.1607,0.222,0.6172,1\nEPL22 \u00b7 Aston Villa v Manchester City,2022-09-03,0.7024,0.1708,0.1268,X\nEPL22 \u00b7 Brighton and Hove Albion v Leicester City,2022-09-04,0.2404,0.2516,0.508,1\nEPL22 \u00b7 Manchester United v Arsenal,2022-09-04,0.4107,0.243,0.3463,1\nEPL22 \u00b7 Aston Villa v Southampton,2022-09-16,0.2594,0.248,0.4926,1\nEPL22 \u00b7 Nottingham Forest v Fulham,2022-09-16,0.3563,0.2704,0.3732,2\nEPL22 \u00b7 Wolverhampton v Manchester City,2022-09-17,0.7353,0.1649,0.0998,2\nEPL22 \u00b7 Newcastle v AFC Bournemouth,2022-09-17,0.1585,0.2267,0.6148,X\nEPL22 \u00b7 Tottenham Hotspur v Leicester City,2022-09-17,0.1584,0.1994,0.6422,1\nEPL22 \u00b7 Brentford v Arsenal,2022-09-18,0.4854,0.2306,0.284,2\nEPL22 \u00b7 Everton v West Ham United,2022-09-18,0.3589,0.2688,0.3723,1\nEPL22 \u00b7 Arsenal v Tottenham Hotspur,2022-10-01,0.3247,0.2384,0.4369,1\nEPL22 \u00b7 Fulham v Newcastle,2022-10-01,0.417,0.2588,0.3242,2\nEPL22 \u00b7 AFC Bournemouth v Brentford,2022-10-01,0.4462,0.2525,0.3013,X\nEPL22 \u00b7 Liverpool v Brighton and Hove Albion,2022-10-01,0.1608,0.1981,0.6412,X\nEPL22 \u00b7 Southampton v Everton,2022-10-01,0.3002,0.2635,0.4363,2\nEPL22 \u00b7 Crystal Palace v Chelsea,2022-10-01,0.4747,0.2558,0.2695,2\nEPL22 \u00b7 West Ham United v Wolverhampton,2022-10-01,0.2508,0.277,0.4722,1\nEPL22 \u00b7 Manchester City v Manchester United,2022-10-02,0.1028,0.1586,0.7386,1\nEPL22 \u00b7 Leeds United v Aston Villa,2022-10-02,0.3572,0.2571,0.3857,X\nEPL22 \u00b7 Leicester City v Nottingham Forest,2022-10-03,0.1913,0.2201,0.5886,1\nEPL22 \u00b7 Manchester City v Southampton,2022-10-08,0.0386,0.0905,0.8709,1\nEPL22 \u00b7 Chelsea v Wolverhampton,2022-10-08,0.1272,0.2205,0.6523,1\nEPL22 \u00b7 Newcastle v Brentford,2022-10-08,0.2506,0.2398,0.5096,1\nEPL22 \u00b7 AFC Bournemouth v Leicester City,2022-10-08,0.4517,0.2524,0.2959,1\nEPL22 \u00b7 Brighton and Hove Albion v Tottenham Hotspur,2022-10-08,0.3843,0.2463,0.3694,2\nEPL22 \u00b7 West Ham United v Fulham,2022-10-09,0.2037,0.2424,0.5539,1\nEPL22 \u00b7 Crystal Palace v Leeds United,2022-10-09,0.2671,0.252,0.4808,1\nEPL22 \u00b7 Arsenal v Liverpool,2022-10-09,0.4332,0.2258,0.341,1\nEPL22 \u00b7 Everton v Manchester United,2022-10-09,0.4771,0.2388,0.2841,2\nEPL22 \u00b7 Nottingham Forest v Aston Villa,2022-10-10,0.4624,0.2632,0.2744,X\nEPL22 \u00b7 Brentford v Brighton and Hove Albion,2022-10-14,0.4308,0.2487,0.3206,1\nEPL22 \u00b7 Leicester City v Crystal Palace,2022-10-15,0.3105,0.2487,0.4408,X\nEPL22 \u00b7 Fulham v AFC Bournemouth,2022-10-15,0.2668,0.2626,0.4707,X\nEPL22 \u00b7 Wolverhampton v Nottingham Forest,2022-10-15,0.1932,0.2586,0.5482,1\nEPL22 \u00b7 Tottenham Hotspur v Everton,2022-10-15,0.1308,0.1938,0.6754,1\nEPL22 \u00b7 Manchester United v Newcastle,2022-10-16,0.2836,0.2328,0.4836,X\nEPL22 \u00b7 Southampton v West Ham United,2022-10-16,0.3777,0.2641,0.3582,X\nEPL22 \u00b7 Leeds United v Arsenal,2022-10-16,0.5757,0.2172,0.2071,2\nEPL22 \u00b7 Aston Villa v Chelsea,2022-10-16,0.4987,0.2565,0.2448,2\nEPL22 \u00b7 Liverpool v Manchester City,2022-10-16,0.4505,0.2132,0.3363,1\nEPL22 \u00b7 Brighton and Hove Albion v Nottingham Forest,2022-10-18,0.1262,0.2036,0.6702,X\nEPL22 \u00b7 Crystal Palace v Wolverhampton,2022-10-18,0.2621,0.2835,0.4543,1\nEPL22 \u00b7 Brentford v Chelsea,2022-10-19,0.5476,0.2263,0.2261,X\nEPL22 \u00b7 AFC Bournemouth v Southampton,2022-10-19,0.3702,0.2693,0.3605,2\nEPL22 \u00b7 Newcastle v Everton,2022-10-19,0.1883,0.2358,0.5759,1\nEPL22 \u00b7 Liverpool v West Ham United,2022-10-19,0.1118,0.1712,0.717,1\nEPL22 \u00b7 Manchester United v Tottenham Hotspur,2022-10-19,0.384,0.2358,0.3802,1\nEPL22 \u00b7 Fulham v Aston Villa,2022-10-20,0.4309,0.2599,0.3091,1\nEPL22 \u00b7 Leicester City v Leeds United,2022-10-20,0.2849,0.24,0.4751,1\nEPL22 \u00b7 Nottingham Forest v Liverpool,2022-10-22,0.7695,0.1432,0.0873,1\nEPL22 \u00b7 Manchester City v Brighton and Hove Albion,2022-10-22,0.1015,0.1658,0.7326,1\nEPL22 \u00b7 Everton v Crystal Palace,2022-10-22,0.3383,0.2793,0.3824,1\nEPL22 \u00b7 Chelsea v Manchester United,2022-10-22,0.2598,0.2378,0.5024,X\nEPL22 \u00b7 Southampton v Arsenal,2022-10-23,0.5867,0.2205,0.1928,X\nEPL22 \u00b7 Leeds United v Fulham,2022-10-23,0.2608,0.2407,0.4985,2\nEPL22 \u00b7 Wolverhampton v Leicester City,2022-10-23,0.3309,0.2684,0.4007,2\nEPL22 \u00b7 Aston Villa v Brentford,2022-10-23,0.2851,0.2577,0.4572,1\nEPL22 \u00b7 Tottenham Hotspur v Newcastle,2022-10-23,0.2438,0.2385,0.5177,2\nEPL22 \u00b7 West Ham United v AFC Bournemouth,2022-10-24,0.1586,0.2398,0.6016,1\nEPL22 \u00b7 Leicester City v Manchester City,2022-10-29,0.7293,0.159,0.1117,2\nEPL22 \u00b7 Newcastle v Aston Villa,2022-10-29,0.2358,0.2547,0.5095,1\nEPL22 \u00b7 Brighton and Hove Albion v Chelsea,2022-10-29,0.4208,0.2609,0.3182,1\nEPL22 \u00b7 Crystal Palace v Southampton,2022-10-29,0.2596,0.2617,0.4787,1\nEPL22 \u00b7 Brentford v Wolverhampton,2022-10-29,0.2859,0.2578,0.4563,X\nEPL22 \u00b7 AFC Bournemouth v Tottenham Hotspur,2022-10-29,0.6121,0.2152,0.1727,2\nEPL22 \u00b7 Fulham v Everton,2022-10-29,0.3402,0.2574,0.4024,X\nEPL22 \u00b7 Liverpool v Leeds United,2022-10-29,0.087,0.1393,0.7737,2\nEPL22 \u00b7 Arsenal v Nottingham Forest,2022-10-30,0.0771,0.1693,0.7537,1\nEPL22 \u00b7 Manchester United v West Ham United,2022-10-30,0.1945,0.231,0.5745,1\nEPL22 \u00b7 Wolverhampton v Brighton and Hove Albion,2022-11-05,0.4598,0.2646,0.2756,2\nEPL22 \u00b7 Leeds United v AFC Bournemouth,2022-11-05,0.2157,0.2421,0.5422,1\nEPL22 \u00b7 Nottingham Forest v Brentford,2022-11-05,0.4365,0.2529,0.3106,X\nEPL22 \u00b7 Manchester City v Fulham,2022-11-05,0.0363,0.0931,0.8706,1\nEPL22 \u00b7 Everton v Leicester City,2022-11-05,0.3556,0.2655,0.3789,2\nEPL22 \u00b7 Chelsea v Arsenal,2022-11-06,0.3121,0.2535,0.4344,2\nEPL22 \u00b7 West Ham United v Crystal Palace,2022-11-06,0.2205,0.2683,0.5112,2\nEPL22 \u00b7 Aston Villa v Manchester United,2022-11-06,0.4891,0.2422,0.2687,1\nEPL22 \u00b7 Southampton v Newcastle,2022-11-06,0.5093,0.2443,0.2464,2\nEPL22 \u00b7 Tottenham Hotspur v Liverpool,2022-11-06,0.4487,0.2195,0.3319,2\nEPL22 \u00b7 Manchester City v Brentford,2022-11-12,0.0455,0.1074,0.8472,2\nEPL22 \u00b7 AFC Bournemouth v Everton,2022-11-12,0.3715,0.2734,0.3551,1\nEPL22 \u00b7 West Ham United v Leicester City,2022-11-12,0.2665,0.2582,0.4753,2\nEPL22 \u00b7 Nottingham Forest v Crystal Palace,2022-11-12,0.4175,0.2717,0.3108,1\nEPL22 \u00b7 Liverpool v Southampton,2022-11-12,0.0827,0.1426,0.7748,1\nEPL22 \u00b7 Tottenham Hotspur v Leeds United,2022-11-12,0.1557,0.1892,0.6551,1\nEPL22 \u00b7 Newcastle v Chelsea,2022-11-12,0.3339,0.2538,0.4123,1\nEPL22 \u00b7 Wolverhampton v Arsenal,2022-11-12,0.5939,0.2322,0.1739,2\nEPL22 \u00b7 Brighton and Hove Albion v Aston Villa,2022-11-13,0.1975,0.2344,0.5681,2\nEPL22 \u00b7 Fulham v Manchester United,2022-11-13,0.5622,0.2166,0.2212,2\nEPL22 \u00b7 Brentford v Tottenham Hotspur,2022-12-26,0.5032,0.2192,0.2776,X\nEPL22 \u00b7 Crystal Palace v Fulham,2022-12-26,0.2598,0.2518,0.4884,2\nEPL22 \u00b7 Southampton v Brighton and Hove Albion,2022-12-26,0.4766,0.2439,0.2795,2\nEPL22 \u00b7 Leicester City v Newcastle,2022-12-26,0.4664,0.2462,0.2874,2\nEPL22 \u00b7 Everton v Wolverhampton,2022-12-26,0.307,0.2807,0.4123,2\nEPL22 \u00b7 Aston Villa v Liverpool,2022-12-26,0.5837,0.2099,0.2064,2\nEPL22 \u00b7 Arsenal v West Ham United,2022-12-26,0.1223,0.2217,0.656,1\nEPL22 \u00b7 Chelsea v AFC Bournemouth,2022-12-27,0.1123,0.1901,0.6976,1\nEPL22 \u00b7 Manchester United v Nottingham Forest,2022-12-27,0.0935,0.1702,0.7363,1\nEPL22 \u00b7 Leeds United v Manchester City,2022-12-28,0.7252,0.157,0.1178,2\nEPL22 \u00b7 West Ham United v Brentford,2022-12-30,0.2724,0.2475,0.4801,2\nEPL22 \u00b7 Liverpool v Leicester City,2022-12-30,0.1141,0.1582,0.7276,1\nEPL22 \u00b7 Wolverhampton v Manchester United,2022-12-31,0.5387,0.2379,0.2234,2\nEPL22 \u00b7 Fulham v Southampton,2022-12-31,0.3191,0.2429,0.4379,1\nEPL22 \u00b7 Newcastle v Leeds United,2022-12-31,0.1455,0.1942,0.6603,X\nEPL22 \u00b7 AFC Bournemouth v Crystal Palace,2022-12-31,0.3586,0.274,0.3674,2\nEPL22 \u00b7 Manchester City v Everton,2022-12-31,0.0419,0.1087,0.8494,X\nEPL22 \u00b7 Brighton and Hove Albion v Arsenal,2022-12-31,0.4498,0.2508,0.2994,2\nEPL22 \u00b7 Tottenham Hotspur v Aston Villa,2023-01-01,0.2016,0.2189,0.5795,2\nEPL22 \u00b7 Nottingham Forest v Chelsea,2023-01-01,0.5867,0.2306,0.1828,X\nEPL22 \u00b7 Brentford v Liverpool,2023-01-02,0.6121,0.1884,0.1995,1\nEPL22 \u00b7 Arsenal v Newcastle,2023-01-03,0.2171,0.2409,0.542,X\nEPL22 \u00b7 Everton v Brighton and Hove Albion,2023-01-03,0.4849,0.2446,0.2705,2\nEPL22 \u00b7 Leicester City v Fulham,2023-01-03,0.2763,0.2381,0.4856,2\nEPL22 \u00b7 Manchester United v AFC Bournemouth,2023-01-03,0.0911,0.1647,0.7442,1\nEPL22 \u00b7 Southampton v Nottingham Forest,2023-01-04,0.233,0.2523,0.5147,2\nEPL22 \u00b7 Leeds United v West Ham United,2023-01-04,0.3712,0.2578,0.371,X\nEPL22 \u00b7 Crystal Palace v Tottenham Hotspur,2023-01-04,0.4784,0.2452,0.2764,2\nEPL22 \u00b7 Aston Villa v Wolverhampton,2023-01-04,0.2222,0.2634,0.5144,X\nEPL22 \u00b7 Chelsea v Manchester City,2023-01-05,0.5339,0.2291,0.237,2\nEPL22 \u00b7 Fulham v Chelsea,2023-01-12,0.4727,0.2484,0.2789,1\nEPL22 \u00b7 Aston Villa v Leeds United,2023-01-13,0.259,0.2414,0.4996,1\nEPL22 \u00b7 Manchester United v Manchester City,2023-01-14,0.5156,0.2243,0.2601,1\nEPL22 \u00b7 Brighton and Hove Albion v Liverpool,2023-01-14,0.478,0.2162,0.3058,1\nEPL22 \u00b7 Nottingham Forest v Leicester City,2023-01-14,0.4076,0.2657,0.3267,1\nEPL22 \u00b7 Wolverhampton v West Ham United,2023-01-14,0.3571,0.289,0.3539,1\nEPL22 \u00b7 Everton v Southampton,2023-01-14,0.3268,0.2659,0.4074,2\nEPL22 \u00b7 Brentford v AFC Bournemouth,2023-01-14,0.2026,0.218,0.5794,1\nEPL22 \u00b7 Chelsea v Crystal Palace,2023-01-15,0.162,0.2386,0.5994,1\nEPL22 \u00b7 Newcastle v Fulham,2023-01-15,0.1315,0.2005,0.6681,1\nEPL22 \u00b7 Tottenham Hotspur v Arsenal,2023-01-15,0.4439,0.2394,0.3167,2\nEPL22 \u00b7 Crystal Palace v Manchester United,2023-01-18,0.5493,0.2373,0.2134,X\nEPL22 \u00b7 Manchester City v Tottenham Hotspur,2023-01-19,0.1531,0.1844,0.6625,1\nEPL22 \u00b7 Liverpool v Chelsea,2023-01-21,0.2243,0.219,0.5567,X\nEPL22 \u00b7 Leicester City v Brighton and Hove Albion,2023-01-21,0.4774,0.2385,0.2841,X\nEPL22 \u00b7 West Ham United v Everton,2023-01-21,0.1954,0.2525,0.5521,1\nEPL22 \u00b7 Southampton v Aston Villa,2023-01-21,0.3625,0.2648,0.3727,2\nEPL22 \u00b7 AFC Bournemouth v Nottingham Forest,2023-01-21,0.32,0.2786,0.4013,X\nEPL22 \u00b7 Crystal Palace v Newcastle,2023-01-21,0.5332,0.2551,0.2117,X\nEPL22 \u00b7 Manchester City v Wolverhampton,2023-01-22,0.0544,0.1368,0.8089,1\nEPL22 \u00b7 Leeds United v Brentford,2023-01-22,0.3658,0.2332,0.401,X\nEPL22 \u00b7 Arsenal v Manchester United,2023-01-22,0.2315,0.2348,0.5338,1\nEPL22 \u00b7 Fulham v Tottenham Hotspur,2023-01-23,0.5013,0.2237,0.275,2\nEPL22 \u00b7 Chelsea v Fulham,2023-02-03,0.1678,0.2263,0.6059,X\nEPL22 \u00b7 Everton v Arsenal,2023-02-04,0.6879,0.1902,0.1219,1\nEPL22 \u00b7 Brighton and Hove Albion v AFC Bournemouth,2023-02-04,0.1076,0.1761,0.7163,1\nEPL22 \u00b7 Aston Villa v Leicester City,2023-02-04,0.2758,0.2588,0.4654,2\nEPL22 \u00b7 Brentford v Southampton,2023-02-04,0.2514,0.2418,0.5068,1\nEPL22 \u00b7 Wolverhampton v Liverpool,2023-02-04,0.6048,0.2102,0.1849,1\nEPL22 \u00b7 Manchester United v Crystal Palace,2023-02-04,0.118,0.1997,0.6823,1\nEPL22 \u00b7 Newcastle v West Ham United,2023-02-04,0.1577,0.2436,0.5987,X\nEPL22 \u00b7 Nottingham Forest v Leeds United,2023-02-05,0.3901,0.2602,0.3497,1\nEPL22 \u00b7 Tottenham Hotspur v Manchester City,2023-02-05,0.5484,0.2116,0.24,1\nEPL22 \u00b7 Manchester United v Leeds United,2023-02-08,0.1618,0.2008,0.6374,X\nEPL22 \u00b7 West Ham United v Chelsea,2023-02-11,0.3695,0.2864,0.3441,X\nEPL22 \u00b7 Crystal Palace v Brighton and Hove Albion,2023-02-11,0.518,0.2448,0.2372,X\nEPL22 \u00b7 Leicester City v Tottenham Hotspur,2023-02-11,0.4929,0.2292,0.2779,1\nEPL22 \u00b7 Southampton v Wolverhampton,2023-02-11,0.3268,0.2787,0.3945,2\nEPL22 \u00b7 Arsenal v Brentford,2023-02-11,0.1347,0.1949,0.6705,X\nEPL22 \u00b7 Fulham v Nottingham Forest,2023-02-11,0.2361,0.2593,0.5046,1\nEPL22 \u00b7 AFC Bournemouth v Newcastle,2023-02-11,0.6168,0.2241,0.1591,X\nEPL22 \u00b7 Leeds United v Manchester United,2023-02-12,0.4986,0.2307,0.2707,2\nEPL22 \u00b7 Manchester City v Aston Villa,2023-02-12,0.0791,0.1559,0.765,1\nEPL22 \u00b7 Liverpool v Everton,2023-02-13,0.1188,0.1694,0.7118,1\nEPL22 \u00b7 Arsenal v Manchester City,2023-02-15,0.4266,0.2397,0.3337,2\nEPL22 \u00b7 Aston Villa v Arsenal,2023-02-18,0.5408,0.2349,0.2243,2\nEPL22 \u00b7 Brighton and Hove Albion v Fulham,2023-02-18,0.161,0.2056,0.6334,2\nEPL22 \u00b7 Wolverhampton v AFC Bournemouth,2023-02-18,0.2384,0.2674,0.4941,2\nEPL22 \u00b7 Chelsea v Southampton,2023-02-18,0.1466,0.2239,0.6295,2\nEPL22 \u00b7 Nottingham Forest v Manchester City,2023-02-18,0.7704,0.1509,0.0787,X\nEPL22 \u00b7 Brentford v Crystal Palace,2023-02-18,0.2105,0.2408,0.5486,X\nEPL22 \u00b7 Everton v Leeds United,2023-02-18,0.372,0.2633,0.3647,1\nEPL22 \u00b7 Newcastle v Liverpool,2023-02-18,0.3462,0.2409,0.4129,2\nEPL22 \u00b7 Manchester United v Leicester City,2023-02-19,0.1805,0.2056,0.6139,1\nEPL22 \u00b7 Tottenham Hotspur v West Ham United,2023-02-19,0.2307,0.241,0.5283,1\nEPL22 \u00b7 Fulham v Wolverhampton,2023-02-24,0.2748,0.271,0.4542,X\nEPL22 \u00b7 Leeds United v Southampton,2023-02-25,0.251,0.2478,0.5012,1\nEPL22 \u00b7 Everton v Aston Villa,2023-02-25,0.352,0.2685,0.3796,2\nEPL22 \u00b7 West Ham United v Nottingham Forest,2023-02-25,0.1689,0.254,0.5771,1\nEPL22 \u00b7 Leicester City v Arsenal,2023-02-25,0.599,0.2089,0.1921,2\nEPL22 \u00b7 AFC Bournemouth v Manchester City,2023-02-25,0.7691,0.1468,0.0841,2\nEPL22 \u00b7 Crystal Palace v Liverpool,2023-02-25,0.5842,0.2144,0.2014,X\nEPL22 \u00b7 Tottenham Hotspur v Chelsea,2023-02-26,0.2771,0.2547,0.4682,1\nEPL22 \u00b7 Arsenal v Everton,2023-03-01,0.0787,0.1663,0.755,1\nEPL22 \u00b7 Liverpool v Wolverhampton,2023-03-01,0.1262,0.1876,0.6861,1\nEPL22 \u00b7 Manchester City v Newcastle,2023-03-04,0.1529,0.2055,0.6416,1\nEPL22 \u00b7 Arsenal v AFC Bournemouth,2023-03-04,0.0634,0.1422,0.7944,1\nEPL22 \u00b7 Brighton and Hove Albion v West Ham United,2023-03-04,0.2091,0.2387,0.5522,1\nEPL22 \u00b7 Aston Villa v Crystal Palace,2023-03-04,0.2547,0.2687,0.4766,1\nEPL22 \u00b7 Chelsea v Leeds United,2023-03-04,0.2104,0.2538,0.5358,1\nEPL22 \u00b7 Wolverhampton v Tottenham Hotspur,2023-03-04,0.5096,0.2509,0.2395,1\nEPL22 \u00b7 Southampton v Leicester City,2023-03-04,0.3709,0.2608,0.3683,1\nEPL22 \u00b7 Nottingham Forest v Everton,2023-03-05,0.3401,0.2805,0.3794,X\nEPL22 \u00b7 Liverpool v Manchester United,2023-03-05,0.2924,0.2193,0.4882,1\nEPL22 \u00b7 Brentford v Fulham,2023-03-06,0.2503,0.24,0.5097,1\nEPL22 \u00b7 AFC Bournemouth v Liverpool,2023-03-11,0.6888,0.1713,0.14,1\nEPL22 \u00b7 Tottenham Hotspur v Nottingham Forest,2023-03-11,0.1125,0.194,0.6935,1\nEPL22 \u00b7 Leicester City v Chelsea,2023-03-11,0.4004,0.27,0.3295,2\nEPL22 \u00b7 Everton v Brentford,2023-03-11,0.4172,0.2483,0.3344,1\nEPL22 \u00b7 Leeds United v Brighton and Hove Albion,2023-03-11,0.5116,0.2346,0.2539,X\nEPL22 \u00b7 Crystal Palace v Manchester City,2023-03-11,0.711,0.184,0.1049,2\nEPL22 \u00b7 Manchester United v Southampton,2023-03-12,0.1258,0.1866,0.6876,X\nEPL22 \u00b7 Fulham v Arsenal,2023-03-12,0.6121,0.2086,0.1793,2\nEPL22 \u00b7 West Ham United v Aston Villa,2023-03-12,0.2691,0.2664,0.4645,X\nEPL22 \u00b7 Newcastle v Wolverhampton,2023-03-12,0.129,0.2362,0.6348,1\nEPL22 \u00b7 Southampton v Brentford,2023-03-15,0.401,0.2579,0.3411,2\nEPL22 \u00b7 Brighton and Hove Albion v Crystal Palace,2023-03-15,0.1177,0.2111,0.6712,1\nEPL22 \u00b7 Nottingham Forest v Newcastle,2023-03-17,0.5679,0.2381,0.194,2\nEPL22 \u00b7 Brentford v Leicester City,2023-03-18,0.2734,0.2363,0.4902,X\nEPL22 \u00b7 Wolverhampton v Leeds United,2023-03-18,0.347,0.2769,0.376,2\nEPL22 \u00b7 Aston Villa v AFC Bournemouth,2023-03-18,0.2271,0.2404,0.5325,1\nEPL22 \u00b7 Southampton v Tottenham Hotspur,2023-03-18,0.5033,0.2512,0.2455,X\nEPL22 \u00b7 Chelsea v Everton,2023-03-18,0.1683,0.239,0.5927,X\nEPL22 \u00b7 Arsenal v Crystal Palace,2023-03-19,0.0728,0.1778,0.7494,1\nEPL22 \u00b7 Manchester City v Liverpool,2023-04-01,0.1927,0.1949,0.6124,1\nEPL22 \u00b7 Brighton and Hove Albion v Brentford,2023-04-01,0.2093,0.2214,0.5693,X\nEPL22 \u00b7 AFC Bournemouth v Fulham,2023-04-01,0.3663,0.258,0.3757,1\nEPL22 \u00b7 Arsenal v Leeds United,2023-04-01,0.1021,0.162,0.7358,1\nEPL22 \u00b7 Crystal Palace v Leicester City,2023-04-01,0.3416,0.2798,0.3786,1\nEPL22 \u00b7 Nottingham Forest v Wolverhampton,2023-04-01,0.3784,0.2762,0.3454,X\nEPL22 \u00b7 Chelsea v Aston Villa,2023-04-01,0.2338,0.2545,0.5117,2\nEPL22 \u00b7 West Ham United v Southampton,2023-04-02,0.224,0.2598,0.5162,1\nEPL22 \u00b7 Newcastle v Manchester United,2023-04-02,0.3012,0.2467,0.4521,1\nEPL22 \u00b7 Everton v Tottenham Hotspur,2023-04-03,0.4857,0.237,0.2773,X\nEPL22 \u00b7 AFC Bournemouth v Brighton and Hove Albion,2023-04-04,0.587,0.2106,0.2023,2\nEPL22 \u00b7 Leeds United v Nottingham Forest,2023-04-04,0.2151,0.2372,0.5477,1\nEPL22 \u00b7 Leicester City v Aston Villa,2023-04-04,0.3296,0.2509,0.4195,2\nEPL22 \u00b7 Chelsea v Liverpool,2023-04-04,0.4363,0.2435,0.3202,X\nEPL22 \u00b7 West Ham United v Newcastle,2023-04-05,0.4608,0.2677,0.2715,2\nEPL22 \u00b7 Manchester United v Brentford,2023-04-05,0.2262,0.2153,0.5586,1\nEPL22 \u00b7 Manchester United v Everton,2023-04-08,0.1452,0.1994,0.6554,1\nEPL22 \u00b7 Brentford v Newcastle,2023-04-08,0.4821,0.2438,0.2742,2\nEPL22 \u00b7 Tottenham Hotspur v Brighton and Hove Albion,2023-04-08,0.4089,0.2346,0.3565,1\nEPL22 \u00b7 Wolverhampton v Chelsea,2023-04-08,0.43,0.2772,0.2928,1\nEPL22 \u00b7 Leicester City v AFC Bournemouth,2023-04-08,0.2247,0.2351,0.5402,2\nEPL22 \u00b7 Aston Villa v Nottingham Forest,2023-04-08,0.1855,0.2326,0.5819,1\nEPL22 \u00b7 Fulham v West Ham United,2023-04-08,0.3849,0.2632,0.3519,2\nEPL22 \u00b7 Southampton v Manchester City,2023-04-08,0.7672,0.1494,0.0834,2\nEPL22 \u00b7 Leeds United v Crystal Palace,2023-04-09,0.2862,0.2706,0.4432,2\nEPL22 \u00b7 Liverpool v Arsenal,2023-04-09,0.4263,0.2266,0.3471,X\nEPL22 \u00b7 Aston Villa v Newcastle,2023-04-15,0.4453,0.2591,0.2955,1\nEPL22 \u00b7 Southampton v Crystal Palace,2023-04-15,0.3388,0.2894,0.3718,2\nEPL22 \u00b7 Wolverhampton v Brentford,2023-04-15,0.4041,0.2593,0.3366,1\nEPL22 \u00b7 Everton v Fulham,2023-04-15,0.2937,0.2558,0.4505,2\nEPL22 \u00b7 Chelsea v Brighton and Hove Albion,2023-04-15,0.3786,0.2609,0.3605,2\nEPL22 \u00b7 Tottenham Hotspur v AFC Bournemouth,2023-04-15,0.1595,0.2042,0.6363,2\nEPL22 \u00b7 Manchester City v Leicester City,2023-04-15,0.0427,0.104,0.8533,1\nEPL22 \u00b7 West Ham United v Arsenal,2023-04-16,0.5821,0.2206,0.1973,X\nEPL22 \u00b7 Nottingham Forest v Manchester United,2023-04-16,0.6007,0.2143,0.185,2\nEPL22 \u00b7 Leeds United v Liverpool,2023-04-17,0.591,0.1961,0.2128,2\nEPL22 \u00b7 Arsenal v Southampton,2023-04-21,0.0808,0.1541,0.7651,X\nEPL22 \u00b7 Fulham v Leeds United,2023-04-22,0.331,0.2392,0.4298,1\nEPL22 \u00b7 Leicester City v Wolverhampton,2023-04-22,0.2147,0.2506,0.5347,1\nEPL22 \u00b7 Liverpool v Nottingham Forest,2023-04-22,0.076,0.1384,0.7857,1\nEPL22 \u00b7 Crystal Palace v Everton,2023-04-22,0.2482,0.2641,0.4877,X\nEPL22 \u00b7 Brentford v Aston Villa,2023-04-22,0.3486,0.2542,0.3972,X\nEPL22 \u00b7 Newcastle v Tottenham Hotspur,2023-04-23,0.2263,0.2262,0.5475,1\nEPL22 \u00b7 AFC Bournemouth v West Ham United,2023-04-23,0.4347,0.2549,0.3104,2\nEPL22 \u00b7 Wolverhampton v Crystal Palace,2023-04-25,0.3514,0.2993,0.3494,1\nEPL22 \u00b7 Aston Villa v Fulham,2023-04-25,0.2115,0.2378,0.5507,1\nEPL22 \u00b7 Leeds United v Leicester City,2023-04-25,0.3659,0.2399,0.3942,X\nEPL22 \u00b7 Nottingham Forest v Brighton and Hove Albion,2023-04-26,0.6379,0.1989,0.1632,1\nEPL22 \u00b7 West Ham United v Liverpool,2023-04-26,0.5072,0.222,0.2708,2\nEPL22 \u00b7 Chelsea v Brentford,2023-04-26,0.3172,0.259,0.4238,2\nEPL22 \u00b7 Manchester City v Arsenal,2023-04-26,0.1904,0.1876,0.622,1\nEPL22 \u00b7 Southampton v AFC Bournemouth,2023-04-27,0.2847,0.2547,0.4606,2\nEPL22 \u00b7 Everton v Newcastle,2023-04-27,0.5609,0.2269,0.2122,2\nEPL22 \u00b7 Tottenham Hotspur v Manchester United,2023-04-27,0.434,0.2241,0.3419,X\nEPL22 \u00b7 Crystal Palace v West Ham United,2023-04-29,0.3148,0.2848,0.4003,1\nEPL22 \u00b7 Brighton and Hove Albion v Wolverhampton,2023-04-29,0.1405,0.2031,0.6564,1\nEPL22 \u00b7 Brentford v Nottingham Forest,2023-04-29,0.2079,0.2252,0.5669,1\nEPL22 \u00b7 Fulham v Manchester City,2023-04-30,0.7635,0.1487,0.0878,2\nEPL22 \u00b7 AFC Bournemouth v Leeds United,2023-04-30,0.4131,0.2424,0.3446,1\nEPL22 \u00b7 Manchester United v Aston Villa,2023-04-30,0.2544,0.2368,0.5088,1\nEPL22 \u00b7 Newcastle v Southampton,2023-04-30,0.0978,0.182,0.7202,1\nEPL22 \u00b7 Liverpool v Tottenham Hotspur,2023-04-30,0.1837,0.1807,0.6356,1\nEPL22 \u00b7 Leicester City v Everton,2023-05-01,0.233,0.2387,0.5283,X\nEPL22 \u00b7 Arsenal v Chelsea,2023-05-02,0.223,0.2265,0.5505,1\nEPL22 \u00b7 Liverpool v Fulham,2023-05-03,0.1272,0.1716,0.7013,1\nEPL22 \u00b7 Manchester City v West Ham United,2023-05-03,0.0607,0.1262,0.8132,1\nEPL22 \u00b7 Brighton and Hove Albion v Manchester United,2023-05-04,0.2885,0.221,0.4905,1\nEPL22 \u00b7 Manchester City v Leeds United,2023-05-06,0.0501,0.102,0.8478,1\nEPL22 \u00b7 Wolverhampton v Aston Villa,2023-05-06,0.4116,0.2775,0.3109,1\nEPL22 \u00b7 AFC Bournemouth v Chelsea,2023-05-06,0.422,0.2589,0.3191,2\nEPL22 \u00b7 Tottenham Hotspur v Crystal Palace,2023-05-06,0.3299,0.2473,0.4228,1\nEPL22 \u00b7 Liverpool v Brentford,2023-05-06,0.1844,0.1945,0.6211,1\nEPL22 \u00b7 Newcastle v Arsenal,2023-05-07,0.3487,0.2251,0.4262,2\nEPL22 \u00b7 West Ham United v Manchester United,2023-05-07,0.4532,0.2377,0.3091,1\nEPL22 \u00b7 Fulham v Leicester City,2023-05-08,0.3836,0.2547,0.3616,1\nEPL22 \u00b7 Brighton and Hove Albion v Everton,2023-05-08,0.1515,0.1867,0.6618,2\nEPL22 \u00b7 Nottingham Forest v Southampton,2023-05-08,0.262,0.2611,0.477,1\nEPL22 \u00b7 Leeds United v Newcastle,2023-05-13,0.5564,0.2136,0.23,X\nEPL22 \u00b7 Manchester United v Wolverhampton,2023-05-13,0.103,0.187,0.71,1\nEPL22 \u00b7 Chelsea v Nottingham Forest,2023-05-13,0.1769,0.2224,0.6007,X\nEPL22 \u00b7 Southampton v Fulham,2023-05-13,0.3765,0.2574,0.3661,2\nEPL22 \u00b7 Crystal Palace v AFC Bournemouth,2023-05-13,0.2841,0.2632,0.4527,1\nEPL22 \u00b7 Aston Villa v Tottenham Hotspur,2023-05-13,0.3206,0.247,0.4325,1\nEPL22 \u00b7 Brentford v West Ham United,2023-05-14,0.3344,0.2522,0.4134,1\nEPL22 \u00b7 Everton v Manchester City,2023-05-14,0.7693,0.1413,0.0894,2\nEPL22 \u00b7 Arsenal v Brighton and Hove Albion,2023-05-14,0.2716,0.2057,0.5227,2\nEPL22 \u00b7 Leicester City v Liverpool,2023-05-15,0.5599,0.2016,0.2385,2\nEPL22 \u00b7 Newcastle v Brighton and Hove Albion,2023-05-18,0.2607,0.2207,0.5186,1\nEPL22 \u00b7 Tottenham Hotspur v Brentford,2023-05-20,0.3708,0.236,0.3931,2\nEPL22 \u00b7 Liverpool v Aston Villa,2023-05-20,0.1543,0.2061,0.6396,X\nEPL22 \u00b7 Wolverhampton v Everton,2023-05-20,0.4083,0.2619,0.3298,X\nEPL22 \u00b7 Fulham v Crystal Palace,2023-05-20,0.3463,0.2818,0.3719,X\nEPL22 \u00b7 AFC Bournemouth v Manchester United,2023-05-20,0.6245,0.2017,0.1738,2\nEPL22 \u00b7 Nottingham Forest v Arsenal,2023-05-20,0.6092,0.1936,0.1972,1\nEPL22 \u00b7 West Ham United v Leeds United,2023-05-21,0.3119,0.2373,0.4508,1\nEPL22 \u00b7 Brighton and Hove Albion v Southampton,2023-05-21,0.2363,0.2158,0.5479,1\nEPL22 \u00b7 Manchester City v Chelsea,2023-05-21,0.2267,0.2275,0.5458,1\nEPL22 \u00b7 Newcastle v Leicester City,2023-05-22,0.189,0.2005,0.6105,X\nEPL22 \u00b7 Brighton and Hove Albion v Manchester City,2023-05-24,0.4603,0.2225,0.3173,X\nEPL22 \u00b7 Manchester United v Chelsea,2023-05-25,0.2529,0.2481,0.499,1\nEPL22 \u00b7 Leicester City v West Ham United,2023-05-28,0.3154,0.2434,0.4412,1\nEPL22 \u00b7 Chelsea v Newcastle,2023-05-28,0.4073,0.2511,0.3417,X\nEPL22 \u00b7 Manchester United v Fulham,2023-05-28,0.2891,0.2324,0.4785,1\nEPL22 \u00b7 Crystal Palace v Nottingham Forest,2023-05-28,0.2621,0.2584,0.4795,X\nEPL22 \u00b7 Arsenal v Wolverhampton,2023-05-28,0.2313,0.2274,0.5414,1\nEPL22 \u00b7 Southampton v Liverpool,2023-05-28,0.5196,0.2191,0.2613,X\nEPL22 \u00b7 Leeds United v Tottenham Hotspur,2023-05-28,0.4577,0.2186,0.3238,2\nEPL22 \u00b7 Everton v AFC Bournemouth,2023-05-28,0.1997,0.2195,0.5809,1\nEPL22 \u00b7 Aston Villa v Brighton and Hove Albion,2023-05-28,0.3743,0.2485,0.3771,1\nEPL22 \u00b7 Brentford v Manchester City,2023-05-28,0.4847,0.2322,0.2831,1\n", "label": "Public example \u00b7 2022/23 Premier League", "type": "football", "primary": "Check my CSV"}</script>
+<script>
+function parseDelimited(text, header, separator, tableName) {
+  const fail = (msg) => {
+    throw Error(tableName + ": " + msg);
+  };
+  const raw = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
+  const records = [];
+  for (let j = 0; j < raw.length; j++) {
+    if (!raw[j].length) continue;
+    const cells = [];
+    let v = "",
+      quoted = false,
+      ended = false;
+    for (let i = 0; i < raw[j].length; i++) {
+      const c = raw[j][i];
+      if (quoted) {
+        if (c !== '"') v += c;
+        else if (raw[j][i + 1] === '"') {
+          i++;
+          v += '"';
+        } else {
+          quoted = false;
+          ended = true;
+        }
+      } else if (c === separator) {
+        cells.push(v);
+        v = "";
+        ended = false;
+      } else if (c === '"' && !v && !ended) {
+        quoted = true;
+      } else if (c === '"' || ended)
+        fail("Malformed quotes on line " + (j + 1));
+      else v += c;
+    }
+    if (quoted) fail("Multiline fields are not supported. Line " + (j + 1));
+    cells.push(v);
+    if (
+      !records.length &&
+      (cells.join(",") !== header || cells.length !== header.split(",").length)
+    )
+      fail("Expected header " + header);
+    cells.line = j + 1;
+    records.push(cells);
+  }
+  if (!records.length) fail("Missing header");
+  return records.slice(1);
+}
+
+/* Offline scoring for the two worked examples. All user data stays in memory. */
+"use strict";
+const ForecastTrial = (() => {
+  const max = 8 * 1024 * 1024;
+  function check(ok, why) {
+    if (!ok) throw Error(why);
+  }
+  function clean(value, name) {
+    check(
+      typeof value === "string" &&
+        value.trim() &&
+        value === value.trim() &&
+        value.length <= 180 &&
+        !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value),
+      "Check " + name + ". Use nonempty text without outer spaces.",
+    );
+    return value;
+  }
+  function number(s, name) {
+    check(
+      typeof s === "string" && /^(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)$/.test(s),
+      "Check " + name + ". Use a decimal probability from 0 to 1.",
+    );
+    const z = Number(s);
+    check(Number.isFinite(z) && z >= 0 && z <= 1, "Check " + name);
+    return z;
+  }
+  function time(s, name, day = false) {
+    const re = day
+      ? /^\d{4}-\d{2}-\d{2}$/
+      : /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?Z$/;
+    const v = Date.parse(s);
+    check(
+      re.test(s) &&
+        Number.isFinite(v) &&
+        new Date(v).toISOString().slice(0, 10) === s.slice(0, 10),
+      "Invalid " +
+        name +
+        ". " +
+        (day ? "Use YYYY-MM-DD." : "Use a UTC time like 2025-04-10T12:00:00Z."),
+    );
+    return v;
+  }
+  function table(text, formats) {
+    check(
+      typeof text === "string" && text.length <= max,
+      "Use one table up to 8 MB.",
+    );
+    const raw = text.replace(/^\uFEFF/, "").replace(/^(?:\r\n?|\n)+/, "");
+    const line = raw.split(/\r?\n|\r/, 1)[0];
+    const sep = line.includes("\t") ? "\t" : ",";
+    const head = line
+      .split(sep)
+      .map((t) => t.replace(/^"([^"]*)"$/, "$1"))
+      .join(",");
+    check(
+      formats.includes(head),
+      "Unexpected header. Use the template, including its header row.",
+    );
+    const data = parseDelimited(raw, head, sep, "Table");
+    check(
+      data.length && data.length <= 50000,
+      "Use 1 to 50,000 records with a header.",
+    );
+    return [head, data];
+  }
+  const avg = (a) =>
+    a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const groups = (data, key) => {
+    const g = new Map();
+    for (const r of data) {
+      const k = key(r);
+      if (!g.has(k)) g.set(k, []);
+      g.get(k).push(r);
+    }
+    return [...g.entries()].sort((a, b) =>
+      a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0,
+    );
+  };
+  const iso = (t) => new Date(t).toISOString();
+  const month = (t) => iso(t).slice(0, 7);
+  const firstHeader = "market_id,forecasted_at,p_yes";
+  const matchHeader = "event_id,event_date,p_away,p_draw,p_home,result";
+  const nativeHeader =
+    "fixture_id,kickoff_utc,league,league_slug,country,home_team,away_team,home_score,away_score,result,p_home,p_draw,p_away,lambda_home,lambda_away,pick,pick_correct,model_version,match_url";
+
+  function markets(csv, json, hours = 0) {
+    check([0, 24, 168].includes(hours), "Choose a supported lead time.");
+    const [, rows] = table(csv, [firstHeader]);
+    check(
+      typeof json === "string" && json.length <= max,
+      "Use a JSON file up to 8 MB.",
+    );
+    let raw;
+    try {
+      raw = JSON.parse(json);
+    } catch {
+      throw Error(
+        "Invalid JSON. Paste a Manifold market object or an array of market objects.",
+      );
+    }
+    if (!Array.isArray(raw)) raw = [raw];
+    check(
+      raw.length > 0 && raw.length <= 50000,
+      "Provide between 1 and 50,000 market objects.",
+    );
+    const all = new Map(),
+      seen = new Set(),
+      candidates = [],
+      excluded = [];
+    for (const m of raw) {
+      check(
+        m && typeof m === "object" && !Array.isArray(m),
+        "Expected Manifold market objects.",
+      );
+      const id = clean(m.id, "market id");
+      check(
+        !all.has(id),
+        "Duplicate market ID in the resolution file. Use a single export per market.",
+      );
+      check(
+        typeof m.outcomeType === "string" && typeof m.isResolved === "boolean",
+        "Missing outcomeType or isResolved. Use the Manifold market response.",
+      );
+      all.set(id, m);
+    }
+    const ms = (t) => Number.isSafeInteger(t) && t >= 1e12 && t < 1e13;
+    const used = new Set();
+    for (const r of rows) {
+      const key = " on line " + r.line;
+      check(r.length === 3, "Expected three columns" + key + ".");
+      const id = clean(r[0], "market_id" + key);
+      const t = time(r[1], "forecasted_at" + key);
+      const p = number(r[2], "p_yes" + key);
+      const token = JSON.stringify([id, t]);
+      check(
+        !seen.has(token),
+        "Duplicate market and issue time" +
+          key +
+          ". Give each revision a distinct timestamp.",
+      );
+      seen.add(token);
+      const m = all.get(id);
+      if (m) used.add(id);
+      const skip = (reason) =>
+        excluded.push({ id, issued: iso(t), p, reason, line: r.line });
+      if (!m) {
+        skip("No matching market");
+        continue;
+      }
+      if (m.outcomeType !== "BINARY") {
+        skip("Not binary");
+        continue;
+      }
+      if (!m.isResolved) {
+        skip("Unresolved");
+        continue;
+      }
+      if (!["YES", "NO"].includes(m.resolution)) {
+        skip(
+          m.resolution === "CANCEL"
+            ? "Cancelled"
+            : m.resolution === "MKT"
+              ? "Fractional resolution"
+              : "Unsupported resolution",
+        );
+        continue;
+      }
+      if (![m.createdTime, m.resolutionTime, m.closeTime].every(ms)) {
+        skip("Missing or invalid market time");
+        continue;
+      }
+      const stop = Math.min(m.closeTime, m.resolutionTime);
+      if (stop <= m.createdTime) {
+        skip("Market time conflict");
+        continue;
+      }
+      if (t < m.createdTime) {
+        skip("Before creation");
+        continue;
+      }
+      if (t >= stop) {
+        skip("At or after cutoff");
+        continue;
+      }
+      if (t > stop - hours * 3600000) {
+        skip("Insufficient lead");
+        continue;
+      }
+      const y = Number(m.resolution === "YES");
+      candidates.push({
+        id,
+        t,
+        issued: iso(t),
+        p,
+        y,
+        loss: (p - y) ** 2,
+        cutoff: iso(stop),
+        resolved: iso(m.resolutionTime),
+        period: month(m.resolutionTime),
+        line: r.line,
+      });
+    }
+    const items = groups(candidates, (r) => r.id).map(([id, set]) => {
+      set.sort((x, y) => x.t - y.t);
+      const a = set[0],
+        z = set.at(-1);
+      return {
+        id,
+        period: z.period,
+        issued: z.issued,
+        cutoff: z.cutoff,
+        resolved: z.resolved,
+        observed: z.y,
+        first: a.p,
+        last: z.p,
+        n: set.length,
+        firstLoss: a.loss,
+        loss: z.loss,
+        saved: set.length > 1 ? a.loss - z.loss : null,
+        history: set.map((v) => ({
+          issued: v.issued,
+          p: v.p,
+          loss: v.loss,
+          line: v.line,
+        })),
+      };
+    });
+    function stats(g) {
+      const paired = g.filter((x) => x.n > 1);
+      return {
+        n: g.length,
+        loss: avg(g.map((x) => x.loss)),
+        given: avg(g.map((x) => x.last)),
+        rate: avg(g.map((x) => x.observed)),
+        paired: paired.length,
+        prior: avg(paired.map((x) => x.firstLoss)),
+        latest: avg(paired.map((x) => x.loss)),
+        saved: avg(paired.map((x) => x.saved)),
+        helped: paired.filter((x) => x.saved > 1e-12).length,
+        hurt: paired.filter((x) => x.saved < -1e-12).length,
+      };
+    }
+    return {
+      schema: "scenariomark.manifold.v1",
+      hours,
+      rows: rows.length,
+      markets: all.size,
+      unmatched: all.size - used.size,
+      eligible: candidates.length,
+      summary: stats(items),
+      periods: groups(items, (x) => x.period).map(([period, g]) => ({
+        period,
+        ...stats(g),
+      })),
+      items,
+      excluded,
+    };
+  }
+
+  function football(csv, allow = false) {
+    const [head, rows] = table(csv, [matchHeader, nativeHeader]);
+    const native = head === nativeHeader;
+    const seen = new Set();
+    const items = [];
+    const outcomes = ["2", "X", "1"];
+    const sumsq = (p, y) => p.map((x, i) => (x - Number(y === i)) ** 2);
+    const maximum = allow ? 0.000100000001 : 1e-12;
+    for (const r of rows) {
+      const key = " on line " + r.line;
+      check(
+        r.length === (native ? 19 : 6),
+        "Unexpected column count" + key + ".",
+      );
+      const id = clean(r[0], "match ID" + key);
+      check(
+        !seen.has(id),
+        "Duplicate match ID" + key + ". Keep one row for each settled match.",
+      );
+      seen.add(id);
+      const t = time(r[1], "match date" + key, !native);
+      const p = (native ? [r[12], r[11], r[10]] : r.slice(2, 5)).map((x) =>
+        number(x, "probabilities" + key),
+      );
+      const total = p.reduce((a, b) => a + b, 0);
+      check(
+        Math.abs(total - 1) <= maximum,
+        "Probabilities do not sum to 1" +
+          key +
+          ". " +
+          (allow
+            ? "The rounding limit is 0.0001."
+            : "For rounded source files, explicitly allow totals within 0.0001."),
+      );
+      const scaled = Math.abs(total - 1) > 1e-12;
+      const probabilities = scaled ? p.map((x) => x / total) : p;
+      const result = r[native ? 9 : 5];
+      check(
+        outcomes.includes(result),
+        "Result" + key + " must be 1 (home), X (draw) or 2 (away).",
+      );
+      if (native) {
+        check(
+          [r[7], r[8]].every((s) => /^\d{1,3}$/.test(s)),
+          "Missing or invalid final score" + key + ".",
+        );
+        check(
+          result === (+r[7] === +r[8] ? "X" : +r[7] > +r[8] ? "1" : "2"),
+          "Final score disagrees with result" + key + ".",
+        );
+      }
+      const y = outcomes.indexOf(result),
+        parts = sumsq(probabilities, y);
+      const loss = avg(parts);
+      const trial = avg(
+        sumsq(
+          probabilities.map((x) => 0.9 * x + 0.1 / 3),
+          y,
+        ),
+      );
+      const rps = (parts[0] + parts[2]) / 2;
+      const group = native ? clean(r[2], "league" + key) : "All matches";
+      items.push({
+        id,
+        date: r[1],
+        period: month(t),
+        group,
+        result,
+        p: probabilities,
+        total,
+        scaled,
+        loss,
+        rps,
+        trial,
+        saved: loss - trial,
+        parts: parts.map((x) => x / 3),
+        line: r.line,
+      });
+    }
+    function stats(set) {
+      const parts = outcomes.map((code, i) => ({
+        code,
+        assigned: avg(set.map((t) => t.p[i])),
+        rate: avg(set.map((t) => Number(t.result === code))),
+        count: set.filter((t) => t.result === code).length,
+        contribution: avg(set.map((t) => t.parts[i])),
+      }));
+      return {
+        n: set.length,
+        scaled: set.filter((t) => t.scaled).length,
+        loss: avg(set.map((t) => t.loss)),
+        rps: avg(set.map((t) => t.rps)),
+        trial: avg(set.map((t) => t.trial)),
+        saved: avg(set.map((t) => t.saved)),
+        hurt: set.filter((t) => t.saved < -1e-12).length,
+        parts,
+      };
+    }
+    return {
+      schema: "scenariomark.football.v1",
+      native,
+      allow,
+      summary: stats(items),
+      periods: groups(items, (x) => x.period).map(([period, g]) => ({
+        period,
+        ...stats(g),
+      })),
+      leagues: groups(items, (x) => x.group).map(([group, g]) => ({
+        group,
+        ...stats(g),
+      })),
+      items,
+    };
+  }
+  return { markets, football, firstHeader, matchHeader, nativeHeader };
+})();
+if (typeof module !== "undefined") module.exports = ForecastTrial;
+
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const example = JSON.parse($("examples").textContent);
+  const binary = example.type === "markets";
+  const inputs = binary ? ["csv", "json"] : ["csv"];
+  const node = (tag, t, cls = "") => {
+    const a = document.createElement(tag);
+    a.textContent = t;
+    a.className = cls;
+    return a;
+  };
+  const fmt = (x, n = 5) => (x == null ? "—" : x.toFixed(n));
+  const pc = (x) => (x == null ? "—" : (100 * x).toFixed(2) + "%");
+  function sign(x, scale = 1, n = 5, suffix = "") {
+    if (x == null) return "—";
+    const k = Math.abs(x) < 1e-12 ? 0 : x * scale;
+    return (
+      (k > 0 ? "+" : "") +
+      (k !== 0 && Math.abs(k) < 0.5 * 10 ** -n ? k.toPrecision(2) : fmt(k, n)) +
+      suffix
+    );
+  }
+  const effect = (x) =>
+    node(
+      "span",
+      sign(x),
+      x == null || Math.abs(x) < 1e-12 ? "" : x > 0 ? "good" : "bad",
+    );
+  function bar(x, max, negative = false) {
+    const box = node("div", "", "track" + (negative ? " fail" : "")),
+      i = node("i", "");
+    i.style.width = Math.round((90 * x) / Math.max(max, 1e-12)) + "px";
+    box.append(i, node("b", fmt(x)));
+    return box;
+  }
+  function add(key, vals, th = false) {
+    const row = node("tr", "");
+    for (const val of vals) {
+      const cell = node(th ? "th" : "td", "");
+      if (th) cell.scope = "col";
+      cell.append(val);
+      row.append(cell);
+    }
+    $(key).append(row);
+  }
+  function header(key, cols) {
+    $(key).replaceChildren();
+    add(key, cols, true);
+  }
+  function card(title, amount, note) {
+    const x = node("div", "");
+    x.append(
+      node("span", title),
+      node("b", amount, String(amount).startsWith("-") ? "decline" : ""),
+      node("small", note),
+    );
+    $("score").append(x);
+  }
+  const role = { 1: "Home", 2: "Away", X: "Draw" };
+  let results = null,
+    from = "demo",
+    page = 0,
+    records = [];
+  const serial = { csv: 0, json: 0 },
+    reading = new Set();
+  function clearScores(msg = "") {
+    results = null;
+    records = [];
+    page = 0;
+    $("results").hidden = true;
+    $("save").disabled = true;
+    $("error").textContent = msg;
+    $("error").hidden = !msg;
+    for (const key of [
+      "score",
+      "topRows",
+      "timeRows",
+      "rowList",
+      "detail",
+      "context",
+      "source",
+      "finding",
+      "support",
+      "showing",
+    ])
+      $(key).replaceChildren();
+  }
+  function cancelFiles() {
+    for (const k of inputs) {
+      serial[k]++;
+      $(k + "File").value = "";
+    }
+    reading.clear();
+    $("run").disabled = false;
+  }
+  function panel(visible) {
+    $("paste").hidden = !visible;
+    $("open").setAttribute("aria-expanded", String(visible));
+    $("open").textContent = visible ? "Hide inputs" : example.primary;
+  }
+  function resetInputs() {
+    cancelFiles();
+    clearScores();
+    $("find").value = "";
+    for (const k of inputs) $(k).value = "";
+    if (binary) $("lead").value = "0";
+    else $("round").checked = false;
+    from = "local";
+  }
+  for (const k of inputs) {
+    $(k).addEventListener("input", () => {
+      serial[k]++;
+      $(k + "File").value = "";
+      reading.delete(k);
+      $("run").disabled = reading.size > 0;
+      clearScores();
+      from = "local";
+    });
+    $(k + "File").addEventListener("change", async () => {
+      const file = $(k + "File").files[0];
+      const mark = ++serial[k];
+      clearScores();
+      $(k).value = "";
+      from = "local";
+      reading.delete(k);
+      if (!file) {
+        $("run").disabled = reading.size > 0;
+        return;
+      }
+      reading.add(k);
+      $("run").disabled = true;
+      try {
+        if (file.size > 8 * 1024 * 1024) throw Error();
+        const text = await file.text();
+        if (serial[k] === mark) $(k).value = text;
+      } catch {
+        if (serial[k] === mark)
+          clearScores("Cannot read this file. Check its format and size.");
+      } finally {
+        if (serial[k] === mark) reading.delete(k);
+        $("run").disabled = reading.size > 0;
+      }
+    });
+  }
+  function binarySummary(d) {
+    const s = d.summary;
+    card("Markets scored", s.n, d.eligible + " eligible forecasts");
+    card("Last Brier", fmt(s.loss), "One vote per market");
+    card("Revision savings", sign(s.saved), s.paired + " revised markets");
+    card("Rows excluded", d.excluded.length, d.rows + " submitted forecasts");
+    $("context").textContent =
+      d.markets + " resolution records · " + d.unmatched + " without a log row";
+    $("kind").textContent = "Binary Brier";
+    $("finding").textContent = !s.n
+      ? "No eligible forecasts. Inspect the excluded rows below."
+      : !s.paired
+        ? "There is only one eligible forecast per scored market. Add earlier dated estimates to compare revisions."
+        : s.helped +
+          " improved, " +
+          s.hurt +
+          " worsened and " +
+          (s.paired - s.helped - s.hurt) +
+          " tied. On revised markets, first loss was " +
+          fmt(s.prior) +
+          " and last loss was " +
+          fmt(s.latest) +
+          ". " +
+          (Math.abs(s.saved) < 1e-12
+            ? "The average stayed level."
+            : s.saved > 0
+              ? "The last estimates had lower average error."
+              : "The last estimates had higher average error.");
+    header("topHead", [
+      "Forecasts",
+      "Markets",
+      "Mean P(YES)",
+      "YES rate",
+      "Brier loss",
+    ]);
+    const revised = d.items.filter((x) => x.n > 1);
+    const avg = (arr, k) =>
+      arr.length ? arr.reduce((z, x) => z + x[k], 0) / arr.length : null;
+    const high = Math.max(s.loss || 0, s.prior || 0, s.latest || 0);
+    add("topRows", [
+      "All · last eligible",
+      s.n,
+      pc(s.given),
+      pc(s.rate),
+      s.n ? bar(s.loss, high) : "—",
+    ]);
+    for (const [title, field, b] of [
+      ["Revised only · first", "first", s.prior],
+      ["Revised only · last", "last", s.latest],
+    ]) {
+      add("topRows", [
+        title,
+        s.paired,
+        pc(avg(revised, field)),
+        pc(avg(revised, "observed")),
+        s.paired ? bar(b, high, b === s.latest && b > s.prior) : "—",
+      ]);
+    }
+    $("support").textContent =
+      "A positive saving means less error. Later estimates can use new information. Timing alone can account for a difference. " +
+      (s.paired < 200
+        ? "Fewer than 200 paired markets. Treat the result as descriptive."
+        : "Shared events can make markets dependent.");
+    header("timeHead", [
+      "Resolved (UTC)",
+      "Markets",
+      "Mean P(YES)",
+      "YES rate",
+      "Last Brier",
+      "Revised",
+      "First vs last savings",
+    ]);
+    for (const p of d.periods)
+      add("timeRows", [
+        p.period,
+        p.n,
+        pc(p.given),
+        pc(p.rate),
+        fmt(p.loss),
+        p.paired,
+        effect(p.saved),
+      ]);
+    if (!d.periods.length) add("timeRows", ["No scored markets"]);
+  }
+  function leagueTable() {
+    $("timeRows").replaceChildren();
+    const d = results;
+    const byLeague = $("group").value === "league";
+    header("timeHead", [
+      byLeague ? "Competition" : "Match month",
+      "Matches",
+      "Brier / 3",
+      "RPS",
+      "Away loss",
+      "Draw loss",
+      "Home loss",
+      "Trial savings",
+    ]);
+    for (const p of byLeague ? d.leagues : d.periods)
+      add("timeRows", [
+        byLeague ? p.group : p.period,
+        p.n,
+        fmt(p.loss),
+        fmt(p.rps),
+        ...p.parts.map((x) => fmt(x.contribution)),
+        effect(p.saved),
+      ]);
+  }
+  function footballSummary(d) {
+    const s = d.summary;
+    card("Settled matches", s.n, s.scaled + " rounded rows rescaled");
+    card("Mean Brier", fmt(s.loss), "Sum convention " + fmt(s.loss * 3));
+    card("Ranked probability score", fmt(s.rps), "Away · draw · home");
+    card("Trial savings", sign(s.saved), "10% uniform blend");
+    $("context").textContent = d.native
+      ? "Football Analytics format · " + d.leagues.length + " competitions"
+      : "Six-column format · " + d.periods.length + " match months";
+    $("kind").textContent = "Three-way Brier";
+    const high = Math.max(...s.parts.map((x) => x.contribution));
+    const largest = s.parts.filter(
+      (x) => Math.abs(x.contribution - high) <= 1e-12,
+    );
+    $("finding").textContent =
+      (largest.length > 1
+        ? "Several outcomes share the largest contribution."
+        : role[largest[0].code] +
+          " results contribute the most to the average error.") +
+      " A high contribution can reflect how variable that outcome is. Compare the mean forecast with the observed rate before changing the model.";
+    header("topHead", [
+      "Outcome",
+      "Results",
+      "Mean forecast",
+      "Observed",
+      "Observed − forecast",
+      "Brier contribution",
+    ]);
+    for (const p of [...s.parts].reverse())
+      add("topRows", [
+        role[p.code],
+        p.count,
+        pc(p.assigned),
+        pc(p.rate),
+        sign(p.rate - p.assigned, 100, 2, " pp"),
+        bar(p.contribution, high),
+      ]);
+    $("support").textContent =
+      "Mixing each forecast with 10% equal probabilities " +
+      (Math.abs(s.saved) < 1e-12
+        ? "left mean error unchanged"
+        : s.saved > 0
+          ? "lowered mean error"
+          : "increased mean error") +
+      " (" +
+      fmt(s.loss) +
+      " → " +
+      fmt(s.trial) +
+      "). It raised error on " +
+      s.hurt +
+      " matches. This is a simulation on the same matches. No future performance is implied.";
+    $("group").value = "month";
+    $("group").disabled = !d.native;
+    leagueTable();
+  }
+  function detail(x) {
+    let body = "";
+    if (binary) {
+      if (x.reason)
+        body =
+          "Line " +
+          x.line +
+          " · " +
+          x.id +
+          " · " +
+          x.issued +
+          " · P(YES) " +
+          pc(x.p) +
+          " · " +
+          x.reason;
+      else
+        body =
+          x.id +
+          " · Cutoff " +
+          x.cutoff +
+          " · Resolved " +
+          x.resolved +
+          " · " +
+          (x.observed ? "YES" : "NO") +
+          " · " +
+          x.history.map((v) => v.issued + "  " + pc(v.p)).join(" → ");
+    } else
+      body =
+        "Line " +
+        x.line +
+        " · " +
+        x.id +
+        " · " +
+        x.date +
+        " · " +
+        x.group +
+        " · Actual " +
+        role[x.result] +
+        " · Source total " +
+        fmt(x.total, 6) +
+        (x.scaled ? " (rescaled)" : "") +
+        " · RPS " +
+        fmt(x.rps) +
+        " · Trial Brier " +
+        fmt(x.trial);
+    $("detail").textContent = body;
+  }
+  function draw() {
+    const partial = records.slice(page * 10, page * 10 + 10);
+    $("rowList").replaceChildren();
+    const excluded = $("view").value === "skipped";
+    header(
+      "rowHead",
+      binary
+        ? excluded
+          ? ["Market", "Line", "Forecast time (UTC)", "P(YES)", "Exclusion"]
+          : [
+              "Market",
+              "Resolved",
+              "Forecasts",
+              "First P(YES)",
+              "Last P(YES)",
+              "Result",
+              "Last Brier",
+              "Savings",
+            ]
+        : [
+            "Match",
+            "Date",
+            "Home",
+            "Draw",
+            "Away",
+            "Result",
+            "Brier / 3",
+            "Savings",
+          ],
+    );
+    for (const x of partial) {
+      const b = node("button", x.id);
+      b.onclick = () => detail(x);
+      if (binary) {
+        add(
+          "rowList",
+          excluded
+            ? [b, x.line, x.issued, pc(x.p), x.reason]
+            : [
+                b,
+                x.period,
+                x.n,
+                pc(x.first),
+                pc(x.last),
+                x.observed ? "YES" : "NO",
+                fmt(x.loss),
+                effect(x.saved),
+              ],
+        );
+      } else
+        add("rowList", [
+          b,
+          x.date.slice(0, 10),
+          pc(x.p[2]),
+          pc(x.p[1]),
+          pc(x.p[0]),
+          role[x.result],
+          fmt(x.loss),
+          effect(x.saved),
+        ]);
+    }
+    if (partial.length) detail(partial[0]);
+    else $("detail").textContent = "No records match this filter.";
+    $("showing").textContent = records.length
+      ? page * 10 +
+        1 +
+        "–" +
+        (page * 10 + partial.length) +
+        " of " +
+        records.length
+      : "0 records";
+    $("prev").disabled = page <= 0;
+    $("next").disabled = (page + 1) * 10 >= records.length;
+  }
+  function refine() {
+    if (!results) return;
+    const k = $("view").value,
+      needle = $("find").value.trim().toLowerCase();
+    records = (k === "skipped" ? results.excluded : results.items).filter(
+      (x) =>
+        (k !== "hurt" || x.saved < -1e-12) &&
+        (k !== "paired" || x.n > 1) &&
+        (k !== "round" || x.scaled) &&
+        [x.id, x.group, x.date, x.period, x.reason, x.issued]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+    );
+    if (k !== "skipped")
+      records.sort((x, y) =>
+        k === "hurt" ? x.saved - y.saved : y.loss - x.loss,
+      );
+    page = 0;
+    draw();
+  }
+  function run() {
+    if (reading.size) return;
+    clearScores();
+    try {
+      const d = binary
+        ? ForecastTrial.markets(
+            $("csv").value,
+            $("json").value,
+            Number($("lead").value),
+          )
+        : ForecastTrial.football($("csv").value, $("round").checked);
+      results = d;
+      const sampleLog = $("csv").value.trim() === example.csv.trim();
+      const exampleMarket =
+        binary && $("json").value.trim() === example.json.trim();
+      const marked = binary && $("csv").value.trim() === example.guide.trim();
+      $("source").textContent = marked
+        ? "Fictional forecast log"
+        : sampleLog && (!binary || exampleMarket)
+          ? example.label
+          : sampleLog || exampleMarket
+            ? "Contains example input"
+            : "Local input";
+      if (binary) binarySummary(d);
+      else footballSummary(d);
+      $("view").replaceChildren();
+      for (const [k, title] of [
+        ["all", "Largest errors"],
+        ["hurt", "Increased error"],
+        ...(binary
+          ? [
+              ["paired", "Revised markets"],
+              ["skipped", "Excluded rows (" + d.excluded.length + ")"],
+            ]
+          : [["round", "Rescaled matches"]]),
+      ])
+        $("view").add(new Option(title, k));
+      $("view").value = binary && !d.items.length ? "skipped" : "all";
+      $("find").value = "";
+      refine();
+      $("results").hidden = false;
+      $("save").disabled = false;
+    } catch (e) {
+      clearScores(e.message);
+    }
+  }
+  function loadDemo(show) {
+    resetInputs();
+    for (const k of inputs) $(k).value = example[k];
+    if (!binary) $("round").checked = true;
+    from = "demo";
+    panel(show);
+    run();
+  }
+  $("open").onclick = () => {
+    if ($("paste").hidden) {
+      if (from === "demo") resetInputs();
+      panel(true);
+      $("csv").focus();
+    } else panel(false);
+  };
+  $("clear").onclick = () => {
+    resetInputs();
+    panel(true);
+  };
+  $("fill").onclick = () => loadDemo(true);
+  $("run").onclick = () => {
+    run();
+    if (results) $("results").scrollIntoView({ block: "start" });
+  };
+  $("demo").onclick = () => loadDemo(false);
+  if (binary) {
+    $("lead").onchange = run;
+    $("guide").onclick = () => {
+      resetInputs();
+      panel(true);
+      $("csv").value = example.guide;
+      from = "guide";
+      $("json").focus();
+    };
+  } else {
+    $("round").onchange = () => {
+      if (results) run();
+    };
+    $("group").onchange = () => {
+      if (results) leagueTable();
+    };
+  }
+  $("view").onchange = refine;
+  $("find").oninput = refine;
+  $("next").onclick = () => {
+    page++;
+    draw();
+  };
+  $("prev").onclick = () => {
+    page--;
+    draw();
+  };
+  $("save").onclick = () => {
+    if (!results) return;
+    const a = node("a", "");
+    const u = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify(
+            { ...results, origin: $("source").textContent },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    a.href = u;
+    a.download = "scenariomark-" + example.type + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 3000);
+  };
+  if (location.hash === "#paste") {
+    resetInputs();
+    panel(true);
+  } else loadDemo(false);
+})();
+
+</script>
+</body>
+</html>
